@@ -131,3 +131,64 @@ describe("/r/[slug] report page", () => {
     }
   });
 });
+
+describe("/r/[slug] X-ray", () => {
+  const BIG = "A".repeat(200_000); // stands in for megabytes of base64; must never reach the page HTML
+  const psiWith = (nodes: Record<string, unknown>) => ({
+    fetchedAt: "2026-01-01T00:00:00.000Z",
+    finalScreenshot: `data:image/jpeg;base64,${BIG}`,
+    // Real rect and size from docs/lighthouse/report-mobile.json (the LCP <p>).
+    fullPageScreenshot: { screenshot: { data: `data:image/webp;base64,${BIG}`, width: 412, height: 1761 }, nodes: {} },
+    auditNodes: nodes,
+  });
+  const lcp = { "lcp-breakdown-insight": [{ boundingRect: { top: 371, left: 33, width: 346, height: 96, right: 379, bottom: 467 } }] };
+  const checks = [check("meta", "pass", "Title ok."), check("crawl", "fail", "robots.txt blocks everything."), check("schema", "unknown", "Could not tell."), check("speed", "fail", "Slow LCP."), check("contact", "pass", "Phone found.")];
+
+  it("renders the viewer with one pin at the normalised real rect, and does not inline the screenshot", async () => {
+    const a = await Audit.create({ url: "http://site.test/", businessName: "Demo", speedState: "done", checks, psi: psiWith(lcp) });
+    const html = await render(a.slug);
+    expect(html).toContain('data-xray="full"');
+    expect(html).toContain(`src="/r/${a.slug}/screenshot"`);
+    expect(html).toContain('width="412"');
+    expect(html).toContain("Mobile screenshot of your website as loaded by PageSpeed Insights");
+    expect(html).toContain('role="slider"');
+    expect(html.match(/data-pin=/g)).toHaveLength(1);
+    expect(html).toContain(`left:${(33 / 412) * 100}%;top:${(371 / 1761) * 100}%`);
+    expect(html).not.toContain(BIG.slice(0, 1000)); // no base64 in the HTML
+    // crawl failed with no position: tray, not pinned. schema unknown: its own group.
+    expect(html).toContain("Not found on the page");
+    expect(html).toMatch(/notfound-tray[\s\S]*Crawling and indexing[\s\S]*unverified-group/);
+    expect(html).toMatch(/unverified-group[\s\S]*Business structured data/);
+    expect(html).not.toMatch(/notfound-tray[\s\S]*Business structured data[\s\S]*unverified-group/);
+    expect(html).toContain("Findings"); // the list stays as the readable fix plan
+  });
+
+  it("final screenshot only: plain picture, no slider, no pins, checks listed without positions", async () => {
+    const a = await Audit.create({ url: "http://site.test/", businessName: "Demo", speedState: "done", checks, psi: { fetchedAt: "x", finalScreenshot: `data:image/jpeg;base64,${BIG}`, auditNodes: lcp } });
+    const html = await render(a.slug);
+    expect(html).toContain('data-xray="final"');
+    expect(html).toContain(`src="/r/${a.slug}/screenshot?kind=final"`);
+    expect(html).not.toContain('role="slider"');
+    expect(html).not.toContain("data-pin=");
+    expect(html).toContain("Positions are not available");
+  });
+
+  it("no psi: no viewer, the findings list is shown", async () => {
+    const a = await Audit.create({ url: "http://site.test/", businessName: "Demo", speedState: "failed", checks, psi: null });
+    const html = await render(a.slug);
+    expect(html).not.toContain("data-xray");
+    expect(html).not.toContain('role="slider"');
+    expect(html).toContain("Findings");
+    expect(html).toContain("robots.txt blocks everything.");
+  });
+
+  it("psi without any screenshot (nodes only): no viewer", async () => {
+    const a = await Audit.create({ url: "http://site.test/", businessName: "Demo", speedState: "done", checks, psi: { fetchedAt: "x", auditNodes: lcp } });
+    expect(await render(a.slug)).not.toContain("data-xray");
+  });
+
+  it("an svg data URL is not treated as a screenshot", async () => {
+    const a = await Audit.create({ url: "http://site.test/", businessName: "Demo", speedState: "done", checks, psi: { fetchedAt: "x", finalScreenshot: "data:image/svg+xml;base64,PHN2Zz4=" } });
+    expect(await render(a.slug)).not.toContain("data-xray");
+  });
+});

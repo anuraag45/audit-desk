@@ -6,8 +6,10 @@ import { slugSchema } from "@/lib/schemas";
 import { JS_CAVEAT } from "@/lib/checks/types";
 import { Audit } from "@/models/Audit";
 import JourneyPath from "@/components/report/journey-path";
+import XrayViewer, { type ListItem } from "@/components/report/xray-viewer";
 import { StatusChip } from "@/components/report/status-chip";
 import { buildStops, checkView, initialOpenStop, journeySummary, speedPhase, type CheckLike } from "@/lib/report/journey";
+import { buildXray, stopOfCheck, type XrayPsi } from "@/lib/report/xray";
 import EnquiryForm from "./enquiry-form";
 import SpeedRefresh from "./speed-refresh";
 
@@ -24,7 +26,7 @@ type AiInfo = { search: Crawler[]; training: Crawler[]; note: string } | null;
 export default function ReportPage({ params }: { params: Promise<{ slug: string }> }) {
   // Params and the database are request-time data, so they live inside Suspense (Cache Components).
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
       <Suspense fallback={<p role="status">Loading report...</p>}>
         <Report params={params} />
       </Suspense>
@@ -36,8 +38,15 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
   const slug = slugSchema.safeParse((await params).slug);
   if (!slug.success) notFound(); // wrong shape: do not even query the database
   await connectDb();
-  // Lookup by the unique slug index. The heavy psi field is not needed here.
-  const audit = await Audit.findOne({ slug: slug.data }).select("-psi").lean();
+  // Lookup by the unique slug index. The base64 screenshots are megabytes, so they are dropped inside
+  // the database and replaced by two flags; the image itself is served by ./screenshot/route.ts.
+  const isImage = (path: string) => ({ $and: [{ $eq: [{ $type: path }, "string"] }, { $regexMatch: { input: { $ifNull: [path, ""] }, regex: /^data:image\/(jpeg|png|webp);base64,/ } }] });
+  const [audit] = await Audit.aggregate([
+    { $match: { slug: slug.data } },
+    { $limit: 1 },
+    { $addFields: { hasFullShot: isImage("$psi.fullPageScreenshot.screenshot.data"), hasFinalShot: isImage("$psi.finalScreenshot") } },
+    { $project: { "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0, "psi.fullPageScreenshot.nodes": 0 } },
+  ]);
   if (!audit) notFound();
 
   const checks = (audit.checks ?? []) as Check[];
@@ -48,12 +57,21 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
   const summary = journeySummary(stops);
   const options = checks.filter((c) => c.status !== "pass").map((c) => ({ id: c.id, label: checkView(c.id, c, phase).title }));
   // Findings: every check that is not a verified pass, in report order, with its stop.
+  // X-ray: only when real screenshot data was stored. Otherwise the Findings list below is the primary list.
+  const views = stops.flatMap((s) => s.checks);
+  const xray = buildXray(
+    audit.psi ? ({ ...(audit.psi as XrayPsi), hasFullShot: audit.hasFullShot, hasFinalShot: audit.hasFinalShot } satisfies XrayPsi) : null,
+    views.map((v) => ({ id: v.id, status: v.state })),
+  );
+  const viewOf = (id: string) => views.find((v) => v.id === id)!;
+  const listItem = (checkId: string): ListItem => ({ title: viewOf(checkId).title, state: viewOf(checkId).state, stopId: stopOfCheck(checkId) });
+  const isDemo = audit.businessName.startsWith("DEV DEMO");
   const findings = stops.flatMap((s) => s.checks.filter((c) => c.state !== "pass").map((c) => ({ ...c, stop: s.label })));
 
   return (
     <article>
       {phase === "pending" && <SpeedRefresh />}
-      <header>
+      <header className="max-w-3xl">
         <p className="text-sm font-semibold text-ink-soft">
           Website audit: {audit.businessName} &middot; {audit.finalUrl || audit.url} &middot; {new Date(audit.createdAt).toISOString().slice(0, 10)}
         </p>
@@ -71,9 +89,25 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
         </p>
       </header>
 
-      {/* The X-ray slot goes here (FEAT-003); it renders only when real screenshot data exists. */}
       {checks.length > 0 && (
-        <>
+        <div className={xray ? "lg:mt-10 lg:grid lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start lg:gap-10" : "max-w-3xl"}>
+          {xray && (
+            <div className="mt-8 lg:mt-0">
+              <XrayViewer
+                src={`/r/${slug.data}/screenshot${xray.imageKind === "final" ? "?kind=final" : ""}`}
+                kind={xray.imageKind}
+                width={xray.width}
+                height={xray.height}
+                outlines={xray.outlines}
+                pins={xray.pins.map((p) => ({ ...p, ...listItem(p.checkId) }))}
+                notFound={xray.notFound.map((n) => listItem(n.checkId))}
+                unverified={xray.unverified.map((n) => listItem(n.checkId))}
+                note={xray.note}
+                isDemo={isDemo}
+              />
+            </div>
+          )}
+          <div className={xray ? "min-w-0 lg:[&>section:first-child]:mt-0" : undefined}>
           <JourneyPath stops={stops} initialOpen={initialOpenStop(stops)} />
 
           <section aria-labelledby="findings-heading" className="mt-10">
@@ -99,10 +133,11 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
               </ul>
             )}
           </section>
-        </>
+          </div>
+        </div>
       )}
 
-      <section className="avoid-break mt-10 border-2 border-ink p-4">
+      <section className="avoid-break mt-10 max-w-3xl border-2 border-ink p-4">
         <h2 className="font-display text-xl font-extrabold">AI crawler access (information only)</h2>
         {ai ? (
           <>
@@ -119,7 +154,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
 
       <p className="mt-6 max-w-prose text-sm text-ink-soft">{JS_CAVEAT}</p>
 
-      <section className="no-print mt-10 border-t-2 border-ink pt-4">
+      <section className="no-print mt-10 max-w-3xl border-t-2 border-ink pt-4">
         <h2 className="font-display text-xl font-extrabold">Questions about this report?</h2>
         <EnquiryForm slug={slug.data} options={options} />
       </section>

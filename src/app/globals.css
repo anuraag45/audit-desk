@@ -101,4 +101,30 @@ h3 {
   .avoid-break {
     break-inside: avoid;
   }
+  /* X-ray: a clean light report. The screenshot prints with every outline visible (no divider, no
+     dimmed copy), the dark tokens are swapped for their paper twins inside the rack. */
+  .xray-rack {
+    --dark: #fff;
+    --dark-2: #fff;
+    --dark-line: #14171a;
+    --dark-ink: #000;
+    --accent-d: #006f86;
+    --pass-d: #17663e;
+    --fail-d: #a8281c;
+    --unknown-d: #4d5560;
+    --pending-d: #7a4f00;
+    break-inside: avoid;
+  }
+  .xray-window {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .xray-layer {
+    clip-path: none !important;
+    background: transparent !important;
+  }
+  .xray-dim,
+  .xray-handle {
+    display: none !important;
+  }
 }

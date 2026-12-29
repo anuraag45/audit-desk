@@ -35,9 +35,17 @@ const STYLE: Record<StopState, string> = {
   pending: "border-2 border-dotted border-pending text-pending",
 };
 
-export function StatusChip({ state, className }: { state: StopState; className?: string }) {
+// Same shapes on the near-black X-ray surface, with the lighter "-d" tones (see globals.css).
+const STYLE_DARK: Record<StopState, string> = {
+  pass: "border-2 border-pass-d text-pass-d",
+  fail: "border-2 border-fail-d bg-fail-d text-dark",
+  unknown: "border-2 border-dashed border-unknown-d text-unknown-d",
+  pending: "border-2 border-dotted border-pending-d text-pending-d",
+};
+
+export function StatusChip({ state, className, onDark = false }: { state: StopState; className?: string; onDark?: boolean }) {
   return (
-    <span data-chip={state} className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 text-sm font-semibold leading-snug", STYLE[state], className)}>
+    <span data-chip={state} className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 text-sm font-semibold leading-snug", (onDark ? STYLE_DARK : STYLE)[state], className)}>
       <StateIcon state={state} />
       {STATE_LABEL[state]}
     </span>
