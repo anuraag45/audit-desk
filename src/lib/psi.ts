@@ -77,28 +77,38 @@ export type StoredPsi = {
   auditNodes?: Record<string, StoredNode[]>;
 };
 
-// Pull nodes out of audit details.items[].node and items[].subItems.items[].node (the two
-// places Lighthouse puts them). Only nodes with a real boundingRect are kept.
+// Pull nodes out of audit details. Lighthouse 13 nests them in several shapes (seen in
+// docs/lighthouse/report-mobile.json): details.items[].node, items[].subItems.items[].node,
+// tables whose own `items` hold rows, and lists (e.g. lcp-breakdown-insight) whose items are
+// themselves {type:"node"} objects next to a table. So this walks items and subItems.items
+// recursively and accepts either an item that is a node or an item with a .node.
+// Only nodes with a real, non-empty boundingRect are kept (zero-size nodes such as head > meta
+// cannot be drawn).
+const MAX_DETAIL_DEPTH = 8;
 function collectNodes(details: Record<string, unknown> | null): StoredNode[] {
   const out: StoredNode[] = [];
-  const visit = (item: unknown) => {
-    const it = rec(item);
-    if (!it) return;
-    const node = rec(it.node);
-    if (node && isRect(node.boundingRect)) {
-      const keep = (k: string) => (typeof node[k] === "string" ? (node[k] as string) : undefined);
-      out.push({
-        lhId: keep("lhId"),
-        selector: keep("selector"),
-        snippet: keep("snippet"),
-        nodeLabel: keep("nodeLabel"),
-        boundingRect: node.boundingRect,
-      });
-    }
-    const sub = rec(it.subItems);
-    if (sub && Array.isArray(sub.items)) sub.items.forEach(visit);
+  const add = (node: Record<string, unknown> | null) => {
+    if (!node || !isRect(node.boundingRect)) return;
+    if (!(node.boundingRect.width > 0) || !(node.boundingRect.height > 0)) return;
+    const keep = (k: string) => (typeof node[k] === "string" ? (node[k] as string) : undefined);
+    out.push({
+      lhId: keep("lhId"),
+      selector: keep("selector"),
+      snippet: keep("snippet"),
+      nodeLabel: keep("nodeLabel"),
+      boundingRect: node.boundingRect,
+    });
   };
-  if (details && Array.isArray(details.items)) details.items.forEach(visit);
+  const visit = (item: unknown, depth: number) => {
+    const it = rec(item);
+    if (!it || depth > MAX_DETAIL_DEPTH) return;
+    if (it.type === "node") add(it);
+    add(rec(it.node));
+    if (Array.isArray(it.items)) it.items.forEach((i) => visit(i, depth + 1));
+    const sub = rec(it.subItems);
+    if (sub && Array.isArray(sub.items)) sub.items.forEach((i) => visit(i, depth + 1));
+  };
+  visit(details, 0);
   return out;
 }
 

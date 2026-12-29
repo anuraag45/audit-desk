@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { extractStoredPsi, MAX_STORED_PSI_BYTES, PSI_TIMEOUT_MS } from "@/lib/psi";
 
@@ -34,6 +35,70 @@ describe("extractStoredPsi", () => {
     })!;
     expect(s.finalScreenshot).toBeUndefined();
     expect(s.auditNodes!["layout-shift-elements"]).toHaveLength(2);
+  });
+});
+
+describe("extractStoredPsi node collection in Lighthouse 13 shapes", () => {
+  // Shape copied from audits["lcp-breakdown-insight"].details in docs/lighthouse/report-mobile.json.
+  const lcpNode = {
+    type: "node",
+    lhId: "page-0-P",
+    path: "1,HTML,1,BODY,4,MAIN,1,ARTICLE,1,UL,1,LI,1,P",
+    selector: "article > ul.mt-6 > li.avoid-break > p.mt-2",
+    boundingRect: { top: 371, bottom: 467, left: 33, right: 379, width: 346, height: 96 },
+    snippet: '<p class="mt-2">',
+    nodeLabel: "robots.txt found",
+  };
+  const table = {
+    type: "table",
+    headings: [{ key: "label", valueType: "text", label: "Subpart" }],
+    items: [{ subpart: "timeToFirstByte", label: "Time to first byte", duration: 87.154 }],
+  };
+  const run = (audits: Record<string, unknown>) => extractStoredPsi({ lighthouseResult: { audits } })!;
+
+  it("finds a node that is itself a list item (lcp-breakdown-insight)", () => {
+    const s = run({ "lcp-breakdown-insight": { details: { type: "list", items: [table, lcpNode] } } });
+    expect(s.auditNodes!["lcp-breakdown-insight"]).toEqual([
+      {
+        lhId: "page-0-P",
+        selector: "article > ul.mt-6 > li.avoid-break > p.mt-2",
+        snippet: '<p class="mt-2">',
+        nodeLabel: "robots.txt found",
+        boundingRect: lcpNode.boundingRect,
+      },
+    ]);
+  });
+
+  it("recurses into tables nested in lists and into subItems of nested rows", () => {
+    const nested = {
+      type: "list",
+      items: [
+        { type: "table", items: [{ url: "a", node: { lhId: "n1", boundingRect: lcpNode.boundingRect } }] },
+        { type: "list", items: [{ type: "table", items: [{ subItems: { type: "subitems", items: [{ node: { lhId: "n2", boundingRect: lcpNode.boundingRect } }] } }] }] },
+      ],
+    };
+    const s = run({ x: { details: nested } });
+    expect(s.auditNodes!.x.map((n) => n.lhId)).toEqual(["n1", "n2"]);
+  });
+
+  it("drops zero-width and zero-height nodes (e.g. head > meta)", () => {
+    const zero = { type: "node", lhId: "meta", boundingRect: { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 } };
+    const flat = { type: "node", lhId: "flat", boundingRect: { top: 5, bottom: 5, left: 0, right: 10, width: 10, height: 0 } };
+    const s = run({ x: { details: { type: "list", items: [zero, flat, lcpNode] } }, onlyZero: { details: { type: "list", items: [zero] } } });
+    expect(s.auditNodes!.x.map((n) => n.lhId)).toEqual(["page-0-P"]);
+    expect(s.auditNodes!.onlyZero).toBeUndefined();
+  });
+
+  it("finds the LCP element in the real checked-in Lighthouse 13.9.1 report", () => {
+    const lhr = JSON.parse(readFileSync("docs/lighthouse/report-mobile.json", "utf8"));
+    const s = extractStoredPsi({ lighthouseResult: lhr })!;
+    expect(s.auditNodes!["lcp-breakdown-insight"]).toHaveLength(1);
+    expect(s.auditNodes!["lcp-breakdown-insight"][0].lhId).toBe("page-0-P");
+  });
+
+  it("still reads the legacy details.items[].node shape", () => {
+    const s = run({ legacy: { details: { type: "table", items: [{ node: { type: "node", lhId: "old", boundingRect: lcpNode.boundingRect } }] } } });
+    expect(s.auditNodes!.legacy.map((n) => n.lhId)).toEqual(["old"]);
   });
 });
 
