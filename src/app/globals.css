@@ -95,6 +95,8 @@ h3 {
   body {
     background: #fff !important;
     color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .avoid-break {
     break-inside: avoid;

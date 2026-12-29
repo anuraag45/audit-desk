@@ -5,6 +5,9 @@ import { connectDb } from "@/lib/db";
 import { slugSchema } from "@/lib/schemas";
 import { JS_CAVEAT } from "@/lib/checks/types";
 import { Audit } from "@/models/Audit";
+import JourneyPath from "@/components/report/journey-path";
+import { StatusChip } from "@/components/report/status-chip";
+import { buildStops, checkView, initialOpenStop, journeySummary, speedPhase, type CheckLike } from "@/lib/report/journey";
 import EnquiryForm from "./enquiry-form";
 import SpeedRefresh from "./speed-refresh";
 
@@ -14,28 +17,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-const TITLES: Record<string, string> = {
-  meta: "Page title and description",
-  crawl: "Crawling and indexing",
-  schema: "Business structured data",
-  speed: "Mobile speed",
-  contact: "Ways to contact the clinic",
-};
-
-// The speed request starts right after the audit is saved and ends within 60 s (PSI times out at 45 s).
-// Still pending after this long means it was never finished (tab closed, function killed...).
-const SPEED_STALL_MS = 3 * 60 * 1000;
-
-const LABEL = { pass: "Looks fine", fail: "Needs attention", unknown: "Could not verify" } as const;
-
-type Check = { id: string; status: "pass" | "fail" | "unknown"; evidence: string; recommendation: string; service: string };
+type Check = CheckLike;
 type Crawler = { token: string; vendor: string; access: string };
 type AiInfo = { search: Crawler[]; training: Crawler[]; note: string } | null;
 
 export default function ReportPage({ params }: { params: Promise<{ slug: string }> }) {
   // Params and the database are request-time data, so they live inside Suspense (Cache Components).
   return (
-    <main className="mx-auto max-w-3xl p-4 sm:p-8">
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
       <Suspense fallback={<p role="status">Loading report...</p>}>
         <Report params={params} />
       </Suspense>
@@ -54,53 +43,67 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
   const checks = (audit.checks ?? []) as Check[];
   const ai = audit.aiCrawlers as AiInfo;
   // The clock is read after the database read, i.e. after request-time data (Cache Components rule).
-  const stalled = audit.speedState === "pending" && new Date().getTime() - new Date(audit.createdAt).getTime() > SPEED_STALL_MS;
-  const pending = audit.speedState === "pending" && !stalled;
-  const options = checks.filter((c) => c.status !== "pass").map((c) => ({ id: c.id, label: TITLES[c.id] ?? c.id }));
+  const phase = speedPhase(audit.speedState, new Date().getTime() - new Date(audit.createdAt).getTime());
+  const stops = buildStops(checks, phase);
+  const summary = journeySummary(stops);
+  const options = checks.filter((c) => c.status !== "pass").map((c) => ({ id: c.id, label: checkView(c.id, c, phase).title }));
+  // Findings: every check that is not a verified pass, in report order, with its stop.
+  const findings = stops.flatMap((s) => s.checks.filter((c) => c.state !== "pass").map((c) => ({ ...c, stop: s.label })));
 
   return (
     <article>
-      {pending && <SpeedRefresh />}
+      {phase === "pending" && <SpeedRefresh />}
       <header>
-        <h1 className="text-2xl font-semibold">Website audit: {audit.businessName}</h1>
-        <p className="mt-1 text-sm">
-          {audit.finalUrl || audit.url} &middot; {new Date(audit.createdAt).toISOString().slice(0, 10)}
+        <p className="text-sm font-semibold text-ink-soft">
+          Website audit: {audit.businessName} &middot; {audit.finalUrl || audit.url} &middot; {new Date(audit.createdAt).toISOString().slice(0, 10)}
         </p>
-        <p className="mt-3 text-sm">
+        {checks.length === 0 ? (
+          <p className="mt-4">No results were saved for this report.</p>
+        ) : (
+          <>
+            <h1 className="mt-4 max-w-[16ch] font-display text-[2.25rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">{summary.headline}</h1>
+            <p className="mt-4 max-w-prose text-lg font-medium">{summary.subtext}</p>
+          </>
+        )}
+        <p className="mt-4 max-w-prose text-sm text-ink-soft">
           This is an automated check of what our crawler could read on your public website. It does not predict search
           rankings or whether AI tools will recommend you.
         </p>
       </header>
 
-      {checks.length === 0 ? (
-        <p className="mt-6">No results were saved for this report.</p>
-      ) : (
-        <ul className="mt-6 space-y-4">
-          {checks.map((c) => {
-            const speedPending = c.id === "speed" && pending;
-            const speedStalled = c.id === "speed" && stalled;
-            return (
-              <li key={c.id} className="avoid-break rounded border p-4">
-                <h2 className="font-semibold">
-                  {TITLES[c.id] ?? c.id}: <span style={{ color: "var(--accent)" }}>{speedPending ? "Pending" : speedStalled ? "Not completed" : LABEL[c.status]}</span>
-                </h2>
-                <p className="mt-2">
-                  {speedPending
-                    ? "The speed test is running separately and can take up to a minute. This page updates by itself."
-                    : speedStalled
-                      ? "The speed test did not finish, so there is no speed result in this report. Ask us to run it again."
-                      : c.evidence}
-                </p>
-                {!speedPending && !speedStalled && c.status !== "pass" && c.recommendation && <p className="mt-2">Suggestion: {c.recommendation}</p>}
-                {!speedPending && !speedStalled && c.status !== "pass" && c.service && <p className="mt-1 text-sm">Related service: {c.service}</p>}
-              </li>
-            );
-          })}
-        </ul>
+      {/* The X-ray slot goes here (FEAT-003); it renders only when real screenshot data exists. */}
+      {checks.length > 0 && (
+        <>
+          <JourneyPath stops={stops} initialOpen={initialOpenStop(stops)} />
+
+          <section aria-labelledby="findings-heading" className="mt-10">
+            <h2 id="findings-heading" className="font-display text-2xl font-extrabold tracking-tight">
+              Findings
+            </h2>
+            {findings.length === 0 ? (
+              <p className="mt-3">Every check we ran looked fine.</p>
+            ) : (
+              <ul className="mt-3 list-none border-t-2 border-ink p-0">
+                {findings.map((c) => (
+                  <li key={c.id} className="avoid-break border-b-2 border-ink py-4">
+                    <h3 className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-extrabold">
+                      {c.title}
+                      <StatusChip state={c.state} />
+                    </h3>
+                    <p className="mt-1 text-sm text-ink-soft">{c.stop} step</p>
+                    <p className="mt-2">{c.evidence}</p>
+                    {c.showAdvice && c.recommendation && <p className="mt-2">Suggestion: {c.recommendation}</p>}
+                    {c.showAdvice && c.service && <p className="mt-1 text-sm text-ink-soft">Related service: {c.service}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
       )}
 
-      <section className="avoid-break mt-6 rounded border p-4">
-        <h2 className="font-semibold">AI crawler access (information only)</h2>
+      <section className="avoid-break mt-10 border-2 border-ink p-4">
+        <h2 className="font-display text-xl font-extrabold">AI crawler access (information only)</h2>
         {ai ? (
           <>
             <p className="mt-2 text-sm">{ai.note}</p>
@@ -114,10 +117,10 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
         )}
       </section>
 
-      <p className="mt-6 text-sm">{JS_CAVEAT}</p>
+      <p className="mt-6 max-w-prose text-sm text-ink-soft">{JS_CAVEAT}</p>
 
-      <section className="no-print mt-8 border-t pt-4">
-        <h2 className="font-semibold">Questions about this report?</h2>
+      <section className="no-print mt-10 border-t-2 border-ink pt-4">
+        <h2 className="font-display text-xl font-extrabold">Questions about this report?</h2>
         <EnquiryForm slug={slug.data} options={options} />
       </section>
     </article>

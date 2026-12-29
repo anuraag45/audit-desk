@@ -46,7 +46,7 @@ describe("/r/[slug] report page", () => {
     expect(html).toContain("Bright &lt;Smile&gt;"); // escaped, not raw HTML
     expect(html).not.toContain("Bright <Smile>");
     expect(html).toContain("not found by our crawler");
-    expect(html).toContain("Pending"); // speed
+    expect(html).toContain("Checking"); // speed chip while the speed test runs
     expect(html).not.toContain("The speed test has not finished yet."); // replaced by the pending text
     expect(html).toContain("OAI-SearchBot (OpenAI): allowed");
     expect(html).toContain("GPTBot (OpenAI): blocked");
@@ -66,7 +66,7 @@ describe("/r/[slug] report page", () => {
     const html = await render(a.slug);
     expect(html).toContain("Could not verify");
     expect(html).toContain("HTTP 429");
-    expect(html).not.toContain("Pending");
+    expect(html).not.toContain("Checking");
   });
 
   it("a speed test still pending after the cutoff is shown as not completed, not as running", async () => {
@@ -77,14 +77,44 @@ describe("/r/[slug] report page", () => {
       return a.slug;
     };
     const fresh = await render(await mkPending(10_000));
-    expect(fresh).toContain("Pending");
+    expect(fresh).toContain("Checking");
     expect(fresh).toContain("running separately");
     const old = await render(await mkPending(60 * 60 * 1000));
-    expect(old).toContain("Not completed");
+    expect(old).toContain("Could not verify"); // stalled is unknown, never a fail
     expect(old).toContain("did not finish");
     expect(old).not.toContain("running separately");
-    expect(old).not.toContain("Pending");
+    expect(old).not.toContain("Checking");
+    expect(old).not.toContain("Needs attention");
     expect(old).not.toContain("Open this report again in a minute");
+  });
+
+  it("each stop shows its check evidence; a failed check gets the Break marker, an unknown one does not", async () => {
+    const a = await Audit.create({
+      url: "http://site.test/",
+      businessName: "X",
+      speedState: "failed",
+      checks: [
+        check("meta", "pass", "Title is fine."),
+        check("crawl", "fail", "robots.txt blocks every crawler."),
+        check("schema", "pass", "Structured data found."),
+        check("speed", "unknown", "PageSpeed Insights was unavailable."),
+        check("contact", "pass", "Phone link found."),
+      ],
+    });
+    const html = await render(a.slug);
+    for (const t of ["Title is fine.", "robots.txt blocks every crawler.", "Structured data found.", "PageSpeed Insights was unavailable.", "Phone link found."]) expect(html).toContain(t);
+    expect(html).toContain("Needs attention");
+    expect(html.match(/data-break/g)).toHaveLength(1); // only Search is broken
+    expect(html).toContain("Your website has a break at the Search step.");
+    expect(html).toContain("This path is an illustration of the checks we ran, not measured visitor behaviour.");
+    expect(html).toMatch(/data-chip="unknown"/);
+    // Only unknown (no fail): no break marker and no "Needs attention" anywhere.
+    const b = await Audit.create({ url: "http://site.test/", businessName: "Y", speedState: "failed", checks: [check("speed", "unknown", "PSI unavailable."), check("meta", "pass", "ok"), check("crawl", "pass", "ok"), check("schema", "pass", "ok"), check("contact", "pass", "ok")] });
+    const htmlB = await render(b.slug);
+    expect(htmlB).not.toContain("data-break");
+    expect(htmlB).not.toContain("Needs attention");
+    expect(htmlB).toContain("Could not verify");
+    expect(htmlB).not.toMatch(/prices?|revenue|traffic/i);
   });
 
   it("shows an empty state when no checks were saved", async () => {
