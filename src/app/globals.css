@@ -1,33 +1,90 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens (combined mockups A and B, docs/design/critique.md).
+ * Two surfaces: warm off-white "paper" for reading, near-black "dark" for the X-ray.
+ * ONE accent hue (teal), two tones: --accent on paper, --accent-d on dark.
+ * Contrast ratios computed with the WCAG 2.x relative-luminance formula (AA: 4.5 text, 3 UI).
+ *
+ * On paper #eeece6:
+ *   ink #14171a 15.23 | ink-soft #454c52 7.38 | accent #006f86 4.91 | pass #17663e 5.91
+ *   fail #a8281c 5.95 | unknown #4d5560 6.39 | pending #7a4f00 6.03
+ *   (mockup accent #00778f was only 4.41 on paper, so it is darkened to #006f86)
+ * On paper-2 #dedbd2 (panels): ink 13.00 | ink-soft 6.30 | pass 5.05 | fail 5.08 | unknown 5.45 | pending 5.15
+ *   accent on paper-2 is 4.19: accent is used for text/borders only on paper, never on paper-2.
+ * White text on solid fills: accent #006f86 5.80 | accent-strong #005a6e (hover) >7 | fail #a8281c 7.03 | ink 17+
+ * On dark #0a0c0d (dark-2 #14181a in brackets):
+ *   dark-ink #cfd6d9 13.32 [12.14] | accent-d #4fd0ea 10.77 [9.82] | pass-d #74d6a0 11.08 [10.10]
+ *   fail-d #ff9183 8.99 [8.19] | unknown-d #a7b2ba 9.07 [8.27] | pending-d #e0b44c 10.08 [9.19]
+ * Status is never colour alone: every status shows an icon and a word.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #eeece6;
+  --paper-2: #dedbd2;
+  --ink: #14171a;
+  --ink-soft: #454c52;
+  --accent: #006f86;
+  --accent-strong: #005a6e;
+
+  --pass: #17663e;
+  --fail: #a8281c;
+  --unknown: #4d5560;
+  --pending: #7a4f00;
+
+  --dark: #0a0c0d;
+  --dark-2: #14181a;
+  --dark-line: #2d3438;
+  --dark-ink: #cfd6d9;
+  --accent-d: #4fd0ea;
+  --pass-d: #74d6a0;
+  --fail-d: #ff9183;
+  --unknown-d: #a7b2ba;
+  --pending-d: #e0b44c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* aliases kept for the untouched create-next-app home page */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-pass: var(--pass);
+  --color-fail: var(--fail);
+  --color-unknown: var(--unknown);
+  --color-pending: var(--pending);
+  --color-dark: var(--dark);
+  --color-dark-2: var(--dark-2);
+  --color-dark-line: var(--dark-line);
+  --color-dark-ink: var(--dark-ink);
+  --color-accent-d: var(--accent-d);
+  --color-pass-d: var(--pass-d);
+  --color-fail-d: var(--fail-d);
+  --color-unknown-d: var(--unknown-d);
+  --color-pending-d: var(--pending-d);
+  --font-display: var(--font-bricolage), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* Intentionally no prefers-color-scheme override: the report is designed as paper plus one dark X-ray surface. */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-plex), system-ui, sans-serif;
 }
 
-/* One accent colour for the whole app. No gradients. */
-:root {
-  --accent: #0b5cad;
+h1,
+h2,
+h3 {
+  font-family: var(--font-bricolage), "Arial Narrow", sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Reports are printed or saved as PDF: hide controls, force dark-on-white, avoid split cards. */
