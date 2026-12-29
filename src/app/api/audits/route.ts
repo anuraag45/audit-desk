@@ -6,6 +6,9 @@ import { createAuditSchema } from "@/lib/schemas";
 import { runAudit } from "@/lib/audit-runner";
 import { Audit } from "@/models/Audit";
 
+// Three sequential fetches (up to 15 s each) plus DNS can exceed the default budget on some hosts.
+export const maxDuration = 60;
+
 // Create an audit: fetch the site, run the four fast checks, save. Speed is a separate request.
 export async function POST(req: Request) {
   const { session, denied } = await requireSession();

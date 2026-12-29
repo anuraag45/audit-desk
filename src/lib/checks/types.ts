@@ -28,9 +28,9 @@ export type Fetched =
       ok: true;
       status: number;
       body: string;
-      // Raw X-Robots-Tag header values, if the caller has the response headers.
-      // The fetcher does not expose headers yet, so this is optional and "not provided"
-      // is reported honestly instead of being treated as "no header".
+      // Raw X-Robots-Tag header values of the response ([] = checked, none sent).
+      // audit-runner always provides it (the fetcher exposes it). undefined = "not provided",
+      // reported honestly instead of being treated as "no header".
       xRobotsTag?: string[];
     }
   | { ok: false; reason: string };
@@ -42,6 +42,8 @@ export type AuditInput = {
   page: Fetched;
   robots: Fetched;
   sitemap: Fetched;
+  /** Did robots.txt declare a sitemap URL? Only the caller knows which address it fetched. */
+  sitemapDeclared?: boolean;
   psi: PsiData;
 };
 

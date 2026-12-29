@@ -38,10 +38,15 @@ function hasNoindex(directives: string): boolean {
     .some((d) => d === "noindex" || d === "none");
 }
 
+// Many sites answer a missing file with HTTP 200 and their HTML "page not found" page (soft 404).
+// Parsing that as an empty robots.txt would "pass" without having read a robots.txt at all.
+const looksLikeHtml = (body: string) => /^\s*(<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>])/i.test(body);
+
 function robotsPart(robots: Fetched): Part {
   const st = fileState(robots);
   if (st === "missing") return { status: "fail", text: "robots.txt was not found by our crawler" };
   if (st === "unreadable" || !robots.ok) return { status: "unknown", text: `robots.txt could not be read (${why(robots)})` };
+  if (looksLikeHtml(robots.body)) return { status: "unknown", text: "robots.txt address answered with a web page, not a robots.txt file, so it could not be read" };
   const parsed = parseRobots(robots.body);
   // RFC 9309: the "*" group applies to crawlers with no group of their own. "/" being disallowed
   // for "*" (via "Disallow: /", "Disallow: /*" ...) blocks the whole site. A longer Allow rule
@@ -50,9 +55,14 @@ function robotsPart(robots: Fetched): Part {
   return { status: "pass", text: "robots.txt found and does not block the whole site" };
 }
 
-function sitemapPart(sitemap: Fetched): Part {
+function sitemapPart(sitemap: Fetched, declared: boolean | undefined): Part {
   const st = fileState(sitemap);
-  if (st === "missing") return { status: "fail", text: "sitemap was not found by our crawler" };
+  if (st === "missing") {
+    // Nothing declared in robots.txt and nothing at /sitemap.xml: the site may use another path
+    // (/sitemap_index.xml, /wp-sitemap.xml ...) we did not try, so we cannot say it has none.
+    if (declared === false) return { status: "unknown", text: "no sitemap was found at the default address and robots.txt does not declare one (other addresses were not tried)" };
+    return { status: "fail", text: "sitemap was not found by our crawler" };
+  }
   if (st === "unreadable" || !sitemap.ok) return { status: "unknown", text: `sitemap could not be read (${why(sitemap)})` };
   // A 200 that is not XML is usually the site's "page not found" page, not a sitemap.
   if (!/<(urlset|sitemapindex)[\s>]/i.test(sitemap.body)) return { status: "fail", text: "an address was found but it is not a sitemap (no <urlset> or <sitemapindex>)" };
@@ -83,8 +93,10 @@ function noindexPart(page: Fetched): Part {
   return { status: "pass", text: `no noindex found on the home page${headerNote}` };
 }
 
-export function checkCrawl(input: { page: Fetched; robots: Fetched; sitemap: Fetched }): CheckResult {
-  const parts = [robotsPart(input.robots), sitemapPart(input.sitemap), noindexPart(input.page)];
+// sitemapDeclared: true/false = whether robots.txt declared a sitemap URL (the caller knows which
+// address it fetched); undefined = not known, a missing sitemap is then reported as before.
+export function checkCrawl(input: { page: Fetched; robots: Fetched; sitemap: Fetched; sitemapDeclared?: boolean }): CheckResult {
+  const parts = [robotsPart(input.robots), sitemapPart(input.sitemap, input.sitemapDeclared), noindexPart(input.page)];
   const evidence = parts.map((p) => p.text).join("; ") + ".";
   // Any verified problem makes it fail, even if another part is unknown. Otherwise any part we
   // could not read makes it unknown. Only all-verified is a pass.

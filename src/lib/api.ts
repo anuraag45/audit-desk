@@ -8,8 +8,12 @@ export async function requireSession() {
   return { session, denied: null } as const;
 }
 
-// Behind a proxy the client address is the first x-forwarded-for entry.
-export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+// The client address is the LAST x-forwarded-for entry: the one our own proxy appended. Earlier
+// entries are whatever the client sent, so a rotating fake value would defeat per-IP limits.
+// ASSUMPTION (deployment): exactly one trusted proxy/platform sits in front of the app and appends
+// the connecting address. With more proxy hops this is the nearest proxy, which only makes the bucket
+// broader (safe). Without the header (local dev) all requests share the "unknown" bucket.
+export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
 
 export const tooMany = (retryAfterSec: number) =>
   NextResponse.json(

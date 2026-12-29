@@ -44,6 +44,11 @@ const SYSTEM =
  * Only our own fixed label + recommendation strings are used, not the "evidence" text, because
  * evidence can contain text copied from the audited website (untrusted).
  */
+// Visitor-supplied text goes on ONE line: control characters (newlines, tabs...) become spaces,
+// runs of whitespace collapse, and the length is capped. Stops a name from adding its own lines.
+export const oneLine = (s: string, max = 120) =>
+  s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+
 export function buildPrompt(input: {
   businessName: string;
   contactName: string;
@@ -55,8 +60,8 @@ export function buildPrompt(input: {
     (c) => `- ${LABELS[c.id]}: ${c.recommendation}${input.requestedIds.includes(c.id) ? " (the visitor asked for help with this)" : ""}`,
   );
   return [
-    `Business: ${input.businessName}`,
-    `Contact person: ${input.contactName}`,
+    `Business: ${oneLine(input.businessName)}`,
+    `Contact person: ${oneLine(input.contactName)}`,
     "They viewed an audit of their website. Our crawler (reads HTML only, does not run JavaScript) did not find the following:",
     ...lines,
     "Write the email.",

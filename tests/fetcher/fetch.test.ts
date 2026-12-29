@@ -102,6 +102,34 @@ describe("fetchSafeWith happy path", () => {
     expect((await fetchSafeWith("http://example.test/", deps())).body).toBe("<p>zipped</p>");
   });
 
+  it("returns every X-Robots-Tag header of the final response, [] when none was sent", async () => {
+    handler = (_q, res) => {
+      res.setHeader("content-type", "text/html");
+      res.setHeader("x-robots-tag", ["noindex", "googlebot: nofollow"]);
+      res.end("<p>x</p>");
+    };
+    expect((await fetchSafeWith("http://example.test/", deps())).xRobotsTag).toEqual(["noindex", "googlebot: nofollow"]);
+    handler = (_q, res) => {
+      res.setHeader("content-type", "text/html");
+      res.end("<p>x</p>");
+    };
+    expect((await fetchSafeWith("http://example.test/", deps())).xRobotsTag).toEqual([]);
+  });
+
+  it("reports the X-Robots-Tag of the page it ended on, not of a redirect hop", async () => {
+    handler = (q, res) => {
+      res.setHeader("x-robots-tag", q.url === "/start" ? "noindex" : "all");
+      if (q.url === "/start") {
+        res.statusCode = 302;
+        res.setHeader("location", "/end");
+        return res.end();
+      }
+      res.setHeader("content-type", "text/html");
+      res.end("<p>end</p>");
+    };
+    expect((await fetchSafeWith("http://example.test/start", deps())).xRobotsTag).toEqual(["all"]);
+  });
+
   it("rejects non-text content types", async () => {
     handler = (_q, res) => {
       res.setHeader("content-type", "application/octet-stream");

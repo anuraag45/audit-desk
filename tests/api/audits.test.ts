@@ -25,7 +25,7 @@ vi.mock("@/lib/psi", async (orig) => {
   return { ...real, fetchPsi: (u: string, o = {}) => real.fetchPsi(u, { ...o, endpoint: state.psiEndpoint }) };
 });
 
-import { POST as createAudit } from "@/app/api/audits/route";
+import { POST as createAudit, maxDuration as auditMaxDuration } from "@/app/api/audits/route";
 import { GET as getAudit } from "@/app/api/audits/[id]/route";
 import { POST as runSpeed } from "@/app/api/audits/[id]/speed/route";
 import { signSession } from "@/lib/auth";
@@ -158,6 +158,51 @@ describe("POST /api/audits", () => {
     const crawl = (await Audit.findById(id).lean())!.checks.find((c: { id: string }) => c.id === "crawl");
     expect(crawl.status).toBe("fail");
     expect(crawl.evidence).toMatch(/not found by our crawler/);
+  });
+
+  it("runs inside a 60 s function budget (three sequential fetches)", () => {
+    expect(auditMaxDuration).toBe(60);
+  });
+
+  it("crawl fails when noindex comes only from the X-Robots-Tag header (header really read)", async () => {
+    siteRoutes["/"].headers = { "x-robots-tag": "noindex" };
+    const { id } = await (await createAudit(post(valid))).json();
+    const crawl = (await Audit.findById(id).lean())!.checks.find((c: { id: string }) => c.id === "crawl");
+    expect(crawl.status).toBe("fail");
+    expect(crawl.evidence).toContain("X-Robots-Tag header");
+    expect(crawl.evidence).not.toContain("was not checked");
+  });
+
+  it("crawl passes with the header read and no noindex in it", async () => {
+    siteRoutes["/"].headers = { "x-robots-tag": "nosnippet" };
+    const { id } = await (await createAudit(post(valid))).json();
+    const crawl = (await Audit.findById(id).lean())!.checks.find((c: { id: string }) => c.id === "crawl");
+    expect(crawl.status).toBe("pass");
+    expect(crawl.evidence).not.toContain("was not checked");
+  });
+
+  it("no sitemap at the default path and none declared is unknown, not fail", async () => {
+    delete siteRoutes["/sitemap.xml"];
+    const { id } = await (await createAudit(post(valid))).json();
+    const crawl = (await Audit.findById(id).lean())!.checks.find((c: { id: string }) => c.id === "crawl");
+    expect(crawl.status).toBe("unknown");
+    expect(crawl.evidence).toContain("does not declare one");
+  });
+
+  it("a sitemap that robots.txt DECLARES but is missing is still a fail", async () => {
+    siteRoutes["/robots.txt"].body = "User-agent: *\nDisallow:\nSitemap: http://site.test/gone.xml\n";
+    const { id } = await (await createAudit(post(valid))).json();
+    const crawl = (await Audit.findById(id).lean())!.checks.find((c: { id: string }) => c.id === "crawl");
+    expect(crawl.status).toBe("fail");
+    expect(crawl.evidence).toContain("sitemap was not found by our crawler");
+  });
+
+  it("robots.txt answered with a 200 HTML page is unknown, not a passing empty file", async () => {
+    siteRoutes["/robots.txt"] = { type: "text/html", body: "<!DOCTYPE html><html><body>Page not found</body></html>" };
+    const { id } = await (await createAudit(post(valid))).json();
+    const crawl = (await Audit.findById(id).lean())!.checks.find((c: { id: string }) => c.id === "crawl");
+    expect(crawl.status).toBe("unknown");
+    expect(crawl.evidence).toContain("not a robots.txt file");
   });
 
   it("429 after 20 audits in an hour", async () => {

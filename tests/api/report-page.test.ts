@@ -69,6 +69,24 @@ describe("/r/[slug] report page", () => {
     expect(html).not.toContain("Pending");
   });
 
+  it("a speed test still pending after the cutoff is shown as not completed, not as running", async () => {
+    const mkPending = async (ageMs: number) => {
+      const a = await Audit.create({ url: "http://site.test/", businessName: "X", speedState: "pending", checks: [check("speed", "unknown", "The speed test has not finished yet.")] });
+      // createdAt is managed by mongoose timestamps; age the saved document directly.
+      await Audit.collection.updateOne({ _id: a._id }, { $set: { createdAt: new Date(Date.now() - ageMs) } });
+      return a.slug;
+    };
+    const fresh = await render(await mkPending(10_000));
+    expect(fresh).toContain("Pending");
+    expect(fresh).toContain("running separately");
+    const old = await render(await mkPending(60 * 60 * 1000));
+    expect(old).toContain("Not completed");
+    expect(old).toContain("did not finish");
+    expect(old).not.toContain("running separately");
+    expect(old).not.toContain("Pending");
+    expect(old).not.toContain("Open this report again in a minute");
+  });
+
   it("shows an empty state when no checks were saved", async () => {
     const a = await Audit.create({ url: "http://site.test/", businessName: "X" });
     expect(await render(a.slug)).toContain("No results were saved");

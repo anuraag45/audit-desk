@@ -22,6 +22,10 @@ const TITLES: Record<string, string> = {
   contact: "Ways to contact the clinic",
 };
 
+// The speed request starts right after the audit is saved and ends within 60 s (PSI times out at 45 s).
+// Still pending after this long means it was never finished (tab closed, function killed...).
+const SPEED_STALL_MS = 3 * 60 * 1000;
+
 const LABEL = { pass: "Looks fine", fail: "Needs attention", unknown: "Could not verify" } as const;
 
 type Check = { id: string; status: "pass" | "fail" | "unknown"; evidence: string; recommendation: string; service: string };
@@ -49,7 +53,9 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
 
   const checks = (audit.checks ?? []) as Check[];
   const ai = audit.aiCrawlers as AiInfo;
-  const pending = audit.speedState === "pending";
+  // The clock is read after the database read, i.e. after request-time data (Cache Components rule).
+  const stalled = audit.speedState === "pending" && new Date().getTime() - new Date(audit.createdAt).getTime() > SPEED_STALL_MS;
+  const pending = audit.speedState === "pending" && !stalled;
   const options = checks.filter((c) => c.status !== "pass").map((c) => ({ id: c.id, label: TITLES[c.id] ?? c.id }));
 
   return (
@@ -72,14 +78,21 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
         <ul className="mt-6 space-y-4">
           {checks.map((c) => {
             const speedPending = c.id === "speed" && pending;
+            const speedStalled = c.id === "speed" && stalled;
             return (
               <li key={c.id} className="avoid-break rounded border p-4">
                 <h2 className="font-semibold">
-                  {TITLES[c.id] ?? c.id}: <span style={{ color: "var(--accent)" }}>{speedPending ? "Pending" : LABEL[c.status]}</span>
+                  {TITLES[c.id] ?? c.id}: <span style={{ color: "var(--accent)" }}>{speedPending ? "Pending" : speedStalled ? "Not completed" : LABEL[c.status]}</span>
                 </h2>
-                <p className="mt-2">{speedPending ? "The speed test is running separately and can take up to a minute. This page updates by itself." : c.evidence}</p>
-                {!speedPending && c.status !== "pass" && c.recommendation && <p className="mt-2">Suggestion: {c.recommendation}</p>}
-                {!speedPending && c.status !== "pass" && c.service && <p className="mt-1 text-sm">Related service: {c.service}</p>}
+                <p className="mt-2">
+                  {speedPending
+                    ? "The speed test is running separately and can take up to a minute. This page updates by itself."
+                    : speedStalled
+                      ? "The speed test did not finish, so there is no speed result in this report. Ask us to run it again."
+                      : c.evidence}
+                </p>
+                {!speedPending && !speedStalled && c.status !== "pass" && c.recommendation && <p className="mt-2">Suggestion: {c.recommendation}</p>}
+                {!speedPending && !speedStalled && c.status !== "pass" && c.service && <p className="mt-1 text-sm">Related service: {c.service}</p>}
               </li>
             );
           })}

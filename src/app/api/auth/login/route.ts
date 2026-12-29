@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/api";
 import { authenticate, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 import { connectDb } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
   await connectDb();
   // Two buckets: per IP (stops one machine guessing many accounts) and per email
   // (stops many IPs guessing one account). 10 tries / 15 min each.
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   const [byIp, byEmail] = await Promise.all([
     rateLimit(`login:ip:${ip}`, 10, 900),
     rateLimit(`login:email:${body.data.email.toLowerCase()}`, 10, 900),

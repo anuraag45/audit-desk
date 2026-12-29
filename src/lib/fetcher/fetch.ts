@@ -57,6 +57,8 @@ export type FetchResult = {
   contentType: string;
   body: string;
   redirects: string[];
+  /** Every X-Robots-Tag header value of the FINAL response ([] = read, none sent). */
+  xRobotsTag: string[];
 };
 
 export function fetchSafe(url: string): Promise<FetchResult> {
@@ -75,7 +77,7 @@ export async function fetchSafeWith(rawUrl: string, deps: FetchDeps): Promise<Fe
     const res = await requestOnce(current, pinned, deps, deadline - Date.now());
 
     if (res.redirectTo === undefined) {
-      return { finalUrl: current.href, status: res.status, contentType: res.contentType, body: res.body, redirects };
+      return { finalUrl: current.href, status: res.status, contentType: res.contentType, body: res.body, redirects, xRobotsTag: res.xRobotsTag };
     }
     if (hop >= MAX_REDIRECTS) {
       throw new FetchError("too_many_redirects", `more than ${MAX_REDIRECTS} redirects`);
@@ -119,7 +121,7 @@ async function resolveAndValidate(url: URL, deps: FetchDeps): Promise<ResolvedAd
   return addrs[0];
 }
 
-type OnceResult = { status: number; contentType: string; body: string; redirectTo?: string };
+type OnceResult = { status: number; contentType: string; body: string; xRobotsTag: string[]; redirectTo?: string };
 
 function requestOnce(url: URL, pinned: ResolvedAddress, deps: FetchDeps, msLeft: number): Promise<OnceResult> {
   const maxBytes = deps.maxBodyBytes ?? MAX_BODY_BYTES;
@@ -177,8 +179,10 @@ function requestOnce(url: URL, pinned: ResolvedAddress, deps: FetchDeps, msLeft:
         const location = res.headers.location;
         if ([301, 302, 303, 307, 308].includes(status) && location) {
           res.resume();
-          return finish(null, { status, contentType: "", body: "", redirectTo: location });
+          return finish(null, { status, contentType: "", body: "", xRobotsTag: [], redirectTo: location });
         }
+        // headersDistinct keeps repeated headers as separate entries (no ", " joining).
+        const xRobotsTag = res.headersDistinct["x-robots-tag"] ?? [];
         const contentType = String(res.headers["content-type"] ?? "").toLowerCase();
         const mime = contentType.split(";")[0].trim();
         if (!(mime.startsWith("text/") || mime === "application/xhtml+xml" || mime === "application/xml")) {
@@ -221,7 +225,7 @@ function requestOnce(url: URL, pinned: ResolvedAddress, deps: FetchDeps, msLeft:
           } catch {
             text = new TextDecoder("utf-8").decode(Buffer.concat(chunks));
           }
-          finish(null, { status, contentType, body: text });
+          finish(null, { status, contentType, body: text, xRobotsTag });
         });
         stream.on("error", () => finish(new FetchError("network", "response stream error")));
         res.on("error", () => finish(new FetchError("network", "response error")));

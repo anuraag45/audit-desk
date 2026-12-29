@@ -15,7 +15,7 @@ export const state = ({
   token: undefined as string | undefined,
 });
 
-export type Routes = Record<string, { status?: number; type?: string; body: string }>;
+export type Routes = Record<string, { status?: number; type?: string; body: string; headers?: Record<string, string | string[]> }>;
 
 export async function listen(handler: http.RequestListener) {
   const server = http.createServer(handler);
@@ -30,7 +30,7 @@ export function siteHandler(routes: Routes): http.RequestListener {
       res.writeHead(404, { "content-type": "text/plain" });
       return res.end("not found");
     }
-    res.writeHead(r.status ?? 200, { "content-type": r.type ?? "text/html; charset=utf-8" });
+    res.writeHead(r.status ?? 200, { "content-type": r.type ?? "text/html; charset=utf-8", ...r.headers });
     res.end(r.body);
   };
 }

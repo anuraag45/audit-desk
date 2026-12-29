@@ -32,6 +32,22 @@ describe("checkCrawl", () => {
     expect(withHeader("googlebot: none").status).toBe("fail");
     expect(withHeader("otherbot: noindex").status).toBe("pass");
   });
+  it("unknown (never fail) for a missing sitemap when robots.txt declared none", () => {
+    const r = checkCrawl({ ...good, sitemap: ok("Not found", 404), sitemapDeclared: false });
+    expect(r.status).toBe("unknown");
+    expect(checkCrawl({ ...good, sitemap: ok("Not found", 404), sitemapDeclared: true }).status).toBe("fail");
+  });
+  it("a real fail still wins over the undeclared-sitemap unknown", () => {
+    expect(checkCrawl({ ...good, robots: ok(fixture("robots-block-all.txt")), sitemap: ok("", 404), sitemapDeclared: false }).status).toBe("fail");
+  });
+  it("unknown: robots.txt that is really an HTML page (soft 404)", () => {
+    for (const body of ["<!DOCTYPE html><html><body>Not found</body></html>", "  <html lang='en'><head></head></html>"]) {
+      const r = checkCrawl({ ...good, robots: ok(body) });
+      expect(r.status, body).toBe("unknown");
+    }
+    // a normal robots.txt that merely mentions html in a comment is still read
+    expect(checkCrawl({ ...good, robots: ok("# <html> note\nUser-agent: *\nDisallow:\n") }).status).toBe("pass");
+  });
   it("fail: robots.txt and sitemap 404", () => {
     const r = checkCrawl({ ...good, robots: ok("", 404), sitemap: ok("Not found", 404) });
     expect(r.status).toBe("fail");

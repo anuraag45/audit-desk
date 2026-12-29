@@ -10,7 +10,7 @@ export type FetchFn = (url: string) => Promise<FetchResult>;
 async function load(fetchFn: FetchFn, url: string): Promise<{ fetched: Fetched; finalUrl?: string }> {
   try {
     const r = await fetchFn(url);
-    return { fetched: { ok: true, status: r.status, body: r.body }, finalUrl: r.finalUrl };
+    return { fetched: { ok: true, status: r.status, body: r.body, xRobotsTag: r.xRobotsTag }, finalUrl: r.finalUrl };
   } catch (e) {
     if (e instanceof FetchError) return { fetched: { ok: false, reason: `${e.code}: ${e.message}` } };
     return { fetched: { ok: false, reason: "unexpected error while fetching" } };
@@ -35,9 +35,13 @@ export async function runAudit(url: string, fetchFn: FetchFn = fetchSafe) {
   // Use a sitemap declared in robots.txt if there is one, otherwise the conventional path.
   // The declared URL is untrusted text, but it goes through the same safe fetcher.
   let sitemapUrl = `${origin}/sitemap.xml`;
+  let sitemapDeclared = false;
   if (robots.fetched.ok && robots.fetched.status >= 200 && robots.fetched.status < 300) {
     const declared = parseRobots(robots.fetched.body).sitemaps[0];
-    if (declared) sitemapUrl = declared;
+    if (declared) {
+      sitemapUrl = declared;
+      sitemapDeclared = true;
+    }
   }
   const sitemap = await load(fetchFn, sitemapUrl);
 
@@ -46,6 +50,7 @@ export async function runAudit(url: string, fetchFn: FetchFn = fetchSafe) {
     page: page.fetched,
     robots: robots.fetched,
     sitemap: sitemap.fetched,
+    sitemapDeclared,
     psi: { ok: false, reason: "not run yet" },
   });
   const checks = all.map((c) => (c.id === "speed" ? SPEED_PENDING_CHECK : c));

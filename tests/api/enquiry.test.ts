@@ -51,6 +51,12 @@ describe("POST /api/r/[slug]/enquiry (public)", () => {
     expect(await Lead.countDocuments()).toBe(5);
   });
 
+  it("the per-IP limit keys on the last x-forwarded-for entry, so a client-chosen first entry does not help", async () => {
+    const a = await mkAudit();
+    for (let i = 0; i < 5; i++) expect((await call(a.slug, valid, `fake-${i}, 8.8.8.8`)).status).toBe(201);
+    expect((await call(a.slug, valid, "fake-99, 8.8.8.8")).status).toBe(429);
+  });
+
   it("429 after 20 enquiries per day for one report, even from different IPs", async () => {
     const a = await mkAudit();
     for (let i = 0; i < 20; i++) expect((await call(a.slug, valid, `10.0.0.${i}`)).status).toBe(201);

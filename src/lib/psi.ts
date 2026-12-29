@@ -15,7 +15,8 @@
 import type { PsiData } from "@/lib/checks";
 
 export const PSI_ENDPOINT = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
-const TIMEOUT_MS = 60_000;
+// Below the speed route's maxDuration (60 s) so the route can still record a failure before the host kills it.
+export const PSI_TIMEOUT_MS = 45_000;
 
 export type PsiOptions = { apiKey?: string; endpoint?: string; timeoutMs?: number };
 
@@ -31,7 +32,7 @@ export async function fetchPsi(targetUrl: string, opts: PsiOptions = {}): Promis
   u.searchParams.set("strategy", "mobile");
   if (opts.apiKey) u.searchParams.set("key", opts.apiKey);
   try {
-    const res = await fetch(u, { signal: AbortSignal.timeout(opts.timeoutMs ?? TIMEOUT_MS) });
+    const res = await fetch(u, { signal: AbortSignal.timeout(opts.timeoutMs ?? PSI_TIMEOUT_MS) });
     const text = await res.text();
     let json: unknown;
     try {
@@ -101,6 +102,19 @@ function collectNodes(details: Record<string, unknown> | null): StoredNode[] {
   return out;
 }
 
+// One Mongo document may be at most 16 MB. A failed write would lose a finished speed result and
+// leave the audit pending, so the stored blob is capped well below that, dropping the biggest
+// optional parts first. The speed check itself does not depend on any of it.
+export const MAX_STORED_PSI_BYTES = 6 * 1024 * 1024;
+function capSize(stored: StoredPsi, max = MAX_STORED_PSI_BYTES): StoredPsi {
+  const size = () => Buffer.byteLength(JSON.stringify(stored));
+  for (const key of ["fullPageScreenshot", "auditNodes", "finalScreenshot"] as const) {
+    if (size() <= max) break;
+    delete stored[key];
+  }
+  return stored;
+}
+
 /** Keeps only the screenshot and rectangle data of a PSI response. Returns null if not an object. */
 export function extractStoredPsi(json: unknown, now: Date = new Date()): StoredPsi | null {
   const root = rec(json);
@@ -137,5 +151,5 @@ export function extractStoredPsi(json: unknown, now: Date = new Date()): StoredP
     if (nodes.length) auditNodes[id] = nodes;
   }
   if (Object.keys(auditNodes).length) stored.auditNodes = auditNodes;
-  return stored;
+  return capSize(stored);
 }
