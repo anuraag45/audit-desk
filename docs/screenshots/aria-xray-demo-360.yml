@@ -1,0 +1,122 @@
+- main:
+  - article:
+    - paragraph: "Website audit: DEV DEMO (local Lighthouse run of this app, not a clinic) · http://localhost:3100/ · 2026-12-29"
+    - heading "Your website has breaks at the Search, Land, Trust and Book steps." [level=1]
+    - paragraph: A break is a step where our check found a problem a visitor could run into.
+    - paragraph: This is an automated check of what our crawler could read on your public website. It does not predict search rankings or whether AI tools will recommend you.
+    - region "X-ray of your phone page":
+      - heading "X-ray of your phone page" [level=2]
+      - paragraph: "Local development demo: a Lighthouse run of this app itself, not a clinic."
+      - paragraph: Drag the handle, or focus it and use the arrow keys. On the left is the page as the test loaded it. On the right are the elements the test pointed at.
+      - img "Mobile screenshot of your website as loaded by PageSpeed Insights"
+      - slider "X-ray divider"
+      - paragraph: Screenshot and outlines come from the Google PageSpeed Insights (Lighthouse) lab test of the mobile page. The outlines mark elements the test pointed at, not everything on the page.
+      - heading "Pinned on the page" [level=3]
+      - list:
+        - listitem:
+          - 'button "Pin 1: Largest element on screen Mobile speed Needs attention"'
+      - heading "Not found on the page" [level=3]
+      - paragraph: Our check found a problem here, but it has no place on the screenshot (for example, something missing from the page code). These are listed, not pinned.
+      - list:
+        - listitem:
+          - button "Page title and description Needs attention"
+        - listitem:
+          - button "Crawling and indexing Needs attention"
+        - listitem:
+          - button "Business structured data Needs attention"
+        - listitem:
+          - button "Ways to contact the clinic Needs attention"
+    - region "From search to booking, in four steps":
+      - heading "From search to booking, in four steps" [level=2]
+      - list:
+        - listitem:
+          - 'heading "Step 1: Search Needs attention Search engines may show a missing or unclear listing for your clinic, or may be told to stay away." [level=3]':
+            - 'button "Step 1: Search Needs attention Search engines may show a missing or unclear listing for your clinic, or may be told to stay away." [expanded]'
+          - 'region "Step 1: Search Needs attention Search engines may show a missing or unclear listing for your clinic, or may be told to stay away."':
+            - list:
+              - listitem:
+                - paragraph: Page title and description Needs attention
+                - paragraph: Title is short (4 characters, suggested 10 to 60); Meta description not found by our crawler. Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.
+                - paragraph: "Suggestion: Write a specific title (10 to 60 characters) naming the practice and town, and a description (70 to 160 characters) that says what a patient can do on the page."
+                - paragraph: "Related service: SEO"
+              - listitem:
+                - paragraph: Crawling and indexing Needs attention
+                - paragraph: "robots.txt blocks all crawlers from the whole site (Disallow: /); sitemap could not be read (not fetched in the demo); noindex was found (meta robots). Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+                - paragraph: "Suggestion: Publish a robots.txt that does not block the site and lists a sitemap, publish an XML sitemap, and remove noindex from pages that should be found."
+                - paragraph: "Related service: SEO"
+          - paragraph: "Break: the path stops here until this is fixed."
+        - listitem:
+          - 'heading "Step 2: Land Needs attention In our phone speed test your page loaded slowly, so it may feel slow to open on a phone." [level=3]':
+            - 'button "Step 2: Land Needs attention In our phone speed test your page loaded slowly, so it may feel slow to open on a phone."'
+          - paragraph: "Break: the path stops here until this is fixed."
+        - listitem:
+          - 'heading "Step 3: Trust Needs attention Search engines cannot read basic facts about your clinic, such as its name and address, in a form they can use." [level=3]':
+            - 'button "Step 3: Trust Needs attention Search engines cannot read basic facts about your clinic, such as its name and address, in a form they can use."'
+          - paragraph: "Break: the path stops here until this is fixed."
+        - listitem:
+          - 'heading "Step 4: Book Needs attention A visitor may not find an easy way to phone or contact you." [level=3]':
+            - 'button "Step 4: Book Needs attention A visitor may not find an easy way to phone or contact you."'
+          - paragraph: "Break: the path stops here until this is fixed."
+      - paragraph: This path is an illustration of the checks we ran, not measured visitor behaviour.
+    - region "Findings":
+      - heading "Findings" [level=2]
+      - list:
+        - listitem:
+          - heading "Page title and description Needs attention" [level=3]
+          - paragraph: Search step
+          - paragraph: Title is short (4 characters, suggested 10 to 60); Meta description not found by our crawler. Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.
+          - paragraph: "Suggestion: Write a specific title (10 to 60 characters) naming the practice and town, and a description (70 to 160 characters) that says what a patient can do on the page."
+          - paragraph: "Related service: SEO"
+        - listitem:
+          - heading "Crawling and indexing Needs attention" [level=3]
+          - paragraph: Search step
+          - paragraph: "robots.txt blocks all crawlers from the whole site (Disallow: /); sitemap could not be read (not fetched in the demo); noindex was found (meta robots). Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+          - paragraph: "Suggestion: Publish a robots.txt that does not block the site and lists a sitemap, publish an XML sitemap, and remove noindex from pages that should be found."
+          - paragraph: "Related service: SEO"
+        - listitem:
+          - heading "Mobile speed Needs attention" [level=3]
+          - paragraph: Land step
+          - paragraph: "DEV DEMO OVERRIDE (the real result was pass): mobile performance score 98/100 (good); Largest Contentful Paint 2.4 s (good). This is a single simulated mobile test (lab data) and can vary between runs."
+          - paragraph: "Suggestion: Keep checking after adding new plugins, images or scripts."
+          - paragraph: "Related service: Web development"
+        - listitem:
+          - heading "Business structured data Needs attention" [level=3]
+          - paragraph: Trust step
+          - paragraph: Structured data (JSON-LD or microdata) not found by our crawler. Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.
+          - paragraph: "Suggestion: Add JSON-LD structured data that declares the practice as a Dentist (a schema.org LocalBusiness subtype) with name, address, phone and opening hours. It helps search engines read the business details. It does not guarantee how the site appears."
+          - paragraph: "Related service: SEO"
+        - listitem:
+          - heading "Ways to contact the clinic Needs attention" [level=3]
+          - paragraph: Book step
+          - paragraph: Contact form, online booking link and chat widget not found by our crawler on the home page. Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.
+          - paragraph: "Suggestion: Add a way to ask a question or book online, for example a short enquiry form, a booking link, or a chat or voice assistant that answers common questions and passes bookings to the front desk."
+          - paragraph: "Related service: AI chatbot or voice agent"
+    - heading "AI crawler access (information only)" [level=2]
+    - paragraph: Not available for this report.
+    - paragraph: Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.
+    - region "Your fix plan":
+      - heading "Your fix plan" [level=2]
+      - group "Tick the fixes you would like help with, then send one enquiry. Ticking is optional.":
+        - text: Tick the fixes you would like help with, then send one enquiry. Ticking is optional.
+        - list:
+          - listitem:
+            - 'checkbox "Page title and description Needs attention Write a specific title (10 to 60 characters) naming the practice and town, and a description (70 to 160 characters) that says what a patient can do on the page. Related service: SEO"'
+            - text: "Page title and description Needs attention Write a specific title (10 to 60 characters) naming the practice and town, and a description (70 to 160 characters) that says what a patient can do on the page. Related service: SEO"
+          - listitem:
+            - 'checkbox "Crawling and indexing Needs attention Publish a robots.txt that does not block the site and lists a sitemap, publish an XML sitemap, and remove noindex from pages that should be found. Related service: SEO"'
+            - text: "Crawling and indexing Needs attention Publish a robots.txt that does not block the site and lists a sitemap, publish an XML sitemap, and remove noindex from pages that should be found. Related service: SEO"
+          - listitem:
+            - 'checkbox "Mobile speed Needs attention Keep checking after adding new plugins, images or scripts. Related service: Web development"'
+            - text: "Mobile speed Needs attention Keep checking after adding new plugins, images or scripts. Related service: Web development"
+          - listitem:
+            - 'checkbox "Business structured data Needs attention Add JSON-LD structured data that declares the practice as a Dentist (a schema.org LocalBusiness subtype) with name, address, phone and opening hours. It helps search engines read the business details. It does not guarantee how the site appears. Related service: SEO"'
+            - text: "Business structured data Needs attention Add JSON-LD structured data that declares the practice as a Dentist (a schema.org LocalBusiness subtype) with name, address, phone and opening hours. It helps search engines read the business details. It does not guarantee how the site appears. Related service: SEO"
+          - listitem:
+            - 'checkbox "Ways to contact the clinic Needs attention Add a way to ask a question or book online, for example a short enquiry form, a booking link, or a chat or voice assistant that answers common questions and passes bookings to the front desk. Related service: AI chatbot or voice agent"'
+            - text: "Ways to contact the clinic Needs attention Add a way to ask a question or book online, for example a short enquiry form, a booking link, or a chat or voice assistant that answers common questions and passes bookings to the front desk. Related service: AI chatbot or voice agent"
+        - paragraph: Nothing selected
+      - text: Your name
+      - textbox "Your name" [required]
+      - text: Email
+      - textbox "Email" [required]
+      - button "Send my enquiry"

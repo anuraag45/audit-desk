@@ -1,0 +1,24 @@
+{
+  "label": "desktop",
+  "target": "no-screenshot report (Deland Smiles saved audit)",
+  "lighthouseVersion": "13.9.1",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+  "scores": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 0.6
+  },
+  "fcp": "0.2 s",
+  "lcp": "0.2 s",
+  "cls": "0",
+  "tbt": "0 ms",
+  "transferBytes": 302098,
+  "failedAudits": [
+    {
+      "id": "is-crawlable",
+      "title": "Page is blocked from indexing"
+    }
+  ],
+  "runWarnings": []
+}

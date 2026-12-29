@@ -1,0 +1,24 @@
+{
+  "label": "desktop",
+  "target": "dev X-ray demo audit",
+  "lighthouseVersion": "13.9.1",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+  "scores": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 0.63
+  },
+  "fcp": "0.3 s",
+  "lcp": "0.5 s",
+  "cls": "0.004",
+  "tbt": "0 ms",
+  "transferBytes": 360856,
+  "failedAudits": [
+    {
+      "id": "is-crawlable",
+      "title": "Page is blocked from indexing"
+    }
+  ],
+  "runWarnings": []
+}
