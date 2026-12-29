@@ -1,0 +1,494 @@
+[
+  {
+    "site": {
+      "name": "Deland Smiles",
+      "url": "https://www.delandsmiles.com/"
+    },
+    "httpStatus": 201,
+    "ms": 375,
+    "created": {
+      "id": "6b33ff2957f396e341aeaac5",
+      "slug": "YhCjNeeio9hZTHbjwmXBDQ"
+    },
+    "audit": {
+      "_id": "6b33ff2957f396e341aeaac5",
+      "url": "https://www.delandsmiles.com/",
+      "businessName": "Deland Smiles",
+      "vertical": "dental",
+      "checks": [
+        {
+          "id": "meta",
+          "status": "pass",
+          "evidence": "Title is 50 characters and meta description is 146 characters, both within the suggested ranges.",
+          "recommendation": "Keep titles and descriptions specific to each page.",
+          "service": "SEO"
+        },
+        {
+          "id": "crawl",
+          "status": "pass",
+          "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page (the X-Robots-Tag header was not checked).",
+          "recommendation": "Nothing to fix here.",
+          "service": "SEO"
+        },
+        {
+          "id": "schema",
+          "status": "pass",
+          "evidence": "Found schema.org type(s): LocalBusiness, MedicalBusiness, Dentist.",
+          "recommendation": "Keep it up to date when address, phone or hours change.",
+          "service": "SEO"
+        },
+        {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "The speed test has not finished yet.",
+          "recommendation": "Open this report again in a minute.",
+          "service": "Web development"
+        },
+        {
+          "id": "contact",
+          "status": "pass",
+          "evidence": "Found by our crawler: booking link (link \"request an appointment\").",
+          "recommendation": "Check that messages and bookings are answered quickly, including out of hours.",
+          "service": "AI chatbot or voice agent"
+        }
+      ],
+      "status": "complete",
+      "finalUrl": "https://www.delandsmiles.com/",
+      "speedState": "pending",
+      "aiCrawlers": {
+        "search": [
+          {
+            "token": "OAI-SearchBot",
+            "vendor": "OpenAI",
+            "kind": "search",
+            "access": "allowed"
+          },
+          {
+            "token": "Claude-SearchBot",
+            "vendor": "Anthropic",
+            "kind": "search",
+            "access": "allowed"
+          },
+          {
+            "token": "PerplexityBot",
+            "vendor": "Perplexity",
+            "kind": "search",
+            "access": "allowed"
+          }
+        ],
+        "training": [
+          {
+            "token": "GPTBot",
+            "vendor": "OpenAI",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "ClaudeBot",
+            "vendor": "Anthropic",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "Google-Extended",
+            "vendor": "Google",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "Applebot-Extended",
+            "vendor": "Apple",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "CCBot",
+            "vendor": "Common Crawl",
+            "kind": "training",
+            "access": "allowed"
+          }
+        ],
+        "note": "Based on the robots.txt our crawler could read, for the home page only. Allowing or blocking a crawler is the site owner's choice and does not guarantee any result in AI products or search."
+      },
+      "slug": "YhCjNeeio9hZTHbjwmXBDQ",
+      "createdAt": "2026-12-29T18:42:49.857Z",
+      "__v": 0
+    },
+    "speedAttempts": [
+      {
+        "at": "2026-12-29T18:42:59.825Z",
+        "httpStatus": 200,
+        "ms": 87,
+        "body": {
+          "speedState": "failed",
+          "check": {
+            "id": "speed",
+            "service": "Web development",
+            "status": "unknown",
+            "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+            "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev."
+          }
+        },
+        "speedCheck": {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+          "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev.",
+          "service": "Web development"
+        },
+        "speedState": "failed"
+      },
+      {
+        "at": "2026-12-29T18:45:15.091Z",
+        "httpStatus": 200,
+        "ms": 48,
+        "body": {
+          "speedState": "failed",
+          "check": {
+            "id": "speed",
+            "service": "Web development",
+            "status": "unknown",
+            "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+            "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev."
+          }
+        },
+        "speedCheck": {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+          "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev.",
+          "service": "Web development"
+        },
+        "speedState": "failed"
+      }
+    ]
+  },
+  {
+    "site": {
+      "name": "Woodland Dental Care",
+      "url": "https://woodlanddentalcarefl.com/"
+    },
+    "httpStatus": 201,
+    "ms": 272,
+    "created": {
+      "id": "6b33ff2d57f396e341aeaac6",
+      "slug": "8mDL6r1TPnS0NzooiqX3GA"
+    },
+    "audit": {
+      "_id": "6b33ff2d57f396e341aeaac6",
+      "url": "https://woodlanddentalcarefl.com/",
+      "businessName": "Woodland Dental Care",
+      "vertical": "dental",
+      "checks": [
+        {
+          "id": "meta",
+          "status": "fail",
+          "evidence": "Meta description is short (39 characters, suggested 70 to 160). Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.",
+          "recommendation": "Write a specific title (10 to 60 characters) naming the practice and town, and a description (70 to 160 characters) that says what a patient can do on the page.",
+          "service": "SEO"
+        },
+        {
+          "id": "crawl",
+          "status": "pass",
+          "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page (the X-Robots-Tag header was not checked).",
+          "recommendation": "Nothing to fix here.",
+          "service": "SEO"
+        },
+        {
+          "id": "schema",
+          "status": "pass",
+          "evidence": "Found schema.org type(s): Dentist.",
+          "recommendation": "Keep it up to date when address, phone or hours change.",
+          "service": "SEO"
+        },
+        {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "The speed test has not finished yet.",
+          "recommendation": "Open this report again in a minute.",
+          "service": "Web development"
+        },
+        {
+          "id": "contact",
+          "status": "pass",
+          "evidence": "Found by our crawler: booking link (link \"request an appointment\").",
+          "recommendation": "Check that messages and bookings are answered quickly, including out of hours.",
+          "service": "AI chatbot or voice agent"
+        }
+      ],
+      "status": "complete",
+      "finalUrl": "https://woodlanddentalcarefl.com/",
+      "speedState": "pending",
+      "aiCrawlers": {
+        "search": [
+          {
+            "token": "OAI-SearchBot",
+            "vendor": "OpenAI",
+            "kind": "search",
+            "access": "allowed"
+          },
+          {
+            "token": "Claude-SearchBot",
+            "vendor": "Anthropic",
+            "kind": "search",
+            "access": "allowed"
+          },
+          {
+            "token": "PerplexityBot",
+            "vendor": "Perplexity",
+            "kind": "search",
+            "access": "allowed"
+          }
+        ],
+        "training": [
+          {
+            "token": "GPTBot",
+            "vendor": "OpenAI",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "ClaudeBot",
+            "vendor": "Anthropic",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "Google-Extended",
+            "vendor": "Google",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "Applebot-Extended",
+            "vendor": "Apple",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "CCBot",
+            "vendor": "Common Crawl",
+            "kind": "training",
+            "access": "allowed"
+          }
+        ],
+        "note": "Based on the robots.txt our crawler could read, for the home page only. Allowing or blocking a crawler is the site owner's choice and does not guarantee any result in AI products or search."
+      },
+      "slug": "8mDL6r1TPnS0NzooiqX3GA",
+      "createdAt": "2026-12-29T18:42:53.141Z",
+      "__v": 0
+    },
+    "speedAttempts": [
+      {
+        "at": "2026-12-29T18:43:04.881Z",
+        "httpStatus": 200,
+        "ms": 53,
+        "body": {
+          "speedState": "failed",
+          "check": {
+            "id": "speed",
+            "service": "Web development",
+            "status": "unknown",
+            "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+            "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev."
+          }
+        },
+        "speedCheck": {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+          "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev.",
+          "service": "Web development"
+        },
+        "speedState": "failed"
+      },
+      {
+        "at": "2026-12-29T18:45:20.143Z",
+        "httpStatus": 200,
+        "ms": 50,
+        "body": {
+          "speedState": "failed",
+          "check": {
+            "id": "speed",
+            "service": "Web development",
+            "status": "unknown",
+            "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+            "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev."
+          }
+        },
+        "speedCheck": {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+          "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev.",
+          "service": "Web development"
+        },
+        "speedState": "failed"
+      }
+    ]
+  },
+  {
+    "site": {
+      "name": "Batten Dental",
+      "url": "https://battendental.com/"
+    },
+    "httpStatus": 201,
+    "ms": 578,
+    "created": {
+      "id": "6b33ff3057f396e341aeaac7",
+      "slug": "Gvt-7oL-NZjNdDHQ_0tlCQ"
+    },
+    "audit": {
+      "_id": "6b33ff3057f396e341aeaac7",
+      "url": "https://battendental.com/",
+      "businessName": "Batten Dental",
+      "vertical": "dental",
+      "checks": [
+        {
+          "id": "meta",
+          "status": "pass",
+          "evidence": "Title is 37 characters and meta description is 143 characters, both within the suggested ranges.",
+          "recommendation": "Keep titles and descriptions specific to each page.",
+          "service": "SEO"
+        },
+        {
+          "id": "crawl",
+          "status": "pass",
+          "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page (the X-Robots-Tag header was not checked).",
+          "recommendation": "Nothing to fix here.",
+          "service": "SEO"
+        },
+        {
+          "id": "schema",
+          "status": "pass",
+          "evidence": "Found schema.org type(s): Dentist.",
+          "recommendation": "Keep it up to date when address, phone or hours change.",
+          "service": "SEO"
+        },
+        {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "The speed test has not finished yet.",
+          "recommendation": "Open this report again in a minute.",
+          "service": "Web development"
+        },
+        {
+          "id": "contact",
+          "status": "pass",
+          "evidence": "Found by our crawler: contact form (1); booking link (link \"request an appointment\", link \"request appointment\").",
+          "recommendation": "Check that messages and bookings are answered quickly, including out of hours.",
+          "service": "AI chatbot or voice agent"
+        }
+      ],
+      "status": "complete",
+      "finalUrl": "https://battendental.com/",
+      "speedState": "pending",
+      "aiCrawlers": {
+        "search": [
+          {
+            "token": "OAI-SearchBot",
+            "vendor": "OpenAI",
+            "kind": "search",
+            "access": "allowed"
+          },
+          {
+            "token": "Claude-SearchBot",
+            "vendor": "Anthropic",
+            "kind": "search",
+            "access": "allowed"
+          },
+          {
+            "token": "PerplexityBot",
+            "vendor": "Perplexity",
+            "kind": "search",
+            "access": "allowed"
+          }
+        ],
+        "training": [
+          {
+            "token": "GPTBot",
+            "vendor": "OpenAI",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "ClaudeBot",
+            "vendor": "Anthropic",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "Google-Extended",
+            "vendor": "Google",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "Applebot-Extended",
+            "vendor": "Apple",
+            "kind": "training",
+            "access": "allowed"
+          },
+          {
+            "token": "CCBot",
+            "vendor": "Common Crawl",
+            "kind": "training",
+            "access": "allowed"
+          }
+        ],
+        "note": "Based on the robots.txt our crawler could read, for the home page only. Allowing or blocking a crawler is the site owner's choice and does not guarantee any result in AI products or search."
+      },
+      "slug": "Gvt-7oL-NZjNdDHQ_0tlCQ",
+      "createdAt": "2026-12-29T18:42:56.726Z",
+      "__v": 0
+    },
+    "speedAttempts": [
+      {
+        "at": "2026-12-29T18:43:09.942Z",
+        "httpStatus": 200,
+        "ms": 60,
+        "body": {
+          "speedState": "failed",
+          "check": {
+            "id": "speed",
+            "service": "Web development",
+            "status": "unknown",
+            "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+            "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev."
+          }
+        },
+        "speedCheck": {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+          "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev.",
+          "service": "Web development"
+        },
+        "speedState": "failed"
+      },
+      {
+        "at": "2026-12-29T18:45:25.200Z",
+        "httpStatus": 200,
+        "ms": 57,
+        "body": {
+          "speedState": "failed",
+          "check": {
+            "id": "speed",
+            "service": "Web development",
+            "status": "unknown",
+            "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+            "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev."
+          }
+        },
+        "speedCheck": {
+          "id": "speed",
+          "status": "unknown",
+          "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+          "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev.",
+          "service": "Web development"
+        },
+        "speedState": "failed"
+      }
+    ]
+  }
+]
