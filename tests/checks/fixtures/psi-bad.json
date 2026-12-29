@@ -1,0 +1,20 @@
+{
+ "lighthouseResult": {
+  "configSettings": {
+   "emulatedFormFactor": "mobile"
+  },
+  "categories": {
+   "performance": {
+    "id": "performance",
+    "score": 0.32
+   }
+  },
+  "audits": {
+   "largest-contentful-paint": {
+    "id": "largest-contentful-paint",
+    "numericValue": 6200,
+    "displayValue": "6.2 s"
+   }
+  }
+ }
+}
