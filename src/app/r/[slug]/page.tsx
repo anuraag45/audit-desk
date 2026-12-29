@@ -26,8 +26,10 @@ type AiInfo = { search: Crawler[]; training: Crawler[]; note: string } | null;
 
 export default function ReportPage({ params }: { params: Promise<{ slug: string }> }) {
   // Params and the database are request-time data, so they live inside Suspense (Cache Components).
+  // w-full: the body is a flex column, so without it <main> shrinks to the width of the loading text
+  // and the whole report jumps sideways when it streams in (Lighthouse CLS 0.161 on the X-ray demo).
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
       <Suspense fallback={<p role="status">Loading report...</p>}>
         <Report params={params} />
       </Suspense>
