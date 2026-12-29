@@ -115,7 +115,7 @@ export function buildXray(psi: XrayPsi | null | undefined, checks: XrayCheck[]):
         if (!f) continue;
         if (!outlines.some((o) => o.label === meta.label && same(o, f))) outlines.push({ ...f, auditId, checkId: meta.checkId, label: meta.label });
         const st = status.get(meta.checkId);
-        if ((st === "fail" || st === "unknown") && pins.length < MAX_PINS && !pins.some((p) => p.label === meta.label && same(p, f))) {
+        if (st === "fail" && pins.length < MAX_PINS && !pins.some((p) => p.label === meta.label && same(p, f))) {
           pins.push({ ...f, n: pins.length + 1, checkId: meta.checkId, label: meta.label });
           pinned.add(meta.checkId);
         }

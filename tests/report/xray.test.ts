@@ -103,6 +103,13 @@ describe("buildXray", () => {
     expect(x.unverified).toEqual([{ checkId: "speed" }]);
   });
 
+  it("an unknown check with a real element rect gets no pin and is listed as could-not-verify", () => {
+    const x = buildXray(full({ "layout-shifts": [{ boundingRect: rect(40, 100, 200, 100) }] }), st("unknown"))!;
+    expect(x.pins).toEqual([]);
+    expect(x.notFound.map((n) => n.checkId)).not.toContain("speed");
+    expect(x.unverified).toEqual([{ checkId: "speed" }]);
+  });
+
   it("ignores audits that are not on the whitelist, and never copies node text", () => {
     const x = buildXray(
       full({
