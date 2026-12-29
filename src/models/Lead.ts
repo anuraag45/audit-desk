@@ -8,6 +8,8 @@ const leadSchema = new Schema(
     auditId: { type: Schema.Types.ObjectId, ref: "Audit", required: true, index: true },
     contactName: { type: String, required: true, trim: true },
     email: { type: String, required: true, lowercase: true, trim: true },
+    // Which checks the visitor ticked as "please help with this".
+    checkIds: { type: [String], enum: ["meta", "crawl", "schema", "speed", "contact"], default: [] },
     status: { type: String, enum: LEAD_STATUSES, default: "new" },
     notes: { type: String, default: "" },
   },

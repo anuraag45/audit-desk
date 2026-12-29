@@ -29,6 +29,16 @@ const auditSchema = new Schema(
     vertical: { type: String, required: true, default: "dental" },
     checks: { type: [checkSchema], default: [] },
     status: { type: String, enum: ["pending", "complete", "failed"], default: "pending" },
+    // URL after redirects. The speed test and the report use this one.
+    finalUrl: { type: String, default: "" },
+    // Speed runs as a separate request (PageSpeed takes 10-30 s), so the audit is saved first.
+    // This is separate from the speed check's own status: a failed speed run stays check "unknown".
+    speedState: { type: String, enum: ["pending", "done", "failed"], default: "pending" },
+    // robots.txt based AI crawler info (informational, not a check).
+    aiCrawlers: { type: Schema.Types.Mixed, default: null },
+    // Parts of the PageSpeed response kept for the later design pass. Only what PSI really
+    // returned: screenshots and element rectangles. See src/lib/psi.ts.
+    psi: { type: Schema.Types.Mixed, default: null },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );

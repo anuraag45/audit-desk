@@ -24,3 +24,22 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* One accent colour for the whole app. No gradients. */
+:root {
+  --accent: #0b5cad;
+}
+
+/* Reports are printed or saved as PDF: hide controls, force dark-on-white, avoid split cards. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .avoid-break {
+    break-inside: avoid;
+  }
+}
