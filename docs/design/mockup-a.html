@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MOCKUP A (Light table) - website audit report - SAMPLE CONTENT</title>
+<!-- Fonts: Young Serif (SIL OFL 1.1) for headings, Figtree (SIL OFL 1.1) for body, both via Google Fonts. Fallbacks are system fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --film:#0e0f0f; --film-2:#1a1c1b; --film-line:#3a3d3b; --film-ink:#d4d7d2;
+  --paper:#f2eee4; --paper-2:#e7e1d3; --ink:#1d1b17; --ink-soft:#4b473f;
+  --accent:#f0b429;            /* the single accent: viewer-lamp amber */
+  --pass:#1f6f43; --fail:#a62a1e; --unk:#555b63;       /* on paper */
+  --pass-d:#6fd39b; --fail-d:#ff8f80; --unk-d:#aab1b9; /* on film */
+  --display:"Young Serif",Georgia,serif; --sans:"Figtree",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0}
+p{margin:0 0 .75rem;max-width:62ch}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ico{width:1.25em;height:1.25em;flex:none;vertical-align:-.2em}
+
+/* MOCKUP banner: always visible */
+.mock{background:var(--accent);color:var(--ink);font-weight:700;padding:.5rem 1rem;font-size:.85rem}
+
+/* ---- viewing box (dark) ---- */
+.box{background:var(--film);color:var(--film-ink);padding:1.5rem 1rem 2rem}
+.box-in{max-width:1100px;margin:0 auto;display:grid;gap:1.5rem}
+.box h1{color:#fff;font-size:1.75rem}
+.box .who{font-size:.9rem;color:var(--unk-d)}
+.verdict{border-left:4px solid var(--fail-d);padding-left:.9rem}
+.verdict b{color:var(--fail-d);display:inline-flex;gap:.35rem;align-items:center}
+
+.xray{margin:0}
+.xray figcaption{font-size:.85rem;color:var(--unk-d);margin-top:.6rem}
+.film{position:relative;width:min(100%,300px);margin:0 auto;aspect-ratio:9/16;background:#050606;border:1px solid var(--film-line);overflow:hidden;touch-action:pan-y}
+.layer{position:absolute;inset:0;padding:12px;font-size:11px;line-height:1.3}
+/* base layer = the page as a visitor sees it, drawn as a film negative */
+.l-see{background:#1d201f;color:#c8ccc6}
+.l-see .blk{background:#3b403e;height:10px;margin:6px 0}
+.l-see .img{background:#4a504d;height:90px;margin:8px 0}
+.l-see .btn{background:#6a716d;height:26px;width:60%;margin:10px 0}
+.l-see .t{font-size:15px;color:#e6e8e4;font-weight:700}
+/* top layer = outline layer: what our crawler read. Clipped from the right of the divider. */
+.l-map{background:#050606;clip-path:inset(0 calc(100% - var(--pos,50%)) 0 0);color:var(--accent)}
+.l-map *{outline:1.5px solid var(--accent);outline-offset:1px;background:transparent!important}
+.l-map .tag{display:block;outline:none;font-size:9.5px;margin:-2px 0 3px;color:var(--accent)}
+.l-map .pin{background:var(--fail-d)!important}
+.pin{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--fail-d);color:#000;font-weight:700;display:grid;place-items:center;font-size:12px;outline:none!important}
+.divider{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:3px;margin-left:-1.5px;background:var(--accent);pointer-events:none}
+.divider::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--accent);box-shadow:inset 0 0 0 9px var(--film)}
+.film input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.film:has(input:focus-visible){outline:3px solid var(--accent)}
+.legend{display:flex;justify-content:space-between;font-size:.8rem;color:var(--unk-d);width:min(100%,300px);margin:.4rem auto 0}
+
+/* ---- tray ---- */
+.tray{background:var(--film-2);border:1px dashed var(--film-line);padding:1rem}
+.tray h2{color:#fff;font-size:1.15rem;margin-bottom:.4rem}
+.tray ul{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}
+.tray li{display:flex;gap:.6rem;align-items:flex-start;background:var(--film);padding:.6rem .7rem;border:1px solid var(--film-line)}
+.tray .st{color:var(--unk-d)}
+.tray small{display:block;color:var(--unk-d)}
+
+/* ---- reading sheet ---- */
+.sheet{max-width:1100px;margin:0 auto;padding:1.75rem 1rem 3rem}
+.sheet h2{font-size:1.4rem;margin-bottom:.6rem}
+section{margin-bottom:2.5rem}
+
+/* path: horizontal, break between stops */
+.path{list-style:none;margin:1rem 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.stop{text-align:center;position:relative;padding:0 2px}
+.stop::before{content:"";position:absolute;top:22px;left:-50%;width:100%;height:4px;background:var(--ink);z-index:0}
+.stop:first-child::before{display:none}
+.stop.after-unk::before{background:none;height:0;border-top:4px dashed var(--unk)}
+.stop.after-fail::before{background:none;border-top:4px dotted var(--fail);height:0}
+.stop.after-fail::after{content:"Break";position:absolute;top:2px;left:-50%;width:100%;font-size:.65rem;font-weight:700;color:var(--fail)}
+.disc{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;margin:0 auto .4rem;display:grid;place-items:center;background:var(--paper);border:3px solid}
+.disc .ico{width:26px;height:26px}
+.s-pass .disc{border-color:var(--pass);color:var(--pass)}
+.s-fail .disc{border-color:var(--fail);background:var(--fail);color:#fff}
+.s-unk .disc{border:3px dashed var(--unk);color:var(--unk)}
+.stop h3{font-size:1.05rem}
+.stop .lab{font-size:.8rem;font-weight:700;display:block}
+.s-pass .lab{color:var(--pass)} .s-fail .lab{color:var(--fail)} .s-unk .lab{color:var(--unk)}
+.stop .chk{font-size:.75rem;color:var(--ink-soft);display:block}
+.note{border-top:2px solid var(--ink);padding-top:.5rem;font-size:.9rem;color:var(--ink-soft)}
+
+/* fix plan */
+.plan{list-style:none;padding:0;margin:0 0 1.2rem;display:grid;gap:.6rem}
+.plan label{display:flex;gap:.75rem;align-items:flex-start;padding:.8rem;background:var(--paper-2);cursor:pointer}
+.plan input{width:1.4rem;height:1.4rem;accent-color:var(--ink);margin:.1rem 0 0;flex:none}
+.plan b{display:block}
+.plan small{color:var(--ink-soft)}
+.cta{font:700 1rem var(--sans);background:var(--ink);color:var(--paper);border:0;padding:.9rem 1.4rem;min-height:48px;cursor:pointer;border-bottom:5px solid var(--accent)}
+.foot{font-size:.85rem;color:var(--ink-soft);border-top:1px solid var(--ink-soft);padding-top:1rem}
+
+@media(min-width:900px){
+  .box{padding:2.5rem 2rem 3rem}
+  .box-in{grid-template-columns:1fr 340px;align-items:start;gap:2.5rem}
+  .box h1{font-size:2.6rem}
+  .box .left{display:grid;gap:1.5rem}
+  .xray{grid-column:2;grid-row:1/3}
+  .tray{grid-column:1}
+  .film{width:340px}
+  .legend{width:340px}
+  .sheet{padding:2.5rem 2rem 4rem}
+  .stop h3{font-size:1.2rem}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><path d="M9 9a3 3 0 115 2c-1 1-2 1.5-2 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/><rect x="11" y="18" width="2.6" height="2.6" fill="currentColor"/></symbol>
+</svg>
+
+<div class="mock">MOCKUP A, "Light table". Not the real app. Every name, number and finding below is SAMPLE content.</div>
+
+<header class="box">
+  <div class="box-in">
+    <div class="left">
+      <div>
+        <p class="who">SAMPLE clinic: "Example Dental Studio" &middot; example-dental.test &middot; checked 2026-01-15 (sample date)</p>
+        <h1>Patients can reach your site, but your clinic's details were not found by our crawler.</h1>
+      </div>
+      <div class="verdict">
+        <p><b><svg class="ico"><use href="#i-no"/></svg> Needs attention</b></p>
+        <p>One of four steps on the way to a booking is broken: <strong>Trust</strong>. Search engines have no structured business details to read, so they have to guess your opening hours, address and services.</p>
+      </div>
+    </div>
+
+    <figure class="xray">
+      <div class="film" id="film" style="--pos:50%">
+        <div class="layer l-see" aria-hidden="true">
+          <div class="t">Example Dental Studio</div>
+          <div class="blk" style="width:80%"></div>
+          <div class="img"></div>
+          <div class="blk" style="width:95%"></div><div class="blk" style="width:70%"></div>
+          <div class="btn"></div>
+          <div class="blk" style="width:50%"></div><div class="blk" style="width:88%"></div><div class="blk" style="width:60%"></div><div class="blk" style="width:75%"></div>
+        </div>
+        <div class="layer l-map" aria-hidden="true">
+          <span class="tag">title (found)</span>
+          <div class="t" style="font-size:15px;font-weight:700;color:var(--accent)">Example Dental Studio</div>
+          <span class="tag">paragraph</span>
+          <div class="blk" style="height:10px;margin:6px 0;width:80%"></div>
+          <span class="tag">image, no alt text (sample)</span>
+          <div class="img" style="height:90px;margin:8px 0"></div>
+          <span class="tag">paragraph</span>
+          <div class="blk" style="height:10px;margin:6px 0;width:95%"></div>
+          <span class="tag">link: call (found)</span>
+          <div class="btn" style="height:26px;width:60%;margin:10px 0"></div>
+          <span class="tag">paragraph</span><div class="blk" style="height:10px;margin:6px 0;width:88%"></div><div class="blk" style="height:10px;margin:6px 0;width:60%"></div><div class="blk" style="height:10px;margin:6px 0;width:75%"></div>
+          <div class="pin" style="left:22%;top:205px" title="Sample pin with sample coordinates">!</div>
+        </div>
+        <div class="divider" aria-hidden="true"></div>
+        <input type="range" min="5" max="95" value="50" aria-label="Move divider between the page as visitors see it and the outline of what our crawler read" id="rng">
+      </div>
+      <div class="legend"><span>Outline: what we read</span><span>What visitors see</span></div>
+      <figcaption>SAMPLE picture, drawn for this mockup. In the real report, the X-ray is a phone screenshot. Drag the handle, or use the arrow keys. A numbered pin appears only where we have real coordinates for a finding.</figcaption>
+    </figure>
+      <section class="tray" aria-labelledby="nf" >
+        <h2 id="nf">Not found tray</h2>
+        <p>Things our crawler looked for and did not find. They have no position on the page, so they are listed here and not pinned to the X-ray.</p>
+        <ul>
+          <li><svg class="ico st"><use href="#i-no"/></svg><span><strong>Business structured data</strong> <small>Not found by our crawler. Needs attention.</small></span></li>
+          <li><svg class="ico st"><use href="#i-q"/></svg><span><strong>Mobile speed</strong> <small>Could not verify. The speed test has not run, so this is unknown, not failed.</small></span></li>
+        </ul>
+      </section>
+  </div>
+</header>
+
+<main class="sheet">
+  <section aria-labelledby="path-h">
+    <h2 id="path-h">The route from search to booking</h2>
+    <ol class="path">
+      <li class="stop s-pass"><div class="disc"><svg class="ico"><use href="#i-ok"/></svg></div><h3>Search</h3><span class="lab">Looks fine</span><span class="chk">Page title, crawling</span></li>
+      <li class="stop s-unk after-pass"><div class="disc"><svg class="ico"><use href="#i-q"/></svg></div><h3>Land</h3><span class="lab">Could not verify</span><span class="chk">Mobile speed</span></li>
+      <li class="stop s-fail after-unk"><div class="disc"><svg class="ico"><use href="#i-no"/></svg></div><h3>Trust</h3><span class="lab">Needs attention</span><span class="chk">Business data</span></li>
+      <li class="stop s-pass after-fail"><div class="disc"><svg class="ico"><use href="#i-ok"/></svg></div><h3>Book</h3><span class="lab">Looks fine</span><span class="chk">Contact options</span></li>
+    </ol>
+    <p class="note">This is an illustration of the checks we ran. It is not measured visitor behaviour, and it does not predict rankings or what AI tools will recommend. The dashed line before Trust means Land could not be verified. The dotted break means the Trust check failed.</p>
+  </section>
+
+  <section aria-labelledby="plan-h">
+    <h2 id="plan-h">Fix plan</h2>
+    <form onsubmit="return false">
+      <ul class="plan">
+        <li><label><input type="checkbox" checked><span><b>Add business details search engines can read</b><small>Trust. Structured data for name, address, phone and hours.</small></span></label></li>
+        <li><label><input type="checkbox"><span><b>Re-run the speed test</b><small>Land. Needed before we can say anything about speed.</small></span></label></li>
+      </ul>
+      <button class="cta" type="button">Ask about these fixes (sample button)</button>
+    </form>
+  </section>
+
+  <p class="foot">Our crawler reads the HTML of public pages. Content added by JavaScript after the page loads can be missed. SAMPLE text for the mockup.</p>
+</main>
+
+<script>
+// Only job: mirror the range value into --pos so the CSS clip follows the handle.
+const f=document.getElementById('film'),r=document.getElementById('rng');
+r.addEventListener('input',()=>f.style.setProperty('--pos',r.value+'%'));
+</script>
+</body>
+</html>

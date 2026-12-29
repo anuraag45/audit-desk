@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MOCKUP B (Chart rack) - website audit report - SAMPLE CONTENT</title>
+<!-- Fonts: Bricolage Grotesque (SIL OFL 1.1) for headings, IBM Plex Sans (SIL OFL 1.1) for body, both via Google Fonts. Fallbacks are system fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dark:#0a0c0d; --dark-2:#14181a; --dark-line:#2d3438; --dark-ink:#cfd6d9;
+  --paper:#eeece6; --paper-2:#dedbd2; --ink:#14171a; --ink-soft:#454c52;
+  --accent:#00778f;            /* the single accent: cyan-teal, on dark use --accent-d */
+  --accent-d:#4fd0ea;
+  --pass:#17663e; --fail:#a8281c; --unk:#4d5560;
+  --pass-d:#74d6a0; --fail-d:#ff9183; --unk-d:#a7b2ba;
+  --display:"Bricolage Grotesque",Arial Narrow,sans-serif; --sans:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.5 var(--sans)}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em;line-height:1.05;margin:0}
+p{margin:0 0 .7rem;max-width:60ch}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dark :focus-visible{outline-color:var(--accent-d)}
+.ico{width:1.2em;height:1.2em;flex:none;vertical-align:-.2em}
+.mock{background:var(--ink);color:#fff;font-weight:600;padding:.5rem 1rem;font-size:.85rem;border-bottom:4px solid var(--accent-d)}
+
+.shell{display:flex;flex-direction:column}
+.read{padding:1.25rem 1rem 3rem;order:1}
+.dark{background:var(--dark);color:var(--dark-ink);padding:1.25rem 1rem 1.5rem;order:2}
+
+/* status chips: rectangular tags with icon + label */
+.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .55rem;font-weight:600;font-size:.85rem;border:2px solid}
+.c-pass{color:var(--pass);border-color:var(--pass)}
+.c-fail{background:var(--fail);border-color:var(--fail);color:#fff}
+.c-unk{color:var(--unk);border-style:dashed;border-color:var(--unk)}
+
+.read h1{font-size:2rem;margin:.6rem 0 .8rem}
+.meta{font-size:.85rem;color:var(--ink-soft)}
+.lead{font-size:1.1rem;font-weight:500}
+
+/* vertical path rail */
+.path{list-style:none;margin:1.25rem 0 .5rem;padding:0}
+.stop{display:grid;grid-template-columns:44px 1fr;column-gap:.9rem;position:relative;padding-bottom:1.3rem}
+.stop::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:0;border-left:4px solid var(--ink)}
+.stop:last-child::before{display:none}
+.stop.link-unk::before{border-left-style:dashed;border-color:var(--unk)}
+.stop.link-break::before{border-left:4px dotted var(--fail);bottom:0}
+.sq{width:44px;height:44px;display:grid;place-items:center;border:3px solid;background:var(--paper);position:relative;z-index:1}
+.sq .ico{width:24px;height:24px}
+.k-pass .sq{color:var(--pass)} .k-fail .sq{background:var(--fail);border-color:var(--fail);color:#fff}
+.k-unk .sq{border-style:dashed;color:var(--unk)}
+.stop h3{font-size:1.3rem}
+.stop .row{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center}
+.stop small{display:block;color:var(--ink-soft);font-size:.85rem}
+.brk{grid-column:2;color:var(--fail);font-weight:600;font-size:.85rem;margin-top:.4rem;display:flex;gap:.4rem;align-items:center}
+.honest{border:2px solid var(--ink);padding:.7rem .8rem;font-size:.9rem;margin:1rem 0 2rem;max-width:60ch}
+
+.plan{margin:0 0 1.2rem;padding:0;border:0}
+.plan legend{font:800 1.5rem var(--display);padding:0;margin-bottom:.6rem}
+.plan label{display:grid;grid-template-columns:28px 1fr;gap:.75rem;padding:.8rem 0;border-top:2px solid var(--ink);cursor:pointer}
+.plan label:last-of-type{border-bottom:2px solid var(--ink)}
+.plan input{width:28px;height:28px;accent-color:var(--accent);margin:0}
+.plan b{display:block}.plan small{color:var(--ink-soft)}
+.cta{font:600 1.05rem var(--sans);background:var(--accent);color:#fff;border:0;padding:.9rem 1.4rem;min-height:48px;width:100%;cursor:pointer}
+.foot{font-size:.85rem;color:var(--ink-soft);margin-top:1.5rem}
+
+/* dark rack */
+.dark h2{color:#fff;font-size:1.35rem;margin-bottom:.6rem}
+.dark h2 + p{font-size:.9rem;color:var(--unk-d)}
+.film{position:relative;width:100%;max-width:320px;aspect-ratio:9/16;margin:.5rem auto 0;background:#000;border:2px solid var(--dark-line);overflow:hidden;touch-action:none;user-select:none;cursor:ew-resize}
+.film:focus-visible{outline:3px solid var(--accent-d)}
+.ly{position:absolute;inset:0;padding:12px;font-size:11px}
+.see{background:#23282a;color:#d5dadc}
+.see .b{background:#454d50;height:10px;margin:6px 0}
+.see .pic{background:#59636a;height:84px;margin:8px 0}
+.see .bt{background:#7b878e;height:26px;width:55%;margin:10px 0}
+.see .t{font:800 17px var(--display);color:#fff}
+/* outline layer sits on the LEFT of the divider */
+.map{background:#000;clip-path:inset(0 calc(100% - var(--pos,50%)) 0 0);color:var(--accent-d)}
+.map .o{outline:1.5px solid var(--accent-d);outline-offset:1px}
+.map .lb{display:block;font-size:9.5px;margin:0 0 2px}
+.map .bad{outline:2px dashed var(--fail-d);color:var(--fail-d)}
+.pin{position:absolute;width:24px;height:24px;background:var(--fail-d);color:#000;font-weight:700;display:grid;place-items:center}
+.bar{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:4px;margin-left:-2px;background:var(--accent-d)}
+.bar::after{content:"";position:absolute;top:50%;left:50%;width:30px;height:48px;margin:-24px -15px;background:var(--accent-d)}
+.bar::before{content:"";position:absolute;top:50%;left:50%;width:2px;height:24px;margin:-12px -1px;background:#000;z-index:1}
+.cap{font-size:.8rem;color:var(--unk-d);max-width:320px;margin:.6rem auto 0}
+
+.rack{margin-top:1.5rem;border:2px dashed var(--dark-line);padding:.9rem}
+.rack h2{font-size:1.15rem}
+.rack ul{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}
+.rack li{display:flex;gap:.6rem;border-left:4px solid var(--unk-d);background:var(--dark-2);padding:.6rem .7rem}
+.rack small{display:block;color:var(--unk-d)}
+
+@media(min-width:960px){
+  .shell{flex-direction:row;min-height:100vh;align-items:stretch}
+  .dark{order:1;width:420px;flex:none;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:1.5rem}
+  .read{order:2;flex:1;padding:2.5rem 4rem 4rem;max-width:860px}
+  .read h1{font-size:3.4rem;max-width:14ch}
+  .path{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:2rem}
+  .stop{display:block;padding:0 .6rem 0 0}
+  .stop::before{left:44px;right:0;top:20px;bottom:auto;width:auto;border-left:0;border-top:4px solid var(--ink);height:0}
+  .stop.link-unk::before{border-top:4px dashed var(--unk)}
+  .stop.link-break::before{border-top:4px dotted var(--fail)}
+  .sq{margin-bottom:.5rem}
+  .brk{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><path d="M9 9a3 3 0 115 2c-1 1-2 1.5-2 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/><rect x="11" y="18" width="2.6" height="2.6" fill="currentColor"/></symbol>
+</svg>
+<div class="mock">MOCKUP B, "Chart rack". Not the real app. Every name, number and finding below is SAMPLE content.</div>
+
+<div class="shell">
+<main class="read">
+  <p class="meta">SAMPLE clinic: "Sample Family Dentistry" &middot; sample-family.test &middot; checked 2026-01-15 (sample date)</p>
+  <h1>Your listing text is too short to explain your clinic.</h1>
+  <p class="lead">Our crawler found a page description of 39 characters. Search results may show a thin or auto-chosen snippet instead of your own words.</p>
+  <p><span class="chip c-fail"><svg class="ico"><use href="#i-no"/></svg> Needs attention</span> at the first step, <strong>Search</strong>. The other three steps are shown below.</p>
+
+  <section aria-labelledby="ph">
+    <h2 id="ph" style="font-size:1.5rem;margin-top:1.5rem">Search to booking, in four steps</h2>
+    <ol class="path">
+      <li class="stop k-fail link-break"><div class="sq"><svg class="ico"><use href="#i-no"/></svg></div><div><h3>Search</h3><span class="chip c-fail"><svg class="ico"><use href="#i-no"/></svg> Needs attention</span><small>Page title, crawling</small></div><div class="brk"><svg class="ico"><use href="#i-no"/></svg>Break after Search</div></li>
+      <li class="stop k-unk link-unk"><div class="sq"><svg class="ico"><use href="#i-q"/></svg></div><div><h3>Land</h3><span class="chip c-unk"><svg class="ico"><use href="#i-q"/></svg> Could not verify</span><small>Mobile speed</small></div></li>
+      <li class="stop k-pass"><div class="sq"><svg class="ico"><use href="#i-ok"/></svg></div><div><h3>Trust</h3><span class="chip c-pass"><svg class="ico"><use href="#i-ok"/></svg> Looks fine</span><small>Business data</small></div></li>
+      <li class="stop k-pass"><div class="sq"><svg class="ico"><use href="#i-ok"/></svg></div><div><h3>Book</h3><span class="chip c-pass"><svg class="ico"><use href="#i-ok"/></svg> Looks fine</span><small>Contact options</small></div></li>
+    </ol>
+    <p class="honest">This is an illustration of the checks we ran. It is not measured visitor behaviour, and it does not predict rankings or what AI tools will recommend. Dotted line: a check failed just before it. Dashed line: the check before it could not be verified.</p>
+  </section>
+
+  <form onsubmit="return false">
+    <fieldset class="plan">
+      <legend>Fix plan</legend>
+      <label><input type="checkbox" checked><span><b>Write a page description of 70 to 160 characters</b><small>Search. Say who you treat and where.</small></span></label>
+      <label><input type="checkbox"><span><b>Re-run the speed test</b><small>Land. Needed before we can say anything about speed.</small></span></label>
+      <label><input type="checkbox"><span><b>Add opening hours in a form our crawler can read</b><small>Trust. See the Not found tray.</small></span></label>
+    </fieldset>
+    <button class="cta" type="button">Ask about these fixes (sample button)</button>
+  </form>
+  <p class="foot">Our crawler reads the HTML of public pages. Content added by JavaScript after the page loads can be missed. SAMPLE text for the mockup.</p>
+</main>
+
+<aside class="dark" aria-label="X-ray of the page">
+  <h2>X-ray of the home page</h2>
+  <p>SAMPLE picture, drawn for this mockup. Drag the bar, or focus it and use arrow keys. Left of the bar: the outline of what our crawler read.</p>
+  <div class="film" id="film" role="slider" tabindex="0" aria-label="Divider between outline of what our crawler read and the page as visitors see it" aria-valuemin="5" aria-valuemax="95" aria-valuenow="45" style="--pos:45%">
+    <div class="ly see" aria-hidden="true">
+      <div class="t">Sample Family Dentistry</div>
+      <div class="b" style="width:85%"></div><div class="pic"></div>
+      <div class="b" style="width:92%"></div><div class="b" style="width:66%"></div>
+      <div class="bt"></div><div class="b" style="width:40%"></div>
+    </div>
+    <div class="ly map" aria-hidden="true">
+      <span class="lb">title: found</span>
+      <div class="o t" style="font:800 17px var(--display);margin-bottom:6px">Sample Family Dentistry</div>
+      <span class="lb">description: 39 characters (sample)</span>
+      <div class="o bad" style="height:10px;width:85%;margin:4px 0 6px"></div>
+      <div class="o" style="height:84px;margin:8px 0"></div>
+      <span class="lb">paragraph</span>
+      <div class="o" style="height:10px;width:92%;margin:4px 0"></div>
+      <span class="lb">link: call (found)</span>
+      <div class="o" style="height:26px;width:55%;margin:4px 0"></div>
+      <div class="pin" style="left:calc(45% - 44px);top:50px" title="Sample pin with sample coordinates">1</div>
+    </div>
+    <div class="bar" aria-hidden="true"></div>
+  </div>
+  <p class="cap">Pin 1 is sample. In the real report a pin appears only when we have real coordinates for the finding.</p>
+
+  <section class="rack" aria-labelledby="nf">
+    <h2 id="nf">Not found tray</h2>
+    <p>Looked for, not found by our crawler. No position on the page, so no pin.</p>
+    <ul>
+      <li><svg class="ico"><use href="#i-no"/></svg><span><strong>Opening hours</strong><small>Not found in a machine-readable form.</small></span></li>
+      <li><svg class="ico"><use href="#i-q"/></svg><span><strong>Mobile speed</strong><small>Could not verify. Not the same as failed.</small></span></li>
+    </ul>
+  </section>
+</aside>
+</div>
+
+<script>
+// Pointer drag and arrow keys move the divider; the CSS clip follows --pos.
+const f=document.getElementById('film');
+function set(p){p=Math.max(5,Math.min(95,p));f.style.setProperty('--pos',p+'%');f.setAttribute('aria-valuenow',Math.round(p));}
+function at(e){const r=f.getBoundingClientRect();set((e.clientX-r.left)/r.width*100);}
+f.addEventListener('pointerdown',e=>{f.setPointerCapture(e.pointerId);at(e);f.onpointermove=at;});
+f.addEventListener('pointerup',()=>{f.onpointermove=null;});
+f.addEventListener('keydown',e=>{const v=+f.getAttribute('aria-valuenow');if(e.key==='ArrowLeft')set(v-5);if(e.key==='ArrowRight')set(v+5);});
+</script>
+</body>
+</html>
