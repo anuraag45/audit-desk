@@ -82,7 +82,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
           <p className="mt-4">No results were saved for this report.</p>
         ) : (
           <>
-            <h1 className="mt-4 max-w-[16ch] font-display text-[2.25rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">{summary.headline}</h1>
+            <h1 className="mt-4 max-w-[16ch] font-display text-[2.25rem] font-extrabold leading-[1.02] tracking-tight sm:text-5xl lg:max-w-[22ch] lg:text-[3.5rem]">{summary.headline}</h1>
             <p className="mt-4 max-w-prose text-lg font-medium">{summary.subtext}</p>
           </>
         )}

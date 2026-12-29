@@ -87,6 +87,12 @@ h3 {
   outline-offset: 2px;
 }
 
+/* The X-ray divider is as tall as the screenshot, so an outline around it drew two full-height lines.
+   Its focus ring sits on the round knob instead (white and black rings, see xray-viewer.tsx). */
+.xray-handle:focus-visible {
+  outline: none;
+}
+
 /* Reports are printed or saved as PDF: hide controls, force dark-on-white, avoid split cards. */
 @media print {
   .no-print {

@@ -92,7 +92,7 @@ export default function NewAuditForm() {
           <option value="other">Other</option>
         </select>
       </label>
-      <button disabled={busy} className="rounded px-4 py-2 text-white" style={{ background: "var(--accent)" }}>
+      <button disabled={busy} className="min-h-11 rounded px-4 py-2 text-white" style={{ background: "var(--accent)" }}>
         {busy ? "Working..." : "Run audit"}
       </button>
       {started && <ScanProgress scan={scan} />}

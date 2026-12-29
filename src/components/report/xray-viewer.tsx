@@ -219,7 +219,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
                 style={{ clipPath: `inset(0 0 0 ${value}%)` }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" draggable={false} className="xray-dim absolute inset-0 size-full opacity-40 grayscale" />
+                <img src={src} alt="" draggable={false} className="xray-dim absolute inset-0 size-full opacity-60 grayscale invert" />
                 {outlines.map((o, i) => (
                   <div
                     key={`o${i}`}
@@ -251,7 +251,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
                 aria-valuenow={value}
                 aria-valuetext={valueText(value)}
                 data-testid="xray-divider"
-                className="xray-handle absolute inset-y-0 -ml-[22px] w-11 cursor-ew-resize outline-offset-[-3px] focus-visible:outline-accent-d print:hidden"
+                className="xray-handle group absolute inset-y-0 -ml-[22px] w-11 cursor-ew-resize outline-none print:hidden"
                 style={{ left: `${value}%`, touchAction: "none" }}
                 onKeyDown={onKeyDown}
                 onPointerDown={(e) => {
@@ -272,7 +272,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
                 }}
               >
                 <span aria-hidden="true" className="absolute inset-y-0 left-[21px] w-0.5 bg-accent-d" />
-                <span aria-hidden="true" className="sticky top-[24vh] mx-auto grid size-11 place-items-center rounded-full border-2 border-dark bg-accent-d text-dark">
+                <span aria-hidden="true" className="sticky top-[24vh] mx-auto grid size-11 place-items-center rounded-full border-2 border-dark bg-accent-d text-dark group-focus-visible:shadow-[0_0_0_3px_#fff,0_0_0_6px_#0a0c0d] group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-transparent">
                   <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square">
                     <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" />
                   </svg>
