@@ -56,6 +56,33 @@ describe("/r/[slug] report page", () => {
     expect(html).not.toMatch(/you don't have/i);
   });
 
+  it("fix plan lists exactly the non-pass checks as labelled checkboxes, with no money or traffic wording", async () => {
+    const a = await Audit.create({
+      url: "http://site.test/",
+      businessName: "Plan Dental",
+      speedState: "failed",
+      checks: [check("meta", "pass", "Title ok."), check("crawl", "fail", "robots.txt blocks everything"), check("schema", "pass", "ok"), check("speed", "pass", "fast"), check("contact", "unknown", "Could not tell.")],
+    });
+    const html = await render(a.slug);
+    const boxes = [...html.matchAll(/<button[^>]*role="checkbox"[^>]*>/g)].map((m) => m[0]);
+    expect(boxes).toHaveLength(2);
+    const ids = boxes.map((b) => /id="([^"]+)"/.exec(b)![1]);
+    for (const id of ids) expect(html).toContain(`for="${id}"`);
+    expect(html).toContain("Your fix plan");
+    expect(html).toContain("We could not verify this; ask us to look by hand.");
+    expect(html).toContain("Send my enquiry");
+    expect(html).toContain("Nothing selected");
+    const plan = html.slice(html.indexOf("Your fix plan"), html.indexOf("</article>"));
+    expect(plan).not.toMatch(/[$€£]|per month|visitors|revenue|traffic/i);
+  });
+
+  it("with nothing to fix shows only the contact form", async () => {
+    const a = await Audit.create({ url: "http://site.test/", businessName: "Fine Dental", speedState: "failed", checks: ["meta", "crawl", "schema", "speed", "contact"].map((id) => check(id, "pass", "ok")) });
+    const html = await render(a.slug);
+    expect(html).toContain("Questions about this report?");
+    expect(html).not.toContain('role="checkbox"');
+  });
+
   it("shows the real speed result once done, and the unknown label for a failed speed run", async () => {
     const a = await Audit.create({
       url: "http://site.test/",

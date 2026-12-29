@@ -8,9 +8,10 @@ import { Audit } from "@/models/Audit";
 import JourneyPath from "@/components/report/journey-path";
 import XrayViewer, { type ListItem } from "@/components/report/xray-viewer";
 import { StatusChip } from "@/components/report/status-chip";
-import { buildStops, checkView, initialOpenStop, journeySummary, speedPhase, type CheckLike } from "@/lib/report/journey";
+import { buildStops, initialOpenStop, journeySummary, speedPhase, type CheckLike } from "@/lib/report/journey";
 import { buildXray, stopOfCheck, type XrayPsi } from "@/lib/report/xray";
-import EnquiryForm from "./enquiry-form";
+import FixPlan from "@/components/report/fix-plan";
+import { buildFixOptions } from "@/lib/report/fix-plan";
 import SpeedRefresh from "./speed-refresh";
 
 // Public, unguessable link: keep it out of search results (the X-Robots-Tag header is set in next.config.ts).
@@ -55,10 +56,10 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
   const phase = speedPhase(audit.speedState, new Date().getTime() - new Date(audit.createdAt).getTime());
   const stops = buildStops(checks, phase);
   const summary = journeySummary(stops);
-  const options = checks.filter((c) => c.status !== "pass").map((c) => ({ id: c.id, label: checkView(c.id, c, phase).title }));
   // Findings: every check that is not a verified pass, in report order, with its stop.
   // X-ray: only when real screenshot data was stored. Otherwise the Findings list below is the primary list.
   const views = stops.flatMap((s) => s.checks);
+  const options = checks.length > 0 ? buildFixOptions(views) : [];
   const xray = buildXray(
     audit.psi ? ({ ...(audit.psi as XrayPsi), hasFullShot: audit.hasFullShot, hasFinalShot: audit.hasFinalShot } satisfies XrayPsi) : null,
     views.map((v) => ({ id: v.id, status: v.state })),
@@ -154,10 +155,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
 
       <p className="mt-6 max-w-prose text-sm text-ink-soft">{JS_CAVEAT}</p>
 
-      <section className="no-print mt-10 max-w-3xl border-t-2 border-ink pt-4">
-        <h2 className="font-display text-xl font-extrabold">Questions about this report?</h2>
-        <EnquiryForm slug={slug.data} options={options} />
-      </section>
+      <FixPlan slug={slug.data} options={options} />
     </article>
   );
 }
