@@ -76,4 +76,9 @@ describe("scan reducer", () => {
     expect(row(s, "crawl").state).toBe("failed-to-run");
     expect(row(s, "schema").state).toBe("waiting");
   });
+
+  it("reset clears every row for the next audit", () => {
+    const s = run([{ type: "check", id: "meta", state: "end", status: "fail" }, { type: "reset" }]);
+    expect(s).toEqual(initialScan());
+  });
 });

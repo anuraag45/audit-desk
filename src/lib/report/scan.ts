@@ -30,7 +30,8 @@ export type ScanAction =
   | AuditEvent
   | { type: "speed"; state: "start" }
   | { type: "speed"; state: "end"; status: RowStatus | null } // null = the request failed or returned no check
-  | { type: "abort" }; // the stream ended or broke before every check finished
+  | { type: "abort" }
+  | { type: "reset" }; // a new audit is starting // the stream ended or broke before every check finished
 
 export const initialScan = (): ScanState => ({
   rows: SCAN_ROWS.map((r) => ({ ...r, state: "waiting" })),
@@ -53,6 +54,8 @@ export function scanReducer(s: ScanState, a: ScanAction): ScanState {
     case "speed":
       if (a.state === "start") return setRow(s, "speed", { state: "running" });
       return a.status ? setRow(s, "speed", { state: "done", status: a.status }) : setRow(s, "speed", { state: "failed-to-run" });
+    case "reset":
+      return initialScan();
     case "abort":
       return { ...s, rows: s.rows.map((r) => (r.state === "running" && r.id !== "speed" ? { ...r, state: "failed-to-run" } : r)) };
     default:
