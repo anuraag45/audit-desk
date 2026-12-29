@@ -4,8 +4,7 @@ import { useReducer, useState } from "react";
 import ScanProgress from "@/components/report/scan-progress";
 import type { AuditEvent } from "@/lib/audit-runner";
 import { initialScan, scanReducer } from "@/lib/report/scan";
-
-type StreamEvent = { type: string; [k: string]: unknown };
+import { BROKEN_STREAM_MESSAGE, readAuditStream, SERVER_ERROR_MESSAGE } from "@/lib/report/stream";
 
 // Two separate requests on purpose: create the audit (fast), then run the speed test (slow).
 // The first streams one JSON line per real event (NDJSON), the rows on screen follow those events.
@@ -35,36 +34,13 @@ export default function NewAuditForm() {
       return setBusy(false);
     }
 
-    let created: { id: string; slug: string } | null = null;
-    const handle = (line: string) => {
-      const ev = JSON.parse(line) as StreamEvent;
-      if (ev.type === "done") created = { id: String(ev.id), slug: String(ev.slug) };
-      else if (ev.type !== "error") dispatch(ev as unknown as AuditEvent);
-    };
-    try {
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buf = "";
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (value) buf += decoder.decode(value, { stream: true });
-        let nl;
-        while ((nl = buf.indexOf("\n")) >= 0) {
-          const line = buf.slice(0, nl).trim();
-          buf = buf.slice(nl + 1);
-          if (line) handle(line);
-        }
-        if (done) break;
-      }
-    } catch {
-      // fall through: created stays null
-    }
-    if (!created) {
+    const outcome = await readAuditStream(res.body, (ev) => dispatch(ev as unknown as AuditEvent));
+    if (outcome.kind !== "done") {
       dispatch({ type: "abort" });
-      setStatus("The audit did not finish, nothing was saved. Try again.");
+      setStatus(outcome.kind === "error" ? SERVER_ERROR_MESSAGE : BROKEN_STREAM_MESSAGE);
       return setBusy(false);
     }
-    const { id, slug: newSlug } = created as { id: string; slug: string };
+    const { id, slug: newSlug } = outcome;
     setSlug(newSlug);
     setStatus("Audit saved. Speed test running (up to a minute)...");
     dispatch({ type: "speed", state: "start" });

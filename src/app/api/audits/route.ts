@@ -53,7 +53,8 @@ export async function POST(req: Request) {
         try {
           const audit = await save(send);
           send({ type: "done", id: String(audit._id), slug: audit.slug });
-        } catch {
+        } catch (err) {
+          console.error("POST /api/audits (stream) failed", err);
           send({ type: "error", message: "Could not create the audit." });
         }
         if (open) controller.close();

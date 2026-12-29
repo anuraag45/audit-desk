@@ -166,6 +166,21 @@ describe("POST /api/audits streaming (NDJSON)", () => {
     expect((await stream(valid)).status).toBe(401);
   });
 
+  it("a server failure streams an error line and is logged server-side", async () => {
+    const boom = new Error("db exploded");
+    const create = vi.spyOn(Audit, "create").mockRejectedValueOnce(boom as never);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const ev = await events(await stream(valid));
+      expect(ev[ev.length - 1]).toMatchObject({ type: "error" });
+      expect(ev.some((e) => e.type === "done")).toBe(false);
+      expect(log).toHaveBeenCalledWith(expect.stringContaining("/api/audits"), boom);
+    } finally {
+      create.mockRestore();
+      log.mockRestore();
+    }
+  });
+
   it("without the ndjson Accept header the response is the unchanged JSON 201", async () => {
     const res = await createAudit(post(valid));
     expect(res.status).toBe(201);
