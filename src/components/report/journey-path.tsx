@@ -71,7 +71,8 @@ export default function JourneyPath({ stops, initialOpen }: { stops: StopView[];
                         <StatusChip state={s.state} />
                       </span>
                       <span className="mt-1 block font-normal text-ink-soft">{s.problem}</span>
-                      <span className="no-print mt-1 block text-sm font-semibold text-ink underline decoration-2 underline-offset-4">
+                      {/* aria-hidden: aria-expanded already says open or closed, so screen readers skip this visual hint. */}
+                      <span aria-hidden="true" className="no-print mt-1 block text-sm font-semibold text-ink underline decoration-2 underline-offset-4">
                         {isOpen ? "Hide details" : "Show details"}
                       </span>
                     </span>
