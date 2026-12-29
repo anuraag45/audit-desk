@@ -6,8 +6,7 @@ import { Audit } from "@/models/Audit";
 import LogoutButton from "./logout-button";
 import NewAuditForm from "./new-audit-form";
 
-// Reading cookies is request-time data. With Cache Components (on by default in
-// this Next.js version) it must sit inside <Suspense> so the static shell can still prerender.
+// Stream the dashboard while checking the session.
 async function Content() {
   // The real auth check lives HERE, not only in the proxy.
   const session = await getSession();

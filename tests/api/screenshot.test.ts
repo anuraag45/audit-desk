@@ -16,6 +16,13 @@ const call = (slug: string, query = "") => GET(new Request(`http://x/r/${slug}/s
 const mk = (psi: unknown) => Audit.create({ url: "http://site.test/", businessName: "Bright Smile", psi });
 
 describe("GET /r/[slug]/screenshot", () => {
+  it("shares a per-IP limit across slugs and screenshot types", async () => {
+    for (let i = 0; i < 30; i++) expect((await call("a".repeat(22))).status).toBe(404);
+    const limited = await call("b".repeat(22), "?kind=final");
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get("retry-after"))).toBeGreaterThan(0);
+  });
+
   it("serves the decoded bytes of a jpeg full-page screenshot with safe headers", async () => {
     const bytes = Buffer.from("\xff\xd8\xff\xe0fakejpegbody", "latin1");
     const a = await mk({ fullPageScreenshot: { screenshot: { data: `data:image/jpeg;base64,${bytes.toString("base64")}`, width: 1, height: 1 }, nodes: {} } });

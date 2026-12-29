@@ -48,11 +48,13 @@ The curl output agrees with the app on every check above. Only a human can say w
 3. **Candidate, Woodland meta fail:** the fail matches curl (39 chars). Not a false positive as far as curl can tell. Listed so you confirm that a short description like "Home | ..." is what you would call a fail.
 4. **Candidate, JS-rendered content:** none of the three pages looked JS-only (large HTML, content present in the source), but the crawler does not run JavaScript, so a chat widget loaded by script would not be found. curl found no chat vendor names (livechat, intercom, drift, tawk, podium, weave, nexhealth, zocdoc, calendly, solutionreach, ...) in the HTML.
 
-## For the user to complete (hand verification)
+## Repeat run, local production build, December 29 UTC
 
-Open each site in a normal browser and fill in. Leave blank until you have checked.
+The [raw scan events and audits](clinic-local/) show 15 events per scan. All three audits moved from pending to failed on the speed request with HTTP 429. There were no clinic screenshots, so pin alignment is unverified. The earlier contact-page observation remains a candidate until the destination is checked by hand.
 
-| Site | Check | App says | You see (agree / disagree) | Notes |
+For each site, inspect the source title and description lengths, robots.txt, sitemap, noindex and JSON-LD types. Follow each appointment link and look for a usable booking workflow without submitting patient data. Compare a fresh mobile PSI run with the stored speed evidence. Check screenshot dimensions, scroll the entire image and match each outline and pin to the named element. Record the date, destination and any disagreement.
+
+| Site | Check | Local app | Manual result | Notes |
 |---|---|---|---|---|
 | Deland Smiles | meta | pass | | |
 | Deland Smiles | crawl | pass | | |
@@ -66,4 +68,12 @@ Open each site in a normal browser and fill in. Leave blank until you have check
 | Batten Dental | crawl | pass | | |
 | Batten Dental | schema | pass | | |
 | Batten Dental | contact | pass | | |
-| All three | speed | unknown (429) | n/a, test at pagespeed.web.dev | |
+| Deland Smiles | speed | unknown (429) | | |
+| Deland Smiles | X-ray | no screenshot | | |
+| Deland Smiles | AI crawler directives | allowed | | |
+| Woodland Dental Care | speed | unknown (429) | | |
+| Woodland Dental Care | X-ray | no screenshot | | |
+| Woodland Dental Care | AI crawler directives | allowed | | |
+| Batten Dental | speed | unknown (429) | | |
+| Batten Dental | X-ray | no screenshot | | |
+| Batten Dental | AI crawler directives | allowed | | |

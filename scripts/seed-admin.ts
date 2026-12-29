@@ -10,14 +10,14 @@ async function main() {
   if (!email) throw new Error("ADMIN_EMAIL is not set in .env.local");
   const envFile = path.resolve(process.cwd(), ".env.local");
   await connectDb();
-  const password = await upsertAdmin(email);
+  const password = await upsertAdmin(email, process.env.ADMIN_PASSWORD || undefined);
   // Password goes to the gitignored .env.local only, never to the console.
-  writePasswordToEnvFile(envFile, password);
-  console.log(`Admin ${email} seeded. Password written to .env.local (ADMIN_PASSWORD).`);
+  if (!process.env.ADMIN_PASSWORD) writePasswordToEnvFile(envFile, password);
+  console.log("Admin seeded.");
   await disconnectDb();
 }
 
-main().catch((err) => {
-  console.error(err instanceof Error ? err.message : err);
+main().catch(() => {
+  console.error("Seeding failed. Check the database connection and admin credentials.");
   process.exit(1);
 });

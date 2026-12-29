@@ -1,6 +1,15 @@
 # Lighthouse on the public report page
 
-## Final run (design pass, 2026-12-29)
+## Server-rendered Woodland report, December 29 UTC
+
+Local production build with Lighthouse 13.9.1, a real Woodland audit and no screenshot because PSI returned 429. Live measurements remain pending. Run `npm run qa:lighthouse -- https://YOUR-APP/r/SLUG` on a public deployment.
+
+| Raw output | Performance | Accessibility | FCP | LCP | CLS | Blocking time |
+|---|---:|---:|---:|---:|---:|---:|
+| [Mobile](lighthouse/woodland-local-mobile.json) | 99 | 100 | 0.6 s | 0.6 s | 0 | 100 ms |
+| [Desktop](lighthouse/woodland-local-desktop.json) | 100 | 100 | 0.2 s | 0.2 s | 0 | 0 ms |
+
+## Previous run (design pass, 2026-12-29)
 
 Lighthouse 13.9.1 (installed in `/projects/sandbox/.tools`, outside the repo), Chrome Headless Shell 161.0.8219.4, attached over `--remote-debugging-port` because the full `chrome` binary crashes in this sandbox. Target: `http://127.0.0.1:3100/r/<slug>` of a clean production build (`rm -rf .next && npm run build && next start`), local memory MongoDB. Mobile uses Lighthouse's default simulated throttling (Moto G Power, slow 4G); desktop uses the desktop preset (1350x940, 40 ms RTT, 10 Mbit/s, no CPU slowdown).
 

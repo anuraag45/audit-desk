@@ -7,10 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "seed-admin": "tsx --env-file=.env.local scripts/seed-admin.ts",
-    "dev-seed-xray-demo": "tsx --env-file=.env.local scripts/dev-seed-xray-demo.ts"
+    "dev-seed-xray-demo": "tsx --env-file=.env.local scripts/dev-seed-xray-demo.ts",
+    "qa:report": "node scripts/report-qa.mjs",
+    "qa:clinics": "node scripts/clinics.mjs",
+    "qa:lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.8",
@@ -29,13 +32,16 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "lighthouse": "^13.9.1",
     "mongodb-memory-server": "^12.1.0",
+    "playwright": "^1.66.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.18",
     "typescript": "^5",

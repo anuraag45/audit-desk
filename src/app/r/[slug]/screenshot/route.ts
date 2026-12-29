@@ -1,3 +1,5 @@
+import { clientIp, tooMany } from "@/lib/api";
+import { rateLimit } from "@/lib/rate-limit";
 import { connectDb } from "@/lib/db";
 import { parseImageDataUrl } from "@/lib/report/xray";
 import { slugSchema } from "@/lib/schemas";
@@ -15,6 +17,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const kind = new URL(req.url).searchParams.get("kind") === "final" ? "final" : "full";
 
   await connectDb();
+  const limit = await rateLimit(`screenshot:ip:${clientIp(req)}`, 30, 60);
+  if (!limit.allowed) return tooMany(limit.retryAfterSec);
   const field = kind === "final" ? "psi.finalScreenshot" : "psi.fullPageScreenshot.screenshot.data";
   const audit = (await Audit.findOne({ slug: slug.data }).select(field).lean()) as {
     psi?: { finalScreenshot?: unknown; fullPageScreenshot?: { screenshot?: { data?: unknown } } } | null;

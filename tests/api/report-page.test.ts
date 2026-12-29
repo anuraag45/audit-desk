@@ -150,11 +150,8 @@ describe("/r/[slug] report page", () => {
   });
 
   it("notFound for a malformed slug and for an unknown slug", async () => {
-    // Inside Suspense the thrown notFound shows up as the "server rendering errored" marker, and no report content.
     for (const slug of ["bad", "A".repeat(22)]) {
-      const html = await render(slug);
-      expect(html).toContain("NEXT_NOT_FOUND");
-      expect(html).not.toContain("Website audit:");
+      await expect(render(slug)).rejects.toThrow("NEXT_NOT_FOUND");
     }
   });
 });

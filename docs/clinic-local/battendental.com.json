@@ -1,0 +1,190 @@
+{
+  "events": [
+    {
+      "type": "check",
+      "id": "meta",
+      "state": "start"
+    },
+    {
+      "type": "check",
+      "id": "crawl",
+      "state": "start"
+    },
+    {
+      "type": "check",
+      "id": "schema",
+      "state": "start"
+    },
+    {
+      "type": "check",
+      "id": "contact",
+      "state": "start"
+    },
+    {
+      "type": "step",
+      "step": "page",
+      "state": "start"
+    },
+    {
+      "type": "step",
+      "step": "page",
+      "state": "end",
+      "ok": true
+    },
+    {
+      "type": "check",
+      "id": "meta",
+      "state": "end",
+      "status": "pass"
+    },
+    {
+      "type": "check",
+      "id": "schema",
+      "state": "end",
+      "status": "pass"
+    },
+    {
+      "type": "check",
+      "id": "contact",
+      "state": "end",
+      "status": "pass"
+    },
+    {
+      "type": "step",
+      "step": "robots",
+      "state": "start"
+    },
+    {
+      "type": "step",
+      "step": "robots",
+      "state": "end",
+      "ok": true
+    },
+    {
+      "type": "step",
+      "step": "sitemap",
+      "state": "start"
+    },
+    {
+      "type": "step",
+      "step": "sitemap",
+      "state": "end",
+      "ok": true
+    },
+    {
+      "type": "check",
+      "id": "crawl",
+      "state": "end",
+      "status": "pass"
+    },
+    {
+      "type": "done",
+      "id": "6b341b88832f36a7427c5c4e",
+      "slug": "UamAFI5vQ7UGl3tYYxZKAw"
+    }
+  ],
+  "audit": {
+    "_id": "6b341b88832f36a7427c5c4e",
+    "url": "https://battendental.com/",
+    "businessName": "Batten Dental",
+    "vertical": "dental",
+    "checks": [
+      {
+        "id": "meta",
+        "status": "pass",
+        "evidence": "Title is 37 characters and meta description is 143 characters, both within the suggested ranges.",
+        "recommendation": "Keep titles and descriptions specific to each page.",
+        "service": "SEO"
+      },
+      {
+        "id": "crawl",
+        "status": "pass",
+        "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.",
+        "recommendation": "Nothing to fix here.",
+        "service": "SEO"
+      },
+      {
+        "id": "schema",
+        "status": "pass",
+        "evidence": "Found schema.org type(s): Dentist.",
+        "recommendation": "Keep it up to date when address, phone or hours change.",
+        "service": "SEO"
+      },
+      {
+        "id": "speed",
+        "status": "unknown",
+        "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+        "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev.",
+        "service": "Web development"
+      },
+      {
+        "id": "contact",
+        "status": "pass",
+        "evidence": "Found by our crawler: contact form (1); booking link (link \"request an appointment\", link \"request appointment\").",
+        "recommendation": "Check that messages and bookings are answered quickly, including out of hours.",
+        "service": "AI chatbot or voice agent"
+      }
+    ],
+    "status": "complete",
+    "finalUrl": "https://battendental.com/",
+    "speedState": "failed",
+    "aiCrawlers": {
+      "search": [
+        {
+          "token": "OAI-SearchBot",
+          "vendor": "OpenAI",
+          "kind": "search",
+          "access": "allowed"
+        },
+        {
+          "token": "Claude-SearchBot",
+          "vendor": "Anthropic",
+          "kind": "search",
+          "access": "allowed"
+        },
+        {
+          "token": "PerplexityBot",
+          "vendor": "Perplexity",
+          "kind": "search",
+          "access": "allowed"
+        }
+      ],
+      "training": [
+        {
+          "token": "GPTBot",
+          "vendor": "OpenAI",
+          "kind": "training",
+          "access": "allowed"
+        },
+        {
+          "token": "ClaudeBot",
+          "vendor": "Anthropic",
+          "kind": "training",
+          "access": "allowed"
+        },
+        {
+          "token": "Google-Extended",
+          "vendor": "Google",
+          "kind": "training",
+          "access": "allowed"
+        },
+        {
+          "token": "Applebot-Extended",
+          "vendor": "Apple",
+          "kind": "training",
+          "access": "allowed"
+        },
+        {
+          "token": "CCBot",
+          "vendor": "Common Crawl",
+          "kind": "training",
+          "access": "allowed"
+        }
+      ],
+      "note": "Based on the robots.txt our crawler could read, for the home page only. Allowing or blocking a crawler is the site owner's choice and does not guarantee any result in AI products or search."
+    },
+    "slug": "UamAFI5vQ7UGl3tYYxZKAw",
+    "createdAt": "2026-12-29T20:43:52.929Z",
+    "__v": 0
+  }
+}

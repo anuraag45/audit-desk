@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isLocalMongo } from "../../scripts/dev-seed-xray-demo";
+
+vi.mock("@/lib/env", () => ({ getEnv: vi.fn() }));
+vi.mock("@/lib/db", () => ({ connectDb: vi.fn(), disconnectDb: vi.fn() }));
 
 describe("dev seed isLocalMongo guard", () => {
   it.each([
@@ -26,7 +29,9 @@ describe("dev seed isLocalMongo guard", () => {
   ])("refuses %s", (uri) => expect(isLocalMongo(uri)).toBe(false));
 
   it("importing the module does not run main() or touch the database", async () => {
-    // The import at the top of this file already ran with MONGODB_URI=placeholder; if main() had run it would have thrown.
-    expect(typeof isLocalMongo).toBe("function");
+    const { getEnv } = await import("@/lib/env");
+    const { connectDb } = await import("@/lib/db");
+    expect(getEnv).not.toHaveBeenCalled();
+    expect(connectDb).not.toHaveBeenCalled();
   });
 });

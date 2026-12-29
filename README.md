@@ -2,7 +2,7 @@
 
 Internal tool for a small web-services business. Staff enter a dental clinic's website, the app runs five checks, saves the audit and produces a public, unguessable, print-friendly report link. The clinic can send an enquiry. Staff manage leads and can generate an outreach **draft** (never sent automatically).
 
-Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript strict, Mongoose 9 / MongoDB, Zod 4, jose (JWT), bcryptjs, parse5, Tailwind 4, Vitest.
+Stack: Next.js 16 (App Router, request-time report rendering), React 19, TypeScript strict, Mongoose 9 / MongoDB, Zod 4, jose (JWT), bcryptjs, parse5, Tailwind 4, Vitest.
 
 > Next.js 16 differs from older versions. See `AGENTS.md` and `node_modules/next/dist/docs/` before changing framework code.
 
@@ -11,7 +11,7 @@ Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript strict, M
 ```bash
 npm install
 cp .env.example .env.local      # fill in values, never commit this file
-npm run seed-admin              # creates the only admin account, writes ADMIN_PASSWORD into .env.local
+npm run seed-admin              # uses ADMIN_PASSWORD or generates it when blank
 npm run dev                     # http://localhost:3000/login
 ```
 
@@ -19,7 +19,12 @@ There is no signup route. The seed script is the only way to create a user.
 
 Local database without Atlas: run a `mongodb-memory-server` instance on a fixed port and point `MONGODB_URI` at it (for example `mongodb://127.0.0.1:27555/audit-desk`). Data disappears when it stops.
 
-Checks: `npm run typecheck && npm run lint && npm test && npm run build`.
+Before the first test run, extract the public certificate from the existing test bundle. Git ignores PEM files. Run this from the repo root with OpenSSL (Git Bash on Windows).
+
+```sh
+openssl pkcs12 -in tests/fetcher/fixtures/t.p12 -nokeys -clcerts -passin pass:testpass | openssl x509 -out tests/fetcher/fixtures/cert.pem
+npm run typecheck && npm run lint && npm test && npm run build
+```
 
 ## Environment variables
 
@@ -28,7 +33,7 @@ Checks: `npm run typecheck && npm run lint && npm test && npm run build`.
 | `MONGODB_URI` | yes | MongoDB connection string (Atlas in production). |
 | `AUTH_SECRET` | yes | At least 32 random chars. Signs the HS256 session JWT. |
 | `ADMIN_EMAIL` | for seeding | Email of the admin account created by `npm run seed-admin`. |
-| `ADMIN_PASSWORD` | local only | Written by the seed script into `.env.local`. Not needed on Vercel. |
+| `ADMIN_PASSWORD` | local only | Use 12 or more characters and at most 72 UTF-8 bytes. A blank value generates a password on first seed. Re-seeding uses the configured password. |
 | `PAGESPEED_API_KEY` | optional | Without it PageSpeed Insights is rate-limited and often answers 429 (speed then shows "Could not verify"). |
 | `GEMINI_API_KEY` | optional | Without it the outreach draft endpoint answers "not configured". |
 
@@ -156,27 +161,39 @@ Also in the folder: `state-allpass-*`, `state-fail-{search,land,trust,book,all}-
 
 ## Verification
 
-**Run** (Playwright with Chromium headless shell against `next start` and a local memory MongoDB). **These browser checks are not reproducible from this repository:** the Playwright, axe-core, Lighthouse and overflow/touch-target scripts (including the 38 divider assertions) live in `/projects/sandbox/.tools`, outside the repo, and were not committed. The repo's own `npm test` covers the pure logic, API routes, stream parsing and seed guard, but no React component (divider keys, pointer drag, stop buttons, scan form rendering) has an automated test in the repo.
+The December 29 UTC run used a production build on loopback, a local MongoDB server and the real clinic sites. All 386 tests passed across 29 files. Login, a streamed scan, a failed PageSpeed request, a new enquiry, the New and Won dashboard filters and a real Gemini draft were exercised. Nothing was sent. The deployed URL, production screenshots and live Lighthouse scores are pending.
 
-- `npm run typecheck`, `npm run lint`, `npm test` (29 files, 379 tests), `npm run build`, all passing.
-- Keyboard: Tab order on a fail-everywhere report is the 4 stop buttons, the 4 fix-plan checkboxes, name, email, "Send my enquiry". On the X-ray demo it starts at the divider, then the pin and tray buttons, then the stops. Enter on the Land stop flipped `aria-expanded` from false to true. Divider keys (earlier QA script, re-run on the final build, all 38 assertions passed): ArrowRight/ArrowLeft by 5, Shift+Arrow by 20, PageUp/PageDown, Home 0, End 100, the clip follows the value, a key press during the intro sweep stops it.
-- Touch at 360 (`hasTouch`, `isMobile`): tap to open a stop, tap 3 checkboxes, CDP touch drag of the divider (55 to about 20 to about 80). Touch targets measured by script on every report state at 360 and 1280: no control under 44 x 44 px (the check uses the control's label row when it has one). On the staff dashboard, inline text links are 20 px tall (not part of this redesign).
-- Horizontal overflow: 0 px on every report and dashboard screenshot at 360 and 1280 (`docs/screenshots/measure.json`).
-- Reduced motion (`reducedMotion: 'reduce'`): divider at rest (55) at once, 0 running animations.
-- Print: `emulateMedia({media: 'print'})` screenshots, and real PDFs from Chromium `page.pdf` (A4, 151,730 and 461,931 bytes). The PDFs were generated but not opened in a PDF viewer.
-- No JavaScript (`javaScriptEnabled: false`): the HTML contains the headline, 4 stop buttons, Findings and the form, but the visible page is only "Loading report..." (see Known limitations).
-- Accessibility tree: axe-core 4.14.1 (installed outside the repo) with WCAG 2.0/2.1/2.2 A and AA plus best-practice rules on 6 report states (no screenshot, X-ray demo, fail everywhere, pending, unknown, all pass) at 360 and 1280: **0 violations**. Playwright `ariaSnapshot` of the X-ray demo saved as `docs/screenshots/aria-xray-demo-360.yml` (slider "X-ray divider", headings, expandable stop buttons, regions). Lighthouse accessibility 100 on all four runs.
-- Lighthouse mobile and desktop on both report pages (table above).
-- Screenshots of every state listed above, reviewed by eye; the critique and fixes are in `docs/design/final-critique.md`.
+| Local Woodland report | Performance | Accessibility |
+|---|---:|---:|
+| Mobile | 99 | 100 |
+| Desktop | 100 | 100 |
 
-**Not run:**
+[Raw measurements](docs/lighthouse.md) and [clinic verification sheets](docs/real-site-runs.md) distinguish the local runs from future production evidence.
 
-- A real screen reader (NVDA, JAWS, VoiceOver, TalkBack). axe and the aria snapshot only check the markup.
-- Safari and Firefox. Everything above was Chromium only. Safari is known to buffer the first 1024 bytes of a streamed response, so the live scan (NDJSON) may appear in one burst there; untested.
-- A real touch device (only Chromium touch emulation). In particular, the divider handle is a full-height 44 px column with `touch-action: none` inside a scrolling container, so a vertical swipe that starts on it may not scroll. Unchecked on a real phone.
-- A live PageSpeed Insights response with a real screenshot (no `PAGESPEED_API_KEY`, keyless requests return HTTP 429).
-- A real clinic screenshot in the X-ray. Only the labelled dev demo was seen.
-- Print to PDF from a real browser's print dialog.
+### Reproduce the browser checks
+
+Install Node 24, run `npm ci`, then `npx playwright install chromium firefox`. Start a built app with `npm start` or use a deployment. Replace the URL arguments below with your trusted app origin and a saved report URL.
+
+```sh
+npm run qa:clinics -- https://YOUR-APP
+npm run qa:report -- https://YOUR-APP/r/SLUG
+npm run qa:lighthouse -- https://YOUR-APP/r/SLUG
+```
+
+- The clinic command logs in using the local admin credentials and creates three real records. Use only an origin you control. It saves raw events and audits and exits unsuccessfully if speed does not finish.
+- The report command checks noindex, horizontal overflow, expanded evidence without JS, journey controls and axe in Chromium and Firefox at 360 and 1280 pixels. It captures screenshots and a Chromium PDF. Divider keys and emulated touch run only with a full screenshot. Missing dividers are reported as skipped.
+- Lighthouse measures both presets and fails below 90 in either category. Archive the files in ignored `qa-results/` before rerunning. Review output for private information before publishing.
+- These scripts were recreated because the external sandbox tools were unavailable in this checkout.
+
+### Manual checks
+
+| Check | Status | What to verify |
+|---|---|---|
+| Firefox | Done locally with Playwright, no X-ray | Both widths, JS on and off, no overflow, expand a stop, axe. Repeat the scan and divider on production. |
+| Safari | Not done | Watch the scan rows arrive, open all four stops, check the fix plan and zoom to 200%. |
+| NVDA or VoiceOver | Not done | Tab to the divider, confirm name and percentage after arrows and Home/End. Expand each stop and listen for its state. Toggle a fix and check the selection count and form labels. |
+| Real phone | Not done | Drag both ways, scroll beside the handle, rotate, tap a pin and verify its linked stop. |
+| Print dialog | Not done | Open Ctrl/Cmd+P, inspect A4 and Letter, check all four steps and fixes, hidden controls and unclipped screenshots. Chromium PDF generation alone was tested. |
 
 ## Wording policy
 
@@ -186,16 +203,13 @@ Also in the folder: `state-allpass-*`, `state-fail-{search,land,trust,book,all}-
 - Reports state that the crawler does not run JavaScript, so script-added content may be missed.
 - Outreach drafts use only failed checks, with fixed labels and recommendations (not site text), and are shown for human editing and approval. Nothing sends email.
 
-## Deploy to Vercel + Atlas (steps for the owner, NOT done)
+## Deploy to Vercel with Atlas
 
-No deployment exists. Nothing was deployed because the build environment has no Vercel login or Atlas URI.
-
-1. Atlas: create a cluster, a database user (readWrite on `audit-desk`), and under Network Access allow `0.0.0.0/0` (Vercel has no fixed egress IPs on the free plan). Copy the `mongodb+srv://...` URI.
-2. `npm i -g vercel`, then `vercel login`, then `vercel link` in this folder.
-3. Add env vars (Production and Preview) with `vercel env add NAME`: `MONGODB_URI`, `AUTH_SECRET` (for example `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"`), `PAGESPEED_API_KEY`, `GEMINI_API_KEY`, `ADMIN_EMAIL`.
-4. Create the admin once from your machine: put the Atlas URI and `ADMIN_EMAIL` in `.env.local` and run `npm run seed-admin`. Save the generated `ADMIN_PASSWORD` in a password manager, then point `MONGODB_URI` back to a local DB if you use one for development.
-5. `vercel deploy --prod`, then open `/login`.
-6. Route runtime is Node.js (the default, and Mongoose needs it). The speed and draft routes export `maxDuration = 60`. Hobby plans may cap this lower, so check your plan's limit. No `vercel.json` is needed.
+1. Create a dedicated [Atlas](https://cloud.mongodb.com/) project and Free cluster. Under Database Access add a unique password user with readWrite only on `audit-desk`. In Network Access → IP Access List, add the deployment egress IPs if known. The requested `0.0.0.0/0` permits connection attempts from every IPv4 address to the project. Use it only if required and keep credentials private.
+2. Under Connect → Drivers choose Node.js. Set `MONGODB_URI` in ignored `.env.local` with the encoded credentials and database path `/audit-desk` before the query string. Generate a fresh secret with `openssl rand -base64 32`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` locally. Clear conflicting shell variables, run `npm run seed-admin` against Atlas and keep the login in a password manager.
+3. Enable [PageSpeed Insights API](https://console.cloud.google.com/apis/library/pagespeedonline.googleapis.com) in a free Google Cloud project. Create a key in Credentials and restrict it to this API. Use a separate free-tier [Gemini key](https://aistudio.google.com/apikey). Keep both in `.env.local`.
+4. In [Vercel New Project](https://vercel.com/new) select a Hobby workspace, import `anuraag45/audit-desk`, select Next.js and keep the root directory. Set Production variables `MONGODB_URI`, `AUTH_SECRET`, `PAGESPEED_API_KEY` and `GEMINI_API_KEY`. Admin credentials are local to seeding. Keep production secrets out of untrusted previews.
+5. Deploy the reviewed revision and verify its commit. Redeploy after any variable changes. Sign in at `/login`, create an audit, watch speed finish, open the public report in a signed-out window and submit a controlled enquiry. Verify the lead status filter and review the editable Gemini draft without sending. Run the QA commands above against that deployment.
 
 ## Known limitations
 
@@ -203,24 +217,18 @@ No deployment exists. Nothing was deployed because the build environment has no 
 - The crawl check does not read the `X-Robots-Tag` response header of the audited page (the evidence text says so).
 - The contact check counts a link with text like "request an appointment" as a booking link even if it only leads to a contact page (candidate false positive, see `docs/real-site-runs.md`).
 - Keyless PageSpeed returned HTTP 429 on every attempt in the real-site run. Real PSI response field names are unverified until a key is set (test fixtures are hand-built from the docs).
-- The Gemini request shape is from the docs and unverified against the live API (no key). The model name (`GEMINI_MODEL` in `src/lib/gemini.ts`) may need changing.
-- An unknown `/r/<slug>` returns HTTP 200 with the not-found UI (a Cache Components constraint). It is still `noindex`.
+- Gemini 3.5 Flash-Lite returned a real draft. Human review is required. A combined title and description recommendation can mention both fields when only one failed.
+- Reports render without JavaScript. The interactive divider, enquiries and automatic speed refresh need JavaScript. Screenshot requests reaching the server share a 30 per minute limit per client IP.
 - Rate limiting is a fixed window per key in Mongo. IPs come from `x-forwarded-for`, which is only trustworthy behind a proxy such as Vercel.
 - Lighthouse was run on localhost only (see `docs/lighthouse.md`).
-- Without JavaScript the report page shows only "Loading report...": the report HTML is sent, but Next.js streams it into a hidden element and needs JavaScript to show it (Cache Components + Suspense).
 
-## Remaining for the owner
+### False positives under review
 
-1. Get a free `PAGESPEED_API_KEY`: Google Cloud console, create a project, enable "PageSpeed Insights API", create an API key (restrict it to that API).
-2. Create the Vercel project and set the env vars listed in `.env.example`: `MONGODB_URI` (Atlas), `AUTH_SECRET`, `PAGESPEED_API_KEY`, `GEMINI_API_KEY`, plus `ADMIN_EMAIL` for seeding (steps in "Deploy to Vercel + Atlas" above).
-3. Seed the admin once with `npm run seed-admin` against the Atlas URI.
-4. Hand checks nobody has done yet:
-   - Run a real clinic audit with the key set, and confirm a real PSI screenshot is stored and that the X-ray pins land on the right element of that page.
-   - A pass with a real screen reader (VoiceOver on iOS and NVDA on Windows at least): stop buttons, the divider slider, the fix-plan checkboxes and the scan's live region.
-   - Safari: does the dashboard scan stream row by row or arrive in one burst?
-   - Print the report to PDF from a real browser and check page breaks.
-   - Lighthouse against the deployed URL.
-5. Older items still open: hand-verify the three real-site results (`docs/real-site-runs.md`), test the Gemini draft endpoint with a real key, and test the leads UI (clipboard, mailto) in a browser.
+| Site | Candidate | Status |
+|---|---|---|
+| DeLand Smiles and Batten Dental | Appointment link points to a contact page. A contact path alone does not establish online booking. | Pending manual review of the destination and any embedded scheduler. |
+
+No owner-confirmed false positives have been recorded. See the [per-site checklist](docs/real-site-runs.md).
 
 ## Docs
 

@@ -144,7 +144,8 @@ describe("buildPrompt untrusted names", () => {
     expect(lines[0]).toBe("Business: A B");
     expect(lines[1].startsWith("Contact person: x y [31mz")).toBe(true);
     expect(lines[1].length).toBeLessThanOrEqual("Contact person: ".length + 120);
-    expect(lines[2]).toMatch(/^They viewed/);
+    expect(lines[2]).toMatch(/^Our HTML-only audit/);
+    expect(p).not.toContain('They viewed');
   });
 });
 
