@@ -14,6 +14,7 @@
 //  - Refuses to run unless MONGODB_URI points at 127.0.0.1 or localhost. Not imported by the app.
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { connectDb, disconnectDb } from "../src/lib/db";
 import { getEnv } from "../src/lib/env";
 import { runChecks } from "../src/lib/checks";
@@ -23,7 +24,7 @@ import { Audit } from "../src/models/Audit";
 const DEMO_SLUG = "DEVDEMOxray_localonly1"; // 22 characters, valid for slugSchema
 const DEMO_NAME = "DEV DEMO (local Lighthouse run of this app, not a clinic)";
 
-function isLocalMongo(uri: string): boolean {
+export function isLocalMongo(uri: string): boolean {
   try {
     const m = /^mongodb(?:\+srv)?:\/\/(?:[^@/]*@)?([^/?]+)/.exec(uri);
     if (!m || uri.startsWith("mongodb+srv")) return false;
@@ -76,7 +77,10 @@ async function main() {
   await disconnectDb();
 }
 
-main().catch((err) => {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
-});
+// Only run when executed directly (tsx scripts/dev-seed-xray-demo.ts), never when imported by a test.
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+  });
+}
