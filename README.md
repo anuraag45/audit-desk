@@ -78,6 +78,16 @@ flowchart LR
 | RateLimit | `key` unique | One counter row per key, atomic upsert. |
 | RateLimit | `expiresAt` TTL (0 s) | Mongo deletes finished windows itself. The code also checks `expiresAt` because the TTL monitor runs about once a minute. |
 
+## X-ray viewer (report page)
+
+The report shows a phone screenshot with a draggable divider (plain page on the left, outlines of the elements PageSpeed Insights pointed at on the right) only when a screenshot was really stored with the audit (`Audit.psi`, see `src/lib/psi.ts`). Otherwise there is no viewer and the Findings list is the primary list.
+
+- Positions come only from Lighthouse `boundingRect` values of whitelisted audits (`src/lib/report/xray.ts`), divided by the full-page screenshot size. A failed check without a position goes to the "Not found on the page" tray, a check that could not be verified goes to "Could not verify". Nothing is invented or defaulted. The "final-screenshot" has no coordinates, so with only that image nothing is pinned.
+- The image is served by `GET /r/[slug]/screenshot?kind=full|final` (jpeg, png and webp only, never svg). The report page drops the base64 inside MongoDB and keeps two flags.
+- Field names were read from the Lighthouse types (`lhr.d.ts`), not from the PSI reference page, which lists `audits.(key).details` as freeform. **Live PSI output could not be confirmed: there is no `PAGESPEED_API_KEY` and keyless PSI returns HTTP 429.** The shape was checked against a real local Lighthouse 13.9.1 run (`docs/lighthouse/report-mobile.json`).
+- Motion: `motion/mini` `animate` (WAAPI) sweeps the divider in once, when the viewer first scrolls into view, unless `prefers-reduced-motion: reduce` is set (then it starts at rest). Any key press or touch stops the sweep.
+- **How the X-ray was exercised: only with a local dev fixture.** `npm run dev-seed-xray-demo` (refuses any `MONGODB_URI` that is not 127.0.0.1/localhost) inserts "DEV DEMO (local Lighthouse run of this app, not a clinic)" built from the real Lighthouse file above, with the real check functions. That run's speed check passes, so no pin appears by default. `npm run dev-seed-xray-demo -- --pretend-speed-fails` overwrites only the speed status with "fail" and labels the evidence "DEV DEMO OVERRIDE", to look at a pin. No real clinic screenshot has been seen.
+
 ## Wording policy
 
 - Say "not found by our crawler", never "you don't have".

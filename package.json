@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "seed-admin": "tsx --env-file=.env.local scripts/seed-admin.ts"
+    "seed-admin": "tsx --env-file=.env.local scripts/seed-admin.ts",
+    "dev-seed-xray-demo": "tsx --env-file=.env.local scripts/dev-seed-xray-demo.ts"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.8",
