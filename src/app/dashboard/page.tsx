@@ -18,6 +18,11 @@ async function Content() {
   return (
     <>
       <p className="mt-2">Signed in as {session.email}</p>
+      <p className="mt-2">
+        <a className="underline" href="/dashboard/leads">
+          View leads
+        </a>
+      </p>
       <NewAuditForm />
       <h2 className="mt-8 text-lg font-semibold">Recent audits</h2>
       {recent.length === 0 ? (

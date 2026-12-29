@@ -34,3 +34,20 @@ export const enquirySchema = z.object({
   email: z.string().trim().email().max(254),
   checkIds: z.array(z.enum(CHECK_IDS)).max(CHECK_IDS.length).default([]),
 });
+
+// ---- leads ----
+export const LEAD_STATUS_VALUES = ["new", "contacted", "replied", "won", "lost"] as const;
+
+export const leadsQuerySchema = z.object({
+  status: z.enum(LEAD_STATUS_VALUES).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+// At least one field, so an empty PATCH is a 400 and not a silent no-op.
+export const leadPatchSchema = z
+  .object({
+    status: z.enum(LEAD_STATUS_VALUES).optional(),
+    notes: z.string().max(2000).optional(),
+  })
+  .strict()
+  .refine((v) => v.status !== undefined || v.notes !== undefined, { message: "Nothing to update" });
