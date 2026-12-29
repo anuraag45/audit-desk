@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { urlSchema } from "@/lib/fetcher/validate-url";
+import { CHECK_IDS } from "@/lib/report/check-ids";
 
 // Every external input is parsed with Zod before use. Max lengths stop huge payloads
 // (bcrypt also only reads the first 72 bytes).
@@ -26,7 +27,7 @@ export const objectIdSchema = z.string().regex(/^[a-f0-9]{24}$/i);
 // before touching the database keeps junk requests off Mongo.
 export const slugSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
 
-export const CHECK_IDS = ["meta", "crawl", "schema", "speed", "contact"] as const;
+export { CHECK_IDS };
 
 // Public form: only what we need to reply. Limits stop oversized payloads.
 export const enquirySchema = z.object({

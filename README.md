@@ -122,7 +122,7 @@ Next.js 16.5.3 `next build` no longer prints a "First Load JS" column (the route
 - **JavaScript loaded by `/r/[slug]`** (the equivalent of First Load JS): Lighthouse counted 10 scripts, **653,075 bytes uncompressed, 200,838 bytes transferred** (gzip from `next start`), the same on both report pages. The `noModule` polyfill is referenced but not loaded by modern browsers and is not included.
 - **Attributable to outside code**, from a one-off build with `productionBrowserSourceMaps: true` (config change not committed; its 10 chunks were 653,505 bytes) and the source maps of those chunks, counting minified bytes per source package: Radix modules **22,072 bytes** minified (checkbox 3,850, utils 7,346, presence 3,112, slot 2,060, others smaller); motion **8,066 bytes** (motion-dom 6,895, framer-motion 1,024); tailwind-merge 29,349, class-variance-authority 737, clsx 377. Next.js and React account for 438,211 bytes.
 - Report components in `src/` are 24,360 bytes minified, of which `xray-viewer.tsx` is 9,430.
-- Found while measuring: zod (105,950 bytes) and `src/lib/fetcher/ip.ts` plus `validate-url.ts` are in the report bundle, pulled in by `src/lib/report/fix-plan.ts` importing `CHECK_IDS` from `src/lib/schemas.ts`. Not changed in this pass (see Known limitations).
+- Zod was in this bundle (105,950 bytes, plus the URL validator `src/lib/fetcher/validate-url.ts` and `ip.ts`) because `src/lib/report/fix-plan.ts` imported `CHECK_IDS` from `src/lib/schemas.ts`. `CHECK_IDS` now lives in the zod-free `src/lib/report/check-ids.ts` (re-exported by `schemas.ts`). Re-measured on a fresh `next build` and `next start`: `/r/[slug]` loads 10 scripts, **542,791 bytes uncompressed** (down from 653,075, minus 110,284) and about 164,444 bytes with `gzip -c` (the earlier 200,838 was from `next start`'s own gzip, so the two are not exactly comparable). None of the 15 client chunks in `.next/static` contains a Zod marker (`ZodError`, `ZodType`, `safeParse`) or the validator's `169.254` literal; the same markers are found in `.next/server`. The attribution numbers above were taken before this change.
 
 ## Lighthouse (localhost, Lighthouse 13.9.1)
 
@@ -208,7 +208,6 @@ No deployment exists. Nothing was deployed because the build environment has no 
 - Rate limiting is a fixed window per key in Mongo. IPs come from `x-forwarded-for`, which is only trustworthy behind a proxy such as Vercel.
 - Lighthouse was run on localhost only (see `docs/lighthouse.md`).
 - Without JavaScript the report page shows only "Loading report...": the report HTML is sent, but Next.js streams it into a hidden element and needs JavaScript to show it (Cache Components + Suspense).
-- `/r/[slug]` ships zod and the URL validator to the browser (about 109 KB minified) because `src/lib/report/fix-plan.ts` imports `CHECK_IDS` from `src/lib/schemas.ts`. Moving that constant to a zod-free module would remove it; not done in the design pass.
 
 ## Remaining for the owner
 

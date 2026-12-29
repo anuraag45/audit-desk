@@ -1,6 +1,6 @@
 // Pure logic for the fix plan: which results can be ticked, and the body sent to the enquiry endpoint.
 // No React, no network. Pending results are never offered; "unknown" is offered but never called a problem.
-import { CHECK_IDS } from "@/lib/schemas";
+import { CHECK_IDS } from "@/lib/report/check-ids";
 import type { CheckView, StopState } from "@/lib/report/journey";
 
 export const UNKNOWN_NOTE = "We could not verify this; ask us to look by hand.";
