@@ -164,4 +164,10 @@ describe("journeySummary", () => {
       expect(t).not.toMatch(/\bseo\b|schema|meta|json-ld|\$|price|revenue|traffic|money|rank/i);
     }
   });
+
+  it("a slow Land stop does not claim measured visitor behaviour", () => {
+    const land = buildStops(with1("speed", "fail"), "settled").find((s) => s.id === "land")!;
+    expect(land.problem).toContain("may feel slow to open on a phone");
+    expect(land.problem).not.toMatch(/visitors|leave|bounce|lose/i);
+  });
 });

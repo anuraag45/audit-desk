@@ -102,7 +102,7 @@ const PROBLEM: Record<StopId, Record<StopState, string>> = {
   },
   land: {
     pass: "Your page loads quickly enough on a phone.",
-    fail: "Your page may be slow to load on a phone, so visitors may leave before they see it.",
+    fail: "In our phone speed test your page loaded slowly, so it may feel slow to open on a phone.",
     unknown: "We could not measure how fast your page loads on a phone.",
     pending: "The phone speed test is still running.",
   },
