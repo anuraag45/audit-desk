@@ -19,19 +19,6 @@ export default function DetailActions({ audit }: { audit: ActionAudit }) {
             {audit.speedState === "pending" ? "Run speed test" : "Retry speed test"}
           </button>
         )}
-        {audit.shareState === "public" && (
-          <>
-            <a className={BTN} href={`/r/${audit.slug}`} target="_blank" rel="noreferrer">
-              Open report<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-            <button type="button" className={BTN} onClick={() => actions.copyLink(audit.slug)}>
-              Copy report link
-            </button>
-            <button type="button" className={BTN} onClick={() => actions.print(audit.slug)}>
-              Print report
-            </button>
-          </>
-        )}
         <button type="button" className={BTN} onClick={() => actions.edit(audit)}>
           Edit
         </button>

@@ -52,3 +52,8 @@ export const Logo = () => (
     <path d="M7 12.5l3.2 3.2L17 8.5" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="square" />
   </svg>
 );
+export const SettingsIcon = () => (
+  <svg {...base}>
+    <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" />
+  </svg>
+);

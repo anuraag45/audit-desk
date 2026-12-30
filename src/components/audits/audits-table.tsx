@@ -167,7 +167,7 @@ export default function AuditsTable({ rows }: { rows: TableRow[] }) {
       <ul className="mt-3 space-y-3 md:hidden">
         {data.map((r) => (
           <li key={r.id} className="border-2 border-ink p-3">
-            <div className="flex items-start gap-2">
+            <div className="flex flex-wrap items-start gap-2">
               <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.businessName}`} className="mt-2 size-6 shrink-0" />
               <div className="min-w-0 flex-1">
                 <Link href={`/dashboard/audits/${r.id}`} className="font-semibold underline underline-offset-2">

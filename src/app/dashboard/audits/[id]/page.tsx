@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import SharePanel from "@/components/audits/share-panel";
 import DetailActions from "@/components/audits/detail-actions";
 import NotesEditor from "@/components/audits/notes-editor";
 import { StatusPill } from "@/components/audits/status-pill";
@@ -192,12 +193,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <h2 id="share-h" className={h2}>
           Public report
         </h2>
-        <p className="mt-2">
-          {a.share.label === "public" && "The public report link is on."}
-          {a.share.label === "disabled" && "The public report link is off. Visitors see a not found page."}
-          {a.share.label === "expired" && "The public report link has expired. Visitors see a not found page."}
-          {a.share.label === "public" && a.share.expiresAt && ` It expires on ${when(a.share.expiresAt)}.`}
-        </p>
+        <SharePanel id={a.id} businessName={a.businessName} slug={a.slug} label={a.share.label} revoked={a.share.revoked} expiresAt={a.share.expiresAt ? a.share.expiresAt.toISOString() : null} timeZone={tz} />
         {a.archivedAt && a.share.label === "public" && <p className="mt-1 text-sm text-ink-soft">This audit is archived, but its public link still works because it was not revoked.</p>}
       </section>
 

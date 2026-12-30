@@ -21,7 +21,7 @@ export type AuditDetail = {
   createdAt: Date;
   updatedAt: Date;
   archivedAt: Date | null;
-  share: { label: ShareLabel; expiresAt: Date | null };
+  share: { label: ShareLabel; expiresAt: Date | null; revoked: boolean };
   hasFinalShot: boolean;
   /** Age of the audit at read time, used to tell a running speed test from a stalled one. */
   ageMs: number;
@@ -70,7 +70,7 @@ export async function getAuditDetail(id: string, now = new Date()): Promise<Audi
     createdAt: a.createdAt,
     updatedAt: a.updatedAt ?? a.createdAt,
     archivedAt: a.archivedAt ?? null,
-    share: { label: shareLabel(a.share, now), expiresAt: a.share?.expiresAt ?? null },
+    share: { label: shareLabel(a.share, now), expiresAt: a.share?.expiresAt ?? null, revoked: !!a.share?.revokedAt },
     hasFinalShot: !!a.hasFinalShot,
     ageMs: now.getTime() - a.createdAt.getTime(),
     history: chain.map((h) => ({

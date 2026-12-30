@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+// Below 768 px the open list sits in the flow under the button (it pushes the next card down), so it never covers
+// another control. From 768 px it is an overlay anchored to the button.
 // Disclosure menu for row actions: a button that shows a list of links and buttons. Escape closes it and returns
 // focus to the button, so does moving focus outside. Items are ordinary focusable controls (Tab order).
 export function ActionMenu({ label, children }: { label: string; children: ReactNode }) {
@@ -25,7 +27,7 @@ export function ActionMenu({ label, children }: { label: string; children: React
   return (
     <div
       ref={wrap}
-      className="relative"
+      className="relative max-md:contents"
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
           setOpen(false);
@@ -50,7 +52,7 @@ export function ActionMenu({ label, children }: { label: string; children: React
         </svg>
       </button>
       {open && (
-        <ul id={id} onClick={close} className="absolute right-0 z-30 mt-1 w-56 max-w-[calc(100vw-1.5rem)] border-2 border-ink bg-paper py-1">
+        <ul id={id} onClick={close} className="z-30 mt-1 border-2 border-ink bg-paper py-1 max-md:order-last max-md:basis-full md:absolute md:right-0 md:w-56 md:max-w-[calc(100vw-1.5rem)]">
           {children}
         </ul>
       )}

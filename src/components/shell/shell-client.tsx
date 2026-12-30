@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AuditsIcon, BellIcon, CloseIcon, CollapseIcon, LeadsIcon, Logo, MenuIcon, OverviewIcon, PlusIcon, UserIcon } from "./icons";
+import { AuditsIcon, BellIcon, CloseIcon, CollapseIcon, LeadsIcon, Logo, MenuIcon, OverviewIcon, PlusIcon, SettingsIcon, UserIcon } from "./icons";
 import { SessionExpiredDialog } from "./session-expired";
+import { NOTIFICATIONS_CHANGED } from "@/components/notifications/mark-read";
 import { ToastProvider } from "@/components/ui/toast";
 import { NAV_ITEMS, breadcrumbs, isActive, type NavIcon } from "./nav";
 
-const ICONS: Record<NavIcon, () => ReactNode> = { overview: OverviewIcon, audits: AuditsIcon, leads: LeadsIcon };
+const ICONS: Record<NavIcon, () => ReactNode> = { overview: OverviewIcon, audits: AuditsIcon, leads: LeadsIcon, settings: SettingsIcon };
 
 // ---- collapse preference, kept in localStorage and read without an effect (no flash, no hydration mismatch) ----
 const COLLAPSE_KEY = "ad.nav.collapsed";
@@ -147,29 +148,42 @@ function AccountMenu({ email, displayName }: { email: string; displayName: strin
   );
 }
 
-// Poll the unread count. Failures keep the last value, are silent, and back off up to 5 minutes.
+// Poll the unread count every 60 s while the tab is visible, and again on focus, when the tab becomes
+// visible and when the notifications page changes something. Failures keep the last value, are silent,
+// and back off up to 5 minutes. No websockets.
 function useUnreadCount(initial: number | null) {
   const [count, setCount] = useState(initial);
   useEffect(() => {
     let stop = false;
     let delay = 60_000;
     let timer: ReturnType<typeof setTimeout>;
+    const fetchCount = async () => {
+      const res = await fetch("/api/notifications", { cache: "no-store" }).catch(() => null);
+      if (stop) return;
+      if (res?.ok) {
+        const data = (await res.json().catch(() => null)) as { unreadCount?: number } | null;
+        if (typeof data?.unreadCount === "number") setCount(data.unreadCount);
+        delay = 60_000;
+      } else delay = Math.min(delay * 2, 300_000);
+    };
     const tick = async () => {
-      if (!document.hidden) {
-        const res = await fetch("/api/notifications", { cache: "no-store" }).catch(() => null);
-        if (stop) return;
-        if (res?.ok) {
-          const data = (await res.json().catch(() => null)) as { unreadCount?: number } | null;
-          if (typeof data?.unreadCount === "number") setCount(data.unreadCount);
-          delay = 60_000;
-        } else delay = Math.min(delay * 2, 300_000);
-      }
-      timer = setTimeout(tick, delay);
+      if (!document.hidden) await fetchCount();
+      if (!stop) timer = setTimeout(tick, delay);
+    };
+    const now = () => {
+      if (document.hidden) return;
+      void fetchCount();
     };
     timer = setTimeout(tick, delay);
+    window.addEventListener("focus", now);
+    window.addEventListener(NOTIFICATIONS_CHANGED, now);
+    document.addEventListener("visibilitychange", now);
     return () => {
       stop = true;
       clearTimeout(timer);
+      window.removeEventListener("focus", now);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, now);
+      document.removeEventListener("visibilitychange", now);
     };
   }, []);
   return count;
@@ -190,6 +204,13 @@ export default function ShellClient({ email, displayName, unread, children }: { 
 
   return (
     <div className="min-h-screen lg:flex">
+      {/* Without JavaScript, React leaves streamed content in hidden segments at the end of the page and keeps the
+          loading skeleton in place. This reveals the segments and hides the skeletons, so every page, including
+          the password form (method=post), stays usable. It sits in Tailwind's base layer so it beats the [hidden]
+          rule there by specificity. Browsers with JavaScript never apply it. */}
+      <noscript>
+        <style>{`@layer base{div[hidden][id^="S:"]{display:block!important;max-width:72rem;margin:0 auto;padding:1.5rem .75rem}main [aria-busy="true"]{display:none!important}}`}</style>
+      </noscript>
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:font-semibold focus:text-ink">
         Skip to content
       </a>
@@ -259,12 +280,14 @@ export default function ShellClient({ email, displayName, unread, children }: { 
               ))}
             </ol>
           </nav>
-          {unreadCount ? (
-            <span className="flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-ink" aria-label={`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`}>
-              <BellIcon />
-              <span aria-hidden>{unreadCount > 99 ? "99+" : unreadCount}</span>
-            </span>
-          ) : null}
+          <Link
+            href="/dashboard/notifications"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-2 text-sm font-semibold text-ink hover:bg-paper-2"
+            aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
+          >
+            <BellIcon />
+            {unreadCount ? <span aria-hidden>{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
+          </Link>
           <Link href="/dashboard/audits/new" className="inline-flex min-h-11 items-center gap-2 bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong">
             <PlusIcon />
             New audit
