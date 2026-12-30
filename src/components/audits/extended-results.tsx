@@ -7,8 +7,17 @@ import { CATEGORIES } from "@/lib/audit-v2/types";
 import type { PsiMetrics } from "@/lib/audit-v2/psi-metrics";
 import { SCORE_VERSION } from "@/lib/audit-v2/score";
 import RunExtended from "./run-extended";
+import RunLighthouse from "./run-lighthouse";
 
-const CATEGORY_LABEL: Record<Category, string> = { seo: "SEO", performance: "Performance", accessibility: "Accessibility", mobile: "Mobile", configuration: "Configuration", business: "Business signals", technology: "Technology indicators" };
+const CATEGORY_LABEL: Record<Category, string> = {
+  seo: "SEO",
+  performance: "Performance",
+  accessibility: "Accessibility",
+  mobile: "Mobile",
+  configuration: "Configuration",
+  business: "Business signals",
+  technology: "Technology indicators",
+};
 // Word, shape and border differ per status so colour is never the only signal.
 const STATUS: Record<RichStatus, { label: string; cls: string; mark: string }> = {
   pass: { label: "Looks fine", cls: "border-2 border-pass text-pass", mark: "✓" },
@@ -25,6 +34,7 @@ export type ExtendedView = {
   extendedAt: string | null;
   score: { value: number | null; coverage: number | null; version: string | null };
   psiMetrics: PsiMetrics | null;
+  psiDesktop?: PsiMetrics | null;
   /** Date formatter bound to the agency time zone. */
   when: (iso: string) => string;
 };
@@ -79,7 +89,10 @@ function CheckRow({ c }: { c: RichCheck }) {
         {c.thresholdSource && (
           <>
             {" "}
-            Threshold source: <a className="break-all underline underline-offset-2" href={c.thresholdSource} rel="noreferrer noopener">{c.thresholdSource}</a>
+            Threshold source:{" "}
+            <a className="break-all underline underline-offset-2" href={c.thresholdSource} rel="noreferrer noopener">
+              {c.thresholdSource}
+            </a>
           </>
         )}
       </p>
@@ -88,6 +101,53 @@ function CheckRow({ c }: { c: RichCheck }) {
 }
 
 const fmtS = (ms?: number) => (ms === undefined ? "Not available" : `${(ms / 1000).toFixed(1)} s`);
+
+function PsiBlocks({ m, label, testId }: { m: PsiMetrics; label: string; testId: string }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2" data-testid={testId}>
+      <div className="border-2 border-ink p-3">
+        <h3 className="font-semibold">Lab data (simulated, {label})</h3>
+        <p className="text-sm text-ink-soft">One Lighthouse run. It varies between runs and is not what real visitors experienced.</p>
+        <dl className="mt-2 text-sm">
+          {[
+            ["Lighthouse performance score", m.scores.performance === undefined ? "Not available" : `${m.scores.performance} / 100`],
+            ["Largest Contentful Paint", fmtS(m.lab.lcpMs)],
+            ["First Contentful Paint", fmtS(m.lab.fcpMs)],
+            ["Total Blocking Time", m.lab.tbtMs === undefined ? "Not available" : `${Math.round(m.lab.tbtMs)} ms`],
+            ["Cumulative Layout Shift", m.lab.cls === undefined ? "Not available" : m.lab.cls.toFixed(3)],
+            ["Speed Index", fmtS(m.lab.speedIndexMs)],
+          ].map(([k, val]) => (
+            <div key={k} className="flex justify-between gap-3 border-t border-ink/30 py-1">
+              <dt>{k}</dt>
+              <dd className="font-semibold">{val}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="border-2 border-ink p-3">
+        <h3 className="font-semibold">Field data (real Chrome users)</h3>
+        <p className="text-sm text-ink-soft">75th percentile over 28 days from the Chrome UX Report. Not filled in from lab numbers.</p>
+        {m.field.present ? (
+          <dl className="mt-2 text-sm">
+            {[
+              ["Largest Contentful Paint", m.field.lcp ? `${fmtS(m.field.lcp.ms)} (${m.field.lcp.category ?? "no category"})` : "Not reported"],
+              ["Cumulative Layout Shift", m.field.cls ? `${m.field.cls.value.toFixed(2)} (${m.field.cls.category ?? "no category"})` : "Not reported"],
+              ["Interaction to Next Paint", m.field.inp ? `${Math.round(m.field.inp.ms)} ms (${m.field.inp.category ?? "no category"})` : "Not reported"],
+            ].map(([k, val]) => (
+              <div key={k} className="flex justify-between gap-3 border-t border-ink/30 py-1">
+                <dt>{k}</dt>
+                <dd className="font-semibold">{val}</dd>
+              </div>
+            ))}
+            <p className="mt-1 text-ink-soft">Scope: {m.field.scope === "origin" ? "whole site" : "this page"}.</p>
+          </dl>
+        ) : (
+          <p className="mt-2 text-sm font-semibold">Not enough real-user data for this page or site.</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function ExtendedResults({ v }: { v: ExtendedView }) {
   const ran = v.extendedAt !== null;
@@ -121,57 +181,25 @@ export default function ExtendedResults({ v }: { v: ExtendedView }) {
             Coverage: {v.score.coverage === null ? "not recorded" : `${Math.round(v.score.coverage * 100)}% of applicable checks were measured`}. Score version {v.score.version ?? SCORE_VERSION}.
           </p>
           <p className="mt-1 text-sm text-ink-soft">
-            A weighted summary of our own checks, defined in docs/audit-checks.md. It is separate from the Lighthouse scores, which are shown unchanged under Mobile speed and below, and the two are not comparable.
+            A weighted summary of our own checks, defined in docs/audit-checks.md. It is separate from the Lighthouse scores, which are shown unchanged under Mobile speed and below, and the two are
+            not comparable.
           </p>
         </div>
       )}
 
       {m ? (
-        <div className="grid gap-3 sm:grid-cols-2" data-testid="psi-blocks">
-          <div className="border-2 border-ink p-3">
-            <h3 className="font-semibold">Lab data (simulated, mobile)</h3>
-            <p className="text-sm text-ink-soft">One Lighthouse run. It varies between runs and is not what real visitors experienced.</p>
-            <dl className="mt-2 text-sm">
-              {[
-                ["Lighthouse performance score", m.scores.performance === undefined ? "Not available" : `${m.scores.performance} / 100`],
-                ["Largest Contentful Paint", fmtS(m.lab.lcpMs)],
-                ["First Contentful Paint", fmtS(m.lab.fcpMs)],
-                ["Total Blocking Time", m.lab.tbtMs === undefined ? "Not available" : `${Math.round(m.lab.tbtMs)} ms`],
-                ["Cumulative Layout Shift", m.lab.cls === undefined ? "Not available" : m.lab.cls.toFixed(3)],
-                ["Speed Index", fmtS(m.lab.speedIndexMs)],
-              ].map(([k, val]) => (
-                <div key={k} className="flex justify-between gap-3 border-t border-ink/30 py-1">
-                  <dt>{k}</dt>
-                  <dd className="font-semibold">{val}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="border-2 border-ink p-3">
-            <h3 className="font-semibold">Field data (real Chrome users)</h3>
-            <p className="text-sm text-ink-soft">75th percentile over 28 days from the Chrome UX Report. Not filled in from lab numbers.</p>
-            {m.field.present ? (
-              <dl className="mt-2 text-sm">
-                {[
-                  ["Largest Contentful Paint", m.field.lcp ? `${fmtS(m.field.lcp.ms)} (${m.field.lcp.category ?? "no category"})` : "Not reported"],
-                  ["Cumulative Layout Shift", m.field.cls ? `${m.field.cls.value.toFixed(2)} (${m.field.cls.category ?? "no category"})` : "Not reported"],
-                  ["Interaction to Next Paint", m.field.inp ? `${Math.round(m.field.inp.ms)} ms (${m.field.inp.category ?? "no category"})` : "Not reported"],
-                ].map(([k, val]) => (
-                  <div key={k} className="flex justify-between gap-3 border-t border-ink/30 py-1">
-                    <dt>{k}</dt>
-                    <dd className="font-semibold">{val}</dd>
-                  </div>
-                ))}
-                <p className="mt-1 text-ink-soft">Scope: {m.field.scope === "origin" ? "whole site" : "this page"}.</p>
-              </dl>
-            ) : (
-              <p className="mt-2 text-sm font-semibold">Not enough real-user data for this page or site.</p>
-            )}
-          </div>
-        </div>
+        <PsiBlocks m={m} label="mobile" testId="psi-blocks" />
       ) : (
         <p className="text-sm text-ink-soft">No PageSpeed metrics are stored for this audit. Run the speed test to record lab and field numbers.</p>
       )}
+      {v.psiDesktop && <PsiBlocks m={v.psiDesktop} label="desktop" testId="psi-blocks-desktop" />}
+      <div>
+        <h3 className="font-semibold">Extra PageSpeed runs</h3>
+        <p className="text-sm text-ink-soft">
+          Desktop numbers and the Lighthouse accessibility, contrast and tap target results are unknown until these runs are made. Each run uses one PageSpeed request.
+        </p>
+        <RunLighthouse id={v.id} hasDesktop={!!v.psiDesktop} />
+      </div>
       {m && m.opportunities.length > 0 && (
         <div className="text-sm">
           <h3 className="font-semibold">Lighthouse opportunities (as reported by Lighthouse)</h3>

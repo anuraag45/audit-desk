@@ -18,7 +18,20 @@ export const PSI_ENDPOINT = "https://www.googleapis.com/pagespeedonline/v5/runPa
 // Below the speed route's maxDuration (60 s) so the route can still record a failure before the host kills it.
 export const PSI_TIMEOUT_MS = 45_000;
 
-export type PsiOptions = { apiKey?: string; endpoint?: string; timeoutMs?: number };
+export type PsiCategory = "performance" | "accessibility" | "best-practices" | "seo";
+export type PsiOptions = {
+  apiKey?: string;
+  endpoint?: string;
+  timeoutMs?: number;
+  /** Additive (phase 3). Default "mobile", which is what every existing caller gets. */
+  strategy?: "mobile" | "desktop";
+  /**
+   * Additive (phase 3). Lighthouse categories to request. When omitted no `category` parameter is sent,
+   * so PSI answers with its default (performance only) exactly as before. Repeated `category` parameters
+   * are the documented way to ask for several.
+   */
+  categories?: PsiCategory[];
+};
 
 /**
  * Calls PSI (mobile). Never throws: returns {ok:false, reason} for HTTP errors, timeouts and
@@ -29,7 +42,8 @@ export type PsiOptions = { apiKey?: string; endpoint?: string; timeoutMs?: numbe
 export async function fetchPsi(targetUrl: string, opts: PsiOptions = {}): Promise<PsiData> {
   const u = new URL(opts.endpoint ?? PSI_ENDPOINT);
   u.searchParams.set("url", targetUrl);
-  u.searchParams.set("strategy", "mobile");
+  u.searchParams.set("strategy", opts.strategy ?? "mobile");
+  for (const c of opts.categories ?? []) u.searchParams.append("category", c);
   if (opts.apiKey) u.searchParams.set("key", opts.apiKey);
   try {
     const res = await fetch(u, { signal: AbortSignal.timeout(opts.timeoutMs ?? PSI_TIMEOUT_MS) });

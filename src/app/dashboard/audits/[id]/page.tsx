@@ -35,7 +35,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const [a, tz, analytics] = await Promise.all([getAuditDetail(id.data), getAgencyTimeZone(), auditAnalytics(id.data).catch(() => null)]);
   if (!a) notFound();
   // Phase 3 extended results live beside the legacy checks and are read separately (the detail query drops them).
-  const ext = await Audit.findById(id.data).select("extended extendedAt scoreVersion auditScore coverage psiMetrics checks createdAt psi.fetchedAt").lean<{ extended?: unknown; extendedAt?: Date; scoreVersion?: string; auditScore?: number; coverage?: number; psiMetrics?: unknown; checks: never[]; createdAt: Date; psi?: { fetchedAt?: string } | null } | null>();
+  const ext = await Audit.findById(id.data).select("extended extendedAt scoreVersion auditScore coverage psiMetrics psiMetricsDesktop checks createdAt psi.fetchedAt").lean<{ extended?: unknown; extendedAt?: Date; scoreVersion?: string; auditScore?: number; coverage?: number; psiMetrics?: unknown; psiMetricsDesktop?: unknown; checks: never[]; createdAt: Date; psi?: { fetchedAt?: string } | null } | null>();
 
   const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(d);
   const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: tz }).format(d);
@@ -124,6 +124,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             extendedAt: ext.extendedAt ? ext.extendedAt.toISOString() : null,
             score: { value: typeof ext.auditScore === "number" ? ext.auditScore : null, coverage: typeof ext.coverage === "number" ? ext.coverage : null, version: ext.scoreVersion ?? null },
             psiMetrics: (ext.psiMetrics as import("@/lib/audit-v2/psi-metrics").PsiMetrics | undefined) ?? null,
+            psiDesktop: (ext.psiMetricsDesktop as import("@/lib/audit-v2/psi-metrics").PsiMetrics | undefined) ?? null,
             when: (iso) => when(new Date(iso)),
           }}
         />

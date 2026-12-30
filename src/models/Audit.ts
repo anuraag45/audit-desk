@@ -82,6 +82,15 @@ const auditSchema = new Schema(
     coverage: { type: Number, min: 0, max: 1 },
     // Numbers extracted from the stored PageSpeed result, lab and field kept apart (src/lib/audit-v2/psi-metrics.ts).
     psiMetrics: { type: Schema.Types.Mixed },
+    // Desktop PageSpeed numbers (same shape as psiMetrics, strategy "desktop"), from the Lighthouse route.
+    psiMetricsDesktop: { type: Schema.Types.Mixed },
+
+    // ---- Phase 3 part B. All optional. ----
+    // Set on an audit created as a competitor of another audit (max 3 per audit, enforced in the route).
+    competitorOf: { type: Schema.Types.ObjectId, ref: "Audit" },
+    // Scheduled re-audits (service built later): idempotency key of one run of one schedule.
+    scheduleId: { type: Schema.Types.ObjectId },
+    scheduledFor: { type: Date },
   },
   { timestamps: { createdAt: true, updatedAt: true } },
 );
@@ -119,6 +128,10 @@ auditSchema.index({ status: 1, createdAt: -1 });
 // INDEX speedScore, failCount: metric sorts on the audits list.
 auditSchema.index({ speedScore: 1 });
 auditSchema.index({ failCount: 1 });
+// INDEX {competitorOf} (sparse): competitors of one audit.
+auditSchema.index({ competitorOf: 1 }, { sparse: true });
+// INDEX unique partial {scheduleId, scheduledFor}: a schedule can create at most one audit per due time.
+auditSchema.index({ scheduleId: 1, scheduledFor: 1 }, { unique: true, partialFilterExpression: { scheduleId: { $exists: true }, scheduledFor: { $exists: true } } });
 
 export type AuditDoc = InferSchemaType<typeof auditSchema>;
 export const Audit = mongoose.models.Audit ?? mongoose.model("Audit", auditSchema);
