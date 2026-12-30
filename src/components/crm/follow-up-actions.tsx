@@ -6,11 +6,13 @@ import { BTN, BTN_PRIMARY, FIELD } from "@/components/settings/ui";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { apiFetch } from "@/lib/client/api-client";
+import { FOLLOW_UP_TYPES } from "@/lib/crm-constants";
 
-type Mode = "complete" | "snooze" | "reschedule" | "cancel" | null;
+type Mode = "complete" | "next" | "snooze" | "reschedule" | "cancel" | null;
+export type FollowUpLink = { kind: "prospect" | "lead" | "audit"; id: string };
 
 // Complete, snooze, reschedule and cancel for one open follow-up. Every action is a button with a text label.
-export default function FollowUpActions({ id, label, timeZone }: { id: string; label: string; timeZone: string }) {
+export default function FollowUpActions({ id, label, timeZone, link }: { id: string; label: string; timeZone: string; link?: FollowUpLink }) {
   const router = useRouter();
   const toast = useToast();
   const [mode, setMode] = useState<Mode>(null);
@@ -21,15 +23,42 @@ export default function FollowUpActions({ id, label, timeZone }: { id: string; l
     setError("");
   };
 
+  // After "Complete", the list refreshes only when the "Schedule next" step is closed, so that step is not unmounted
+  // together with the follow-up it belongs to.
+  const finishNext = () => {
+    close();
+    router.refresh();
+  };
+
   async function send(body: object, ok: string) {
     setBusy(true);
     setError("");
     const res = await apiFetch<{ issues?: string[] }>(`/api/follow-ups/${id}`, { method: "PATCH", body });
     setBusy(false);
     if (!res.ok) return setError(res.status === 400 ? (res.data?.issues?.join(" ") ?? "Check the date, time and time zone.") : res.error);
-    close();
     toast.success(ok);
+    if (body && (body as { action?: string }).action === "complete" && link) {
+      setMode("next");
+      return;
+    }
+    close();
     router.refresh();
+  }
+
+  async function onNext(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!link) return;
+    const f = new FormData(e.currentTarget);
+    setBusy(true);
+    setError("");
+    const res = await apiFetch<{ issues?: string[] }>("/api/follow-ups", {
+      method: "POST",
+      body: { date: f.get("date"), time: f.get("time"), timeZone, type: f.get("type"), note: String(f.get("note") ?? ""), [`${link.kind}Id`]: link.id },
+    });
+    setBusy(false);
+    if (!res.ok) return setError(res.status === 400 ? (res.data?.issues?.join(" ") ?? "Check the date and time.") : res.error);
+    toast.success("Next follow-up scheduled.");
+    finishNext();
   }
 
   const onComplete = (e: FormEvent<HTMLFormElement>) => {
@@ -73,11 +102,38 @@ export default function FollowUpActions({ id, label, timeZone }: { id: string; l
             Log what happened (optional)
             <textarea name="log" rows={3} maxLength={1000} className="mt-1 block w-full border-2 border-ink bg-paper p-2 font-normal" />
           </label>
-          <p className="text-sm text-ink-soft">A note is added to the history of {label}. You can schedule the next follow-up from its page.</p>
+          <p className="text-sm text-ink-soft">A note is added to the history of {label}. You can schedule the next follow-up right after.</p>
           {error && <p role="alert" className="text-sm font-semibold text-fail">{error}</p>}
           <DialogActions>
             <button type="button" className={BTN} onClick={close}>Close</button>
             <button disabled={busy} className={BTN_PRIMARY}>{busy ? "Saving..." : "Mark done"}</button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      <Dialog open={mode === "next"} onClose={finishNext} title="Schedule next follow-up?">
+        <form onSubmit={onNext} className="mt-3 space-y-3">
+          <p className="text-sm">The follow-up for {label} is done. Pick a date for the next one, or skip. Times use {timeZone}.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block text-sm font-semibold">Date<input name="date" type="date" required className={FIELD} /></label>
+            <label className="block text-sm font-semibold">Time<input name="time" type="time" required defaultValue="09:00" className={FIELD} /></label>
+          </div>
+          <label className="block text-sm font-semibold">
+            Type
+            <select name="type" defaultValue="email" className={FIELD}>
+              {FOLLOW_UP_TYPES.map((t) => (
+                <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">
+            Note (optional)
+            <input name="note" maxLength={500} className={FIELD} />
+          </label>
+          {error && <p role="alert" className="text-sm font-semibold text-fail">{error}</p>}
+          <DialogActions>
+            <button type="button" className={BTN} onClick={finishNext}>Skip</button>
+            <button disabled={busy} className={BTN_PRIMARY}>{busy ? "Saving..." : "Schedule next"}</button>
           </DialogActions>
         </form>
       </Dialog>

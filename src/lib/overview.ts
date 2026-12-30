@@ -106,6 +106,10 @@ export const METRIC_DEFINITIONS = {
   conversion: "Leads marked won divided by leads that have moved past new (every other status, including lost), in the range. Archived leads are left out.",
   prospects: "Prospects added in the range that are not archived and not yet converted. A converted prospect is counted as the lead it became, never twice.",
   pipeline: "People in the pipeline in the range: prospects that are not converted plus leads, each person once. Archived records are left out.",
+  reportViews: "Estimate. Page loads of public reports in the range, excluding known bots, empty user agents, owner previews and revoked or expired reports. Not a count of people.",
+  reportUnique: "Estimate. Distinct daily visitor tokens summed over days, so one person on two days counts twice. No IP address or cookie is stored.",
+  reportEnquiries: "Enquiries received from public reports in the range, counted once each.",
+  reportConversion: "Estimate. Enquiries divided by approximate unique views. Treat it as a rough ratio, not a rate.",
   overdue: "Open follow-ups whose due time (or snoozed-until time, when later) has passed. It ignores the date range.",
   dueToday: "Open follow-ups due later today in the agency time zone. It ignores the date range.",
 } as const;

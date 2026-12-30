@@ -99,7 +99,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                       </Link>
                     </p>
                   )}
-                  {f.state === "open" && <FollowUpActions id={f.id} label={name} timeZone={f.timeZone} />}
+                  {f.state === "open" && <FollowUpActions id={f.id} label={name} timeZone={f.timeZone} link={f.link ? { kind: f.link.kind, id: f.link.id } : undefined} />}
                 </li>
               );
             })}

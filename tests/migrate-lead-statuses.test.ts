@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startDb, stopDb, syncAllIndexes, clearAll } from "./db-helper";
 import { migrateLeadStatuses } from "@/lib/migrate-lead-statuses";
+import { Communication } from "@/models/Communication";
 import { Lead } from "@/models/Lead";
 
 beforeAll(async () => {
@@ -68,5 +69,31 @@ describe("migrate-lead-statuses", () => {
     lead!.status = "qualified";
     await lead!.save();
     expect((await Lead.findOne({ status: "qualified" }))!.source).toBe("enquiry");
+  });
+  describe("Enquiry received backfill", () => {
+    it("dry run counts and writes nothing; apply adds one note per enquiry lead, dated at the lead; a second run adds nothing", async () => {
+      const { insertedId } = await raw("new", { checkIds: ["crawl"] });
+      await raw("new", { source: "manual" }); // not an enquiry: no note
+      const dry = await migrateLeadStatuses({ apply: false });
+      expect(dry.communications).toBe(1);
+      expect(await Communication.countDocuments({})).toBe(0);
+      const done = await migrateLeadStatuses({ apply: true });
+      expect(done.communications).toBe(1);
+      const notes = await Communication.find({}).lean();
+      expect(notes).toHaveLength(1);
+      expect(notes[0]).toMatchObject({ entityType: "lead", direction: "inbound", subject: "Enquiry received" });
+      expect(String(notes[0].entityId)).toBe(String(insertedId));
+      expect(notes[0].at).toEqual(new Date("2026-02-01T00:00:00Z"));
+      const again = await migrateLeadStatuses({ apply: true });
+      expect(again.communications).toBe(0);
+      expect(await Communication.countDocuments({})).toBe(1);
+    });
+    it("leaves a lead that already has the note alone", async () => {
+      const { insertedId } = await raw("new");
+      await Communication.create({ entityType: "lead", entityId: insertedId, direction: "inbound", channel: "note", subject: "Enquiry received", body: "x", at: new Date() });
+      const r = await migrateLeadStatuses({ apply: true });
+      expect(r.communications).toBe(0);
+      expect(await Communication.countDocuments({})).toBe(1);
+    });
   });
 });

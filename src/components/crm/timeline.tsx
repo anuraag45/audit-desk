@@ -1,4 +1,4 @@
-import FollowUpActions from "@/components/crm/follow-up-actions";
+import FollowUpActions, { type FollowUpLink } from "@/components/crm/follow-up-actions";
 
 const stamp = (d: Date, tz: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(d);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -24,7 +24,7 @@ export function CommTimeline({ items, tz }: { items: CommItem[]; tz: string }) {
 
 export type FollowUpItem = { id: string; type: string; note: string; effectiveDueAt: Date; timeZone: string; state: string; snoozed: boolean };
 
-export function FollowUpList({ items, label }: { items: FollowUpItem[]; label: string }) {
+export function FollowUpList({ items, label, link }: { items: FollowUpItem[]; label: string; link?: FollowUpLink }) {
   if (items.length === 0) return <p className="mt-2 text-ink-soft">No open follow-ups.</p>;
   return (
     <ul className="mt-2 max-w-2xl divide-y divide-ink/30 border-y-2 border-ink">
@@ -34,7 +34,7 @@ export function FollowUpList({ items, label }: { items: FollowUpItem[]; label: s
             <span className="font-semibold">{cap(f.type)}</span> on {stamp(f.effectiveDueAt, f.timeZone)} ({f.timeZone}){f.snoozed ? ", snoozed" : ""}
           </p>
           {f.note && <p className="text-sm text-ink-soft">{f.note}</p>}
-          <FollowUpActions id={f.id} label={label} timeZone={f.timeZone} />
+          <FollowUpActions id={f.id} label={label} timeZone={f.timeZone} link={link} />
         </li>
       ))}
     </ul>

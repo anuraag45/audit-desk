@@ -117,6 +117,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <h2 id="fu-h" className={h2}>Follow-ups</h2>
         <FollowUpList
           label={name}
+          link={{ kind: "lead", id: lead.id }}
           items={fus.map((f) => ({ id: String(f._id), type: f.type as string, note: (f.note as string) ?? "", effectiveDueAt: f.effectiveDueAt as Date, timeZone: f.timeZone as string, state: f.state as string, snoozed: !!f.snoozedUntil }))}
         />
         <div className="mt-3">

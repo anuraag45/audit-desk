@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ColumnChart, HorizontalBars } from "@/components/charts/bars";
+import { siteAnalytics } from "@/lib/analytics/queries";
 import { GroupError, Metric } from "@/components/overview/metric";
 import { statusLabel } from "@/lib/crm-constants";
 import { getAgencyTimeZone, DEFAULT_TIME_ZONE } from "@/lib/agency";
@@ -159,6 +160,25 @@ async function PipelineGroup({ range, retryHref }: Ctx) {
           No prospects in this range. <Link className="underline" href="/dashboard/prospects/new">Add one</Link> or save an audit as a prospect.
         </p>
       )}
+    </section>
+  );
+}
+
+async function ReportViewsGroup({ range, retryHref }: Ctx) {
+  const a = await safe("report views", () => siteAnalytics(range.from, range.to));
+  if (!a) return <GroupError title="Report views" retryHref={retryHref} />;
+  return (
+    <section aria-labelledby="rv-h">
+      <h2 id="rv-h" className="text-lg font-extrabold">
+        Public report views (estimates)
+      </h2>
+      <p className="text-sm text-ink-soft">Approximate figures. Bots and your own previews are left out where they can be recognised. These do not say who viewed a report.</p>
+      <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Metric label="Views (est.)" value={a.totalViews} definition={DEF.reportViews} />
+        <Metric label="Unique views (est.)" value={a.approxUniqueViews} definition={DEF.reportUnique} />
+        <Metric label="Enquiries" value={a.enquiries} definition={DEF.reportEnquiries} />
+        <Metric label="Enquiries per unique view (est.)" value={a.conversion === null ? "No data" : `${Math.round(a.conversion * 1000) / 10}%`} note={a.conversion === null ? "No counted views yet" : `${a.enquiries} of ${a.approxUniqueViews}`} definition={DEF.reportConversion} />
+      </ul>
     </section>
   );
 }
@@ -344,6 +364,9 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       </Suspense>
       <Suspense fallback={<Skeleton />}>
         <PipelineGroup {...ctx} />
+      </Suspense>
+      <Suspense fallback={<Skeleton />}>
+        <ReportViewsGroup {...ctx} />
       </Suspense>
       <Suspense fallback={<Skeleton />}>
         <FollowUpGroup {...ctx} />

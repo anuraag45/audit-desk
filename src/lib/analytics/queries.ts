@@ -38,3 +38,19 @@ export async function auditAnalytics(auditId: string): Promise<AuditAnalytics> {
     conversion: unique > 0 ? enquiries / unique : null,
   };
 }
+
+export type SiteAnalytics = { totalViews: number; approxUniqueViews: number; enquiries: number; conversion: number | null };
+
+// All public reports together, for the Overview. Views are filtered by the day of the first view of each row, enquiries
+// by the lead's creation time, both against the same range. Every figure is an estimate (bots and owner previews are
+// excluded on a best-effort basis, and the unique count is per day, not per person).
+export async function siteAnalytics(from?: Date, to?: Date): Promise<SiteAnalytics> {
+  const viewMatch = from && to ? { at: { $gte: from, $lt: to } } : {};
+  const leadMatch = { $or: [{ source: "enquiry" }, { source: { $exists: false } }], ...(from && to ? { createdAt: { $gte: from, $lt: to } } : {}) };
+  const [views, enquiries] = await Promise.all([
+    ReportView.aggregate([{ $match: viewMatch }, { $group: { _id: null, total: { $sum: "$views" }, unique: { $sum: 1 } } }]),
+    Lead.countDocuments(leadMatch),
+  ]);
+  const unique = (views[0]?.unique as number | undefined) ?? 0;
+  return { totalViews: (views[0]?.total as number | undefined) ?? 0, approxUniqueViews: unique, enquiries, conversion: unique > 0 ? enquiries / unique : null };
+}

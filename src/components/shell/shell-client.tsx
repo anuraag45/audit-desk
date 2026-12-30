@@ -42,7 +42,7 @@ function useCollapsed() {
   return [collapsed, toggle] as const;
 }
 
-function NavList({ pathname, collapsed = false, onNavigate }: { pathname: string; collapsed?: boolean; onNavigate?: () => void }) {
+function NavList({ pathname, collapsed = false, onNavigate, followUps = null }: { pathname: string; collapsed?: boolean; onNavigate?: () => void; followUps?: number | null }) {
   return (
     <ul className="space-y-1">
       {NAV_ITEMS.map((item) => {
@@ -58,6 +58,12 @@ function NavList({ pathname, collapsed = false, onNavigate }: { pathname: string
             >
               <Icon />
               <span className={collapsed ? "sr-only" : ""}>{item.label}</span>
+              {item.icon === "followups" && followUps ? (
+                <span className={`ml-auto min-w-6 border-2 border-ink px-1 text-center text-xs font-bold leading-5 text-ink ${collapsed ? "absolute right-1 top-1 ml-0" : ""}`}>
+                  <span aria-hidden>{followUps > 99 ? "99+" : followUps}</span>
+                  <span className="sr-only"> ({followUps} overdue or due today)</span>
+                </span>
+              ) : null}
               {collapsed && (
                 <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-30 ml-2 hidden -translate-y-1/2 whitespace-nowrap border-2 border-ink bg-paper px-2 py-1 text-sm text-ink group-hover:block group-focus-visible:block">
                   {item.label}
@@ -189,7 +195,7 @@ function useUnreadCount(initial: number | null) {
   return count;
 }
 
-export default function ShellClient({ email, displayName, unread, children }: { email: string; displayName: string; unread: number | null; children: ReactNode }) {
+export default function ShellClient({ email, displayName, unread, followUps = null, children }: { email: string; displayName: string; unread: number | null; followUps?: number | null; children: ReactNode }) {
   const pathname = usePathname();
   const [collapsed, toggleCollapsed] = useCollapsed();
   const drawer = useRef<HTMLDialogElement>(null);
@@ -223,7 +229,7 @@ export default function ShellClient({ email, displayName, unread, children }: { 
           <Brand collapsed={collapsed} />
         </div>
         <nav aria-label="Main" className="flex-1 px-0 py-2">
-          <NavList pathname={pathname} collapsed={collapsed} />
+          <NavList pathname={pathname} collapsed={collapsed} followUps={followUps} />
         </nav>
         <div className="p-2">
           <button
@@ -252,7 +258,7 @@ export default function ShellClient({ email, displayName, unread, children }: { 
             </button>
           </div>
           <nav aria-label="Main" className="flex-1 py-2">
-            <NavList pathname={pathname} onNavigate={closeDrawer} />
+            <NavList pathname={pathname} onNavigate={closeDrawer} followUps={followUps} />
           </nav>
         </div>
       </dialog>

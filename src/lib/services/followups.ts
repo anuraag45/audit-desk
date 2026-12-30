@@ -183,6 +183,14 @@ export async function followUpCounts(now = new Date(), tzOverride?: string) {
   return { overdue, today, upcoming, completed };
 }
 
+// Count for the sidebar badge: open follow-ups that are overdue or due today (two cheap indexed counts).
+export async function followUpBadgeCount(now = new Date(), tzOverride?: string): Promise<number> {
+  const tz = tzOverride ?? (await getAgencyTimeZone());
+  const c = (v: FollowUpView) => FollowUp.countDocuments(viewFilter(v, tz, now).filter);
+  const [overdue, today] = await Promise.all([c("overdue"), c("today")]);
+  return overdue + today;
+}
+
 // Next open follow-ups at or after now, for the Overview.
 export async function nextFollowUps(limit: number, now = new Date()) {
   const docs = await FollowUp.find({ state: "open", effectiveDueAt: { $gte: now } }).sort({ effectiveDueAt: 1 }).limit(limit).lean();
