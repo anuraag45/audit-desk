@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { expectNoAxeViolations, expectNoHorizontalOverflow, findAudit } from "./helpers";
 
 // Outreach drafts (template mode: the e2e server has no Gemini key, which is the first-class no-key path),
@@ -40,8 +40,26 @@ test("without a postal address the composer explains what is missing and cannot 
   await expectNoAxeViolations(page);
 });
 
-test("template draft: generate, edit, save, copy, approve, mark contacted", async ({ page, request, baseURL, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+// Firefox and WebKit do not expose Chromium's clipboard-read permission.
+async function readCopy(page: Page, browserName: string) {
+  if (browserName === "chromium") return page.evaluate(() => navigator.clipboard.readText());
+  const target = await page.evaluateHandle(() => {
+    const field = document.createElement("textarea");
+    document.body.append(field);
+    field.focus();
+    return field;
+  });
+  try {
+    await page.keyboard.press("ControlOrMeta+v");
+    await expect.poll(() => target.evaluate((field) => field.value)).not.toBe("");
+    return await target.evaluate((field) => field.value);
+  } finally {
+    await target.evaluate((field) => field.remove());
+  }
+}
+
+test("template draft: generate, edit, save, copy, approve, mark contacted", async ({ page, request, baseURL, context, browserName }) => {
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await setAgency(request, baseURL!);
   const { id } = await findAudit(request, "FIXTURE Clinic 21");
   await page.goto(`/dashboard/outreach/new?auditId=${id}`);
@@ -77,9 +95,9 @@ test("template draft: generate, edit, save, copy, approve, mark contacted", asyn
   const approve = page.getByRole("button", { name: "Approve and open in mail app" });
   await expect(approve).toBeDisabled();
   await page.getByRole("button", { name: "Copy all" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Subject: ");
+  expect(await readCopy(page, browserName)).toContain("Subject: ");
   await page.getByRole("button", { name: "Copy subject" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("FIXTURE Clinic 21");
+  expect(await readCopy(page, browserName)).toContain("FIXTURE Clinic 21");
 
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.getByText(/Saved\. Status: draft/)).toBeVisible();
