@@ -67,3 +67,19 @@ Every route calls `requireSession()` first (401). Every non-GET also calls `requ
 | `GET /api/follow-ups` | `view=overdue|today|upcoming|completed`, `page`, `pageSize`. Returns items, total, counts. Also runs the bounded notification sweep. |
 | `POST /api/follow-ups` | `{date, time, timeZone?, type, note, prospectId|leadId|auditId}`. The server converts the wall time in the IANA zone to UTC. Invalid zone, date or time: 400. |
 | `PATCH /api/follow-ups/[id]` | `{action: complete|cancel|snooze|reschedule, ...}`. Only an open follow-up changes; otherwise 409. |
+
+## Analytics, CSV and person data (private, phase 2 part C)
+
+Same rules: `requireSession()` (401), `requireSameOrigin()` on non-GET (403), strict Zod bodies (400).
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/export/[type]` | `type` is `audits`, `prospects`, `leads` or `follow-ups`. `?notes=1` adds private notes, `?archived=1` adds archived rows. Streams `text/csv` with a BOM and `Content-Disposition: attachment`. 404 for another type, 429 after 10 per hour. |
+| `GET /api/import/template?target=prospects|leads` | Header row only. |
+| `POST /api/import/preview` | `{target, csv, mapping?}`. Returns `{headers, mapping, total, counts:{valid,invalid,duplicate,suppressed}, preview[20], rejected[], importable}`. Writes nothing. 400 with a reason for malformed, oversize or unmappable files. |
+| `POST /api/import/commit` | `{target, csv, mapping, confirm:true, expectedRows}`. 201 `{inserted, failed, skipped}`. 409 when the file no longer gives `expectedRows` importable rows. 429 after 5 per hour. |
+| `GET /api/prospects/[id]/data-export`, `GET /api/leads/[id]/data-export` | JSON download of everything stored about the person. 409 when already erased. |
+| `GET, PUT /api/settings/outreach` | `{optOutLine, recentContactDays}`. |
+| `POST /api/outreach/generate` | New body field `kind: "outreach" | "follow_up"`. A follow-up needs `prospectId` or `leadId` (400 `follow_up_needs_record`) and a recorded outbound message (409 `no_history`). |
+
+Report views have no API: they are recorded by the public report page and read by the audit detail page.

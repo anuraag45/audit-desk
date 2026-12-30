@@ -37,3 +37,19 @@ See [admin-settings.md](admin-settings.md): account and password, recovery, agen
 ## Keyboard and accessibility
 
 Skip link on every page. Menus open with Enter and close with Escape, returning focus to their button. Dialogs trap focus. Unsaved changes ask before you leave. The X-ray viewer on the public report respects reduced-motion settings.
+
+## Report views (phase 2)
+
+The audit page has **Report views (estimates)**: page loads counted, approximate unique visitors, first and latest load, enquiries, fixes ticked and enquiries per approximate visitor. Your own visits while signed in and known crawlers are not counted. The numbers cannot tell you who looked.
+
+## Import and export (phase 2)
+
+**Settings, Import and export.** Export audits, prospects, leads or follow-ups as CSV (notes only with the second link). To import prospects or leads: download the template, choose your file, check the column match, read the preview and the list of rows that will be skipped, tick the confirmation and press Import. Nothing is saved before that. Download the report of skipped rows to fix them and import again.
+
+## Data of one person (phase 2)
+
+On a prospect or lead: **Download their data (JSON)** for an access request, **Record opt-out**, and **Delete personal data** (typed confirmation).
+
+## Follow-up drafts and outreach settings (phase 2)
+
+**Draft a follow-up** on a prospect, a lead or an open follow-up. **Settings, Outreach** edits the footer opt-out line and the recently-contacted window. See [outreach.md](outreach.md).

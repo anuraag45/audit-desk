@@ -99,3 +99,20 @@ Same setup, page content was the Deland Smiles audit on the pre-design report pa
 ## Screenshots
 
 `docs/screenshots/`, taken with Playwright (headless shell) on the final build. 360 px uses `isMobile` + `hasTouch` at device scale 1; 1280 px is desktop. Full page unless the name says otherwise. See `docs/design/final-critique.md` for the review of these images and `README.md` (Verification) for what the scripts checked.
+
+## Phase 2 part C: after the report view hook, December 31, 2026
+
+Same method as phase 1 (production build, `scripts/e2e-server.ts`, in-memory MongoDB, FIXTURE reports, Chrome headless shell attached with `CHROME_DEBUG_PORT=9222`, Lighthouse 13.9.1, mobile default simulation and desktop preset, `npm run qa:lighthouse`). The public page now calls `trackReportView()` (reads the request headers and the session cookie, then schedules one upsert with `after()`).
+
+| Report | Run | Form factor | Performance | Accessibility | LCP | CLS | TBT |
+|---|---|---|---:|---:|---:|---:|---:|
+| History (X-ray) | 1 | Mobile | 96 | 100 | 0.6 s | 0.12 | 0 ms |
+| History (X-ray) | 1 | Desktop | 100 | 100 | 0.2 s | 0 | 0 ms |
+| History (X-ray) | 3 | Mobile | 100 | 100 | 0.6 s | 0 | 10 ms |
+| History (X-ray) | 3 | Desktop | 100 | 100 | 0.2 s | 0 | 0 ms |
+| Clinic 07 | 1 | Mobile | 100 | 100 | 0.7 s | 0 | 10 ms |
+| Clinic 07 | 1 | Desktop | 100 | 100 | 0.2 s | 0 | 0 ms |
+
+Four mobile runs of the History report were made (two of them are summarised above; the second run also scored 100 mobile, 100 desktop). **The first run scored 96 mobile because of a layout shift of 0.12 on that cold first load; the three later runs of the same page had CLS 0 and scored 100.** I did not find a cause. The hook adds no markup (it only reads headers and schedules work after the response), so I treat this as cold-start noise, but it is one observation and I cannot rule out a real intermittent shift. Every score is above the 90 threshold. Transfer size was 269,941 B against 269,727 B in the phase 1 run (about 0.2 KB more, within what a different slug and timestamps change).
+
+Lighthouse's user agent is on the bot list, so these runs skipped the database write. Two plain `curl` requests with an ordinary browser agent and with `Googlebot/2.1` took 17 ms and 11 ms to the first byte on the local server, so the counted visit is not slower to respond in any way these measurements can show. Summaries: `lighthouse/phase2-views-*-summary.json`. This is localhost, not Vercel.

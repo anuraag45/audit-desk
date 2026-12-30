@@ -43,3 +43,16 @@ Before `--apply`: take a `mongodump`. Only the owner runs it.
 Rollback: old code ignores the new fields. A lead moved to `qualified`, `proposal_sent` or `negotiation` would fail validation if edited by pre-phase-2 code, so move such leads back to a status the old code knows before rolling back the app.
 
 Notification preferences gained two keys, `follow_up_due` and `follow_up_overdue`. The settings form saves all eight; an older client that sends six is rejected with 400 until it reloads.
+
+# Phase 2 migration
+
+`npm run migrate-lead-statuses` **is** the phase 2 migration (there is no separate `migrate-phase2` script, by decision). Everything else in phase 2 is additive and needs no data change:
+
+- New collections (`prospects`, `communications`, `followups`, `emailtemplates`, `outreachdrafts`, `suppressions`, `reportviews`) are created and indexed by Mongoose on first use.
+- New optional fields (`agencysettings.outreach`, `outreachdrafts.settings.kind`, lead fields) have defaults in code.
+- The status set is a superset, so no stored status is rewritten.
+- The only fill-in is `source: "enquiry"` and a first `statusHistory` entry on old leads (the script above, dry run by default, `--apply` to write, idempotent, tested).
+
+The design also planned a backfill of an "Enquiry received" communication for leads that existed before phase 2. It was **not built**: it would write rows for every old lead, and the lead page already shows the lead's own creation date and notes. Leads created after phase 2 get the entry automatically. If you want it, say so and it can be added as a dry-run-first script.
+
+Rollback: old code ignores the new fields and collections, which can stay in place.

@@ -19,3 +19,11 @@
 - Notification polling is once a minute, not real time.
 - The speed score and PageSpeed data depend on a Google key; without one speed shows "Could not verify".
 - Carried over from before phase 1: the crawler reads server HTML only, TLS expiry is `unknown`, and two booking-link false positives are documented in the README.
+
+## Phase 2 part C
+- Report views are estimates: a bot list cannot be complete, a shared address and browser counts once, a person on two days counts twice, and privacy tools can hide or change what is counted. Views before this release are not counted. The Overview page has no site-wide views figure (only the per-audit panel).
+- Lighthouse cannot measure the database write itself, because its user agent is on the bot list and the write is skipped. The write runs after the response, so it cannot change what Lighthouse measures. Timing with an ordinary browser agent and with a bot agent was the same within noise (see [lighthouse.md](lighthouse.md)).
+- CSV: the file travels as JSON text, there is no multipart upload. Excel in some locales writes `;` as the separator, which this importer does not detect (it would show one column). Save as "CSV UTF-8 (comma delimited)". Imported leads cannot be tied to an audit. Duplicate detection reads up to 50,000 existing records.
+- Import duplicate rule for leads compares email and phone only. A lead with neither is never a duplicate.
+- Follow-up drafts need a completed audit linked to the record.
+- Firefox and WebKit were not run (they cannot start in the development sandbox).

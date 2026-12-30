@@ -57,3 +57,11 @@ Read notifications are removed 90 days after they are read. Unread ones never ex
 - `npm run migrate-phase1` backfills `passCount`, `failCount`, `unknownCount`, `normalizedUrl`, `host` and `speedScore` where missing. See [migration-guide.md](migration-guide.md).
 - Until it is run, rows without `failCount` sort last when sorting by failed checks. Nothing else depends on it.
 - `checks[].id` and statuses are unchanged (`pass`, `fail`, `unknown`).
+
+## Phase 2 part C
+
+- `reportviews`: one row per `{auditId, day, visitorHash}` (unique), fields `views`, `at` (first load that day), `lastAt`. Indexes: unique `{auditId, day, visitorHash}`, `{auditId, at:-1}`, TTL on `at` of 400 days. No IP or user agent is stored. See [security.md](security.md).
+- `agencysettings.outreach`: optional `{optOutLine, recentContactDays}`. Absent means the built-in wording and 14 days.
+- `outreachdrafts.settings.kind`: `outreach` (default, also for older drafts) or `follow_up`.
+- `leads.source` accepts `import` in addition to `enquiry`, `manual`, `prospect`. `prospects.source` already had `import`.
+- Storage estimate: one `reportviews` row is about 100 bytes. 1000 visitors a day on every report for 400 days would be 40 MB at most, far above what a solo agency sees.

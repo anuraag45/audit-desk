@@ -33,6 +33,8 @@ HS256 JWT in an HTTP-only cookie. `User.sessionVersion` is checked on every requ
 | Health test calls | 3 per hour per provider |
 | Enquiry | 5 per hour per IP, 20 per day per report |
 | Screenshot | 30 per minute per IP |
+| CSV export | 10 per hour per user |
+| CSV import preview / commit | 30 / 5 per hour per user |
 
 IP addresses come from `x-forwarded-for`, which is only trustworthy behind Vercel's proxy.
 
@@ -41,3 +43,21 @@ IP addresses come from `x-forwarded-for`, which is only trustworthy behind Verce
 - No CSRF token. Protection is cookie plus `Origin` and `Sec-Fetch-Site` checks. `POST /api/auth/logout` does not check the origin (logout CSRF only ends the session).
 - Rate-limit IPs are spoofable when the app is not behind a trusted proxy.
 - Branding logo and notes are stored unencrypted in MongoDB.
+
+## Report view counting and privacy (phase 2)
+
+- Where: `src/app/r/[slug]/page.tsx` calls `trackReportView()` after the visibility check, which schedules one write with `after()` (it runs after the response, so it cannot slow or break the page). Every error is swallowed. A revoked, disabled or expired report records nothing.
+- What is stored (`ReportView`): audit id, UTC day, a 16 hex character visitor token, a load count, first and last time. **No IP address, no user agent text, no cookie.** The token is `HMAC-SHA256(day, ip, user agent)` with a key derived from `AUTH_SECRET` (`HMAC(AUTH_SECRET, "report-view-v1")`, so the session key is not used directly). Because the day is in the input, the token changes daily and visits cannot be followed across days.
+- Excluded: known crawlers, link previews, monitors, headless tools and a missing user agent (`src/lib/analytics/bots.ts`, best effort), and any request that carries a validly signed session cookie (the owner previewing).
+- Retention: TTL index on `at`, **400 days**. Rows are one per visitor token per audit per day, so storage is bounded.
+- Wording: the dashboard labels every figure an estimate and never states that a person viewed. Counts start when the feature was deployed.
+
+## CSV (phase 2)
+
+- Export (`GET /api/export/[type]`): session required, 10 per hour per user, at most 5000 rows, UTF-8 with BOM, dates in UTC. Cells starting with `=`, `+`, `-`, `@`, tab or CR get a leading apostrophe. Never exported: password hashes, sessions, `psi` data and screenshots, erased records, the link of a report that is not publicly visible, and private notes (included only with `?notes=1`).
+- Import (`/api/import/preview`, `/api/import/commit`): session and same-origin required, 2 MB and 1000 rows and 50 columns, UTF-8 only, binary and malformed files rejected with a line number. Cells that still start with a formula character after the export apostrophe is undone are rejected (a `+` phone number is allowed). Preview writes nothing. Commit needs `confirm: true` and the exact importable row count of the preview, and re-validates the file on the server, so a stale or edited preview cannot import more. Duplicates (email, website domain, phone) and do-not-contact matches are skipped. Imported rows get `source: "import"` and never trigger outreach or audits. 30 previews and 5 commits per hour per user.
+- The own parser and writer are in `src/lib/csv.ts` (RFC 4180, no dependency).
+
+## Personal data export and erase
+
+`GET /api/prospects/[id]/data-export` and `GET /api/leads/[id]/data-export` return one JSON file with everything stored about the person (record, communications, follow-ups, drafts), and write an `ActivityLog` entry without personal data. **Delete personal data** (typed confirmation) removes names, contact details, notes, communications, follow-ups and drafts, keeps a minimal shell and a hashed do-not-contact entry, and writes an `ActivityLog` entry. Lead status, deal value and currency stay, so pipeline totals do not change.

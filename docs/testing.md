@@ -57,3 +57,18 @@ Failures and fixes during this phase: first runs failed on a wrong manifest quer
 ## Not covered
 
 Firefox and WebKit runs, real devices, screen readers, Safari. Phase 2 and 3 features do not exist yet and have no tests.
+
+## Phase 2 part C results (December 31, 2026, Chromium)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 64 files, 844 passed, 1 skipped (793 passed before this part; the skip is the live Gemini smoke test, no key). No existing test was edited. |
+| `npm run build` | compiled successfully |
+| `E2E_BROWSERS=chromium npm run test:e2e` | 101 passed, 2 skipped, 0 failed (93 passed before this part). New spec `99-data`: auth refusal, import wizard (preview, confirm, rejected-rows download, no write before confirm), malformed and non-UTF-8 files, export (BOM, formula neutralised, notes only on request), outreach settings, follow-up draft, report views panel (bot and owner excluded), axe at 360, 768 and 1280 px. |
+| Firefox, WebKit | not run (cannot start here) |
+| Lighthouse | see [lighthouse.md](lighthouse.md) |
+
+New unit and API tests: `tests/csv.test.ts` (parser, writer, formulas, limits), `tests/report-analytics.test.ts` (bots, daily hash, upsert, no raw IP, page hook, write failure), `tests/api/csv-import-export.test.ts`, `tests/api/outreach-followup.test.ts` (follow-up drafts, Gemini payload, outreach settings), `tests/api/person-data.test.ts`.
+
+Two things the browser tests found that unit tests had not: the wizard's file input handler does not exist until hydration, so tests wait for network idle before choosing a file (a user cannot hit this in practice because the page is interactive by then), and unrecognised column headings (`Firm`, `Mail`) were not guessed. `Mail` is now an alias for email. An unrecognised name column makes the wizard ask you to choose one.

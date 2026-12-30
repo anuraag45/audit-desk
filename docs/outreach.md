@@ -90,9 +90,21 @@ This is a list of questions for you to check with a lawyer or the regulator. It 
 
 ## Known limits
 
-- The footer wording is a fixed default (editing it in Settings is not built).
-- The 14-day recent-contact window is fixed (a setting is not built).
-- Per-section regenerate is not built: Regenerate rewrites the whole draft.
-- Follow-up drafts from recorded communications (a second kind of draft) are not built.
+- Per-section regenerate is not built, by decision: Regenerate rewrites the whole draft, and every section stays editable by hand. It was left out because a single-section call needs its own prompt contract and validation, and the owner reviews every draft anyway.
+- A follow-up draft needs a completed audit linked to the prospect or lead (the draft stores the audit it refers to). A prospect with no audit cannot get one.
 - A live Gemini smoke test exists but has not been run with a real key here (`GEMINI_API_KEY` is not set locally).
 - The Playwright suite runs the template mode only. The Gemini paths are tested at the HTTP boundary with a labelled local fake server.
+
+## Follow-up drafts
+
+Choose **Draft a follow-up** on a prospect or lead, or **Draft a follow-up message** on an open follow-up (Follow-ups page). The composer opens with `kind=follow_up` and uses the newest completed audit linked to the record.
+
+- Built only from what you recorded: the last six communications of the record (and of the prospect behind a lead), the record's notes, and the audit's verified findings. Nothing else.
+- It refuses with "There is no recorded message to follow up on" until an outbound message (not a private note) exists. Mark the first email as contacted, or log it, first.
+- Template mode writes "I am following up on my message of <date> about \"<subject>\"", or "Thank you for your reply of <date>" when a reply is newer than your last message. It never says what a reply contained and never says the report was read or viewed.
+- Gemini mode adds the same history and a 400 character excerpt of the notes to the request, cleaned to one line and sent as data. Recipient emails, check evidence and the postal address are still never sent. The system instruction tells the model not to invent earlier conversations, and the reply is validated as before.
+- The recent-contact warning does not block a follow-up (that is the point of one). Do-not-contact and the footer rules still apply.
+
+## Settings
+
+**Settings, Outreach** (`/dashboard/settings/outreach`) edits the opt-out line shown in every draft footer (10 to 300 characters, one line) and the recently-contacted window (1 to 90 days, default 14). The postal address and sender names still come from **Settings, Agency**. These are defaults, not legal advice. A draft saved before you changed the wording stays valid, and a draft is also accepted when its footer holds the built-in wording.
