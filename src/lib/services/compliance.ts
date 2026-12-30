@@ -102,3 +102,52 @@ export async function erasePersonalData(kind: Kind, id: string, confirmName: str
   await logActivity({ action: "lead.erased", targetType: "lead", targetId: id, summary: `Erased personal data (${removed.communications} communications, ${removed.followUps} follow-ups, ${removed.drafts} drafts removed)` });
   return { ok: true, removed };
 }
+
+// ---------------------------------------------------------------- export of one person's data
+
+const iso = (d: unknown) => (d instanceof Date ? d.toISOString() : null);
+
+/**
+ * Everything the app holds about one prospect or lead, as one JSON document the owner can hand to the person who asks
+ * (a "subject access" request). Contains the owner's own notes about the person, because those are data about them.
+ * Contains no screenshots, audit internals, credentials or other people's records. Logged without personal data.
+ */
+export async function exportPersonalData(kind: Kind, id: string): Promise<Outcome<{ data: Record<string, unknown> }>> {
+  const prospect = kind === "prospect" ? await Prospect.findById(id).lean() : null;
+  const lead = kind === "lead" ? await Lead.findById(id).lean() : null;
+  const main = prospect ?? lead;
+  if (!main) return { ok: false, status: 404, error: "Not found" };
+  if ((prospect && prospect.anonymisedAt) || (lead && lead.erasedAt)) return { ok: false, status: 409, error: "The personal data of this record was already erased. Nothing is left to export." };
+  const prospectId = prospect ? id : lead?.prospectId ? String(lead.prospectId) : undefined;
+  const leadId = lead ? id : prospect?.leadId ? String(prospect.leadId) : undefined;
+  const linkedProspect = prospectId && !prospect ? await Prospect.findById(prospectId).lean() : null;
+  const linkedLead = leadId && !lead ? await Lead.findById(leadId).lean() : null;
+  const commOr = [...(prospectId ? [{ entityType: "prospect", entityId: prospectId }] : []), ...(leadId ? [{ entityType: "lead", entityId: leadId }] : [])];
+  const linkOr = [...(prospectId ? [{ prospectId }] : []), ...(leadId ? [{ leadId }] : [])];
+  const [comms, followUps, drafts] = await Promise.all([
+    Communication.find({ $or: commOr }).sort({ at: 1 }).limit(2000).lean(),
+    FollowUp.find({ $or: linkOr }).sort({ dueAt: 1 }).limit(500).lean(),
+    OutreachDraft.find({ $or: linkOr }).sort({ createdAt: 1 }).limit(500).lean(),
+  ]);
+  const prospectOut = (p: Record<string, unknown> | null) =>
+    p && {
+      businessName: p.businessName, website: p.website, contactName: p.contactName, email: p.email, phone: p.phone, whatsapp: p.whatsapp, city: p.city, country: p.country, industry: p.industry,
+      source: p.source, status: p.status, priority: p.priority, tags: p.tags, notes: p.notes, estimatedValue: p.estimatedValue ?? null, currency: p.currency ?? null, createdAt: iso(p.createdAt), lastContactedAt: iso(p.lastContactedAt),
+    };
+  const leadOut = (l: Record<string, unknown> | null) =>
+    l && {
+      businessName: l.businessName ?? null, contactName: l.contactName, email: l.email, phone: l.phone ?? null, whatsapp: l.whatsapp ?? null, source: l.source ?? "enquiry", status: l.status, notes: l.notes,
+      requestedFixes: l.checkIds, dealValue: l.dealValue ?? null, currency: l.currency ?? null, owner: l.owner ?? null, createdAt: iso(l.createdAt), statusHistory: ((l.statusHistory as { status: string; at: Date; note?: string }[]) ?? []).map((h) => ({ status: h.status, at: iso(h.at), note: h.note ?? "" })),
+    };
+  const data = {
+    exportedAt: new Date().toISOString(),
+    about: "Everything Audit Desk stores about this person or business, exported by the owner.",
+    prospect: prospectOut((prospect ?? linkedProspect) as Record<string, unknown> | null),
+    lead: leadOut((lead ?? linkedLead) as Record<string, unknown> | null),
+    communications: comms.map((c) => ({ at: iso(c.at), direction: c.direction, channel: c.channel, subject: c.subject ?? "", body: c.body ?? "" })),
+    followUps: followUps.map((f) => ({ dueAt: iso(f.dueAt), state: f.state, type: f.type, note: f.note ?? "", completedAt: iso(f.completedAt) })),
+    outreachDrafts: drafts.map((d) => ({ createdAt: iso(d.createdAt), status: d.status, subject: d.subject, body: d.body, recipientName: d.recipientName, recipientEmail: d.recipientEmail })),
+  };
+  await logActivity({ action: `${kind}.data_exported`, targetType: kind, targetId: id, summary: `Exported personal data (${comms.length} communications, ${followUps.length} follow-ups, ${drafts.length} drafts)` });
+  return { ok: true, data };
+}

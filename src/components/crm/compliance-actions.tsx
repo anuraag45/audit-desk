@@ -54,6 +54,11 @@ export default function ComplianceActions({ kind, id, name, erased }: { kind: "p
   return (
     <div>
       <div className="flex flex-wrap gap-2">
+        {erased ? (
+          <span className={`${BTN} opacity-60`} aria-disabled="true">Download their data</span>
+        ) : (
+          <a className={BTN} href={`/api/${kind}s/${id}/data-export`} download>Download their data (JSON)</a>
+        )}
         <button type="button" className={BTN} disabled={erased} onClick={() => setDlg("optout")}>Record opt-out</button>
         <button type="button" className={`${BTN} !border-fail text-fail hover:!bg-fail hover:text-white`} disabled={erased} onClick={() => setDlg("erase")}>Delete personal data</button>
       </div>
