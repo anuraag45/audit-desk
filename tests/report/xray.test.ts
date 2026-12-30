@@ -128,6 +128,29 @@ describe("buildXray", () => {
     expect(x.pins.map((p) => [p.n, p.label])).toEqual([[1, "Largest element on screen"], [2, "Element that moved while loading"]]);
   });
 
+  it("uses capture coordinates, groups identical targets and omits floating frames and page wrappers", () => {
+    const source = rect(22, 7847, 169, 26);
+    const img = { lhId: "2-18-IMG", boundingRect: source };
+    const x = buildXray({
+      fullPageScreenshot: {
+        screenshot: { data: JPEG, width: 412, height: 11464 },
+        nodes: { "2-18-IMG": rect(22, 8638, 169, 26) },
+      },
+      auditNodes: {
+        "lcp-breakdown-insight": [img],
+        "unsized-images": [img],
+        "layout-shifts": [
+          { lhId: "page-10-IFRAME", boundingRect: rect(29, 561, 361, 180) },
+          { boundingRect: rect(0, 0, 412, 11361) },
+        ],
+      },
+    }, st("fail"))!;
+    expect(x.outlines).toHaveLength(1);
+    expect(x.pins).toHaveLength(1);
+    expect(x.pins[0].y).toBeCloseTo(8638 / 11464, 8);
+    expect(x.pins[0].label).toContain("Image without a set size");
+  });
+
   it("works from flags when the page did not load the base64", () => {
     const x = buildXray({ hasFullShot: true, fullPageScreenshot: { screenshot: { width: 400, height: 2000 } }, auditNodes: { "layout-shifts": [{ boundingRect: rect(0, 0, 40, 40) }] } }, st("fail"))!;
     expect(x.pins).toHaveLength(1);

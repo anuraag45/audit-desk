@@ -1,6 +1,28 @@
 # Lighthouse on the public report page
 
-## Final run (design pass, 2026-12-29)
+## Production • December 30, 2026
+
+[Woodland public report](https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ), revision `6972ee3`, Vercel production and Atlas. Lighthouse 13.9.1 measured the full X-ray page using default mobile simulation and the desktop preset. These are single runs. Both categories cleared the 90 threshold.
+
+| Raw output | UTC | Performance | Accessibility | FCP | LCP | CLS | Blocking |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [Mobile](lighthouse/woodland-live-mobile.json) | 07:41:08 | 98 | 100 | 1.0 s | 2.4 s | 0 | 30 ms |
+| [Desktop](lighthouse/woodland-live-desktop.json) | 07:41:20 | 100 | 100 | 0.3 s | 0.4 s | 0.004 | 0 ms |
+
+```sh
+npm run qa:lighthouse -- https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ
+```
+
+## Server-rendered Woodland report, December 29 UTC
+
+Local production build with Lighthouse 13.9.1, a real Woodland audit and no screenshot because PSI returned 429. Run `npm run qa:lighthouse -- https://YOUR-APP/r/SLUG` on a public deployment.
+
+| Raw output | Performance | Accessibility | FCP | LCP | CLS | Blocking time |
+|---|---:|---:|---:|---:|---:|---:|
+| [Mobile](lighthouse/woodland-local-mobile.json) | 99 | 100 | 0.6 s | 0.6 s | 0 | 100 ms |
+| [Desktop](lighthouse/woodland-local-desktop.json) | 100 | 100 | 0.2 s | 0.2 s | 0 | 0 ms |
+
+## Previous run (design pass, 2026-12-29)
 
 Lighthouse 13.9.1 (installed in `/projects/sandbox/.tools`, outside the repo), Chrome Headless Shell 161.0.8219.4, attached over `--remote-debugging-port` because the full `chrome` binary crashes in this sandbox. Target: `http://127.0.0.1:3100/r/<slug>` of a clean production build (`rm -rf .next && npm run build && next start`), local memory MongoDB. Mobile uses Lighthouse's default simulated throttling (Moto G Power, slow 4G); desktop uses the desktop preset (1350x940, 40 ms RTT, 10 Mbit/s, no CPU slowdown).
 
@@ -37,10 +59,10 @@ Same setup, page content was the Deland Smiles audit on the pre-design report pa
 | Mobile | 98 | 100 | 100 | 60 | 0.8 s | 2.4 s | 0 | 30 ms |
 | Desktop | 100 | 100 | 100 | 60 | 0.2 s | 0.2 s | 0 | 0 ms |
 
-## Caveats
+## Caveats for the earlier local runs
 
 - Localhost only. The numbers say nothing about Vercel, Atlas latency or real phones.
-- The X-ray demo image is 412x1761 px (webp, served by `/r/[slug]/screenshot`). A real PSI full-page screenshot of a long clinic page may be larger; its weight on LCP is untested because no real PSI response exists (no `PAGESPEED_API_KEY`).
+- The X-ray demo image is 412x1761 px (webp, served by `/r/[slug]/screenshot`). A real PSI full-page screenshot of a long clinic page may be larger; its weight on LCP is untested in those historical runs.
 
 ## Screenshots
 

@@ -39,33 +39,29 @@ describe("extractStoredPsi", () => {
 });
 
 describe("extractStoredPsi node collection in Lighthouse 13 shapes", () => {
-  // Shape copied from audits["lcp-breakdown-insight"].details in docs/lighthouse/report-mobile.json.
-  const lcpNode = {
-    type: "node",
-    lhId: "page-0-P",
-    path: "1,HTML,1,BODY,4,MAIN,1,ARTICLE,1,UL,1,LI,1,P",
-    selector: "article > ul.mt-6 > li.avoid-break > p.mt-2",
-    boundingRect: { top: 371, bottom: 467, left: 33, right: 379, width: 346, height: 96 },
-    snippet: '<p class="mt-2">',
-    nodeLabel: "robots.txt found",
-  };
-  const table = {
-    type: "table",
-    headings: [{ key: "label", valueType: "text", label: "Subpart" }],
-    items: [{ subpart: "timeToFirstByte", label: "Time to first byte", duration: 87.154 }],
-  };
+  // Real mobile PSI v5 response, trimmed to the fields exercised here.
+  const mobile = JSON.parse(readFileSync("tests/fixtures/woodland-psi-mobile.json", "utf8"));
+  const lighthouse = mobile.lighthouseResult;
+  const [table, lcpNode] = lighthouse.audits["lcp-breakdown-insight"].details.items;
+
+  it("matches the mobile hero rectangle to the full-page image from PSI", () => {
+    const saved = extractStoredPsi(mobile)!;
+    expect(saved.fullPageScreenshot?.screenshot).toMatchObject({ width: 412, height: 9252 });
+    expect(saved.fullPageScreenshot?.screenshot.data).toMatch(/^data:image\/webp;base64,/);
+    expect(saved.finalScreenshot).toEqual(lighthouse.audits["final-screenshot"].details.data);
+    expect(saved.finalScreenshot).toMatch(/^data:image\/jpeg;base64,/);
+    const hero = saved.auditNodes!["lcp-breakdown-insight"][0];
+    expect(hero.selector).toContain("img.hero-image");
+    expect(hero.boundingRect).toEqual(saved.fullPageScreenshot!.nodes["page-0-IMG"]);
+    expect(hero.boundingRect).toMatchObject({ left: 0, top: 140, width: 412, height: 560 });
+  });
+
   const run = (audits: Record<string, unknown>) => extractStoredPsi({ lighthouseResult: { audits } })!;
 
   it("finds a node that is itself a list item (lcp-breakdown-insight)", () => {
     const s = run({ "lcp-breakdown-insight": { details: { type: "list", items: [table, lcpNode] } } });
     expect(s.auditNodes!["lcp-breakdown-insight"]).toEqual([
-      {
-        lhId: "page-0-P",
-        selector: "article > ul.mt-6 > li.avoid-break > p.mt-2",
-        snippet: '<p class="mt-2">',
-        nodeLabel: "robots.txt found",
-        boundingRect: lcpNode.boundingRect,
-      },
+      { lhId: "page-0-IMG", selector: lcpNode.selector, snippet: lcpNode.snippet, nodeLabel: lcpNode.nodeLabel, boundingRect: lcpNode.boundingRect },
     ]);
   });
 
@@ -85,7 +81,7 @@ describe("extractStoredPsi node collection in Lighthouse 13 shapes", () => {
     const zero = { type: "node", lhId: "meta", boundingRect: { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 } };
     const flat = { type: "node", lhId: "flat", boundingRect: { top: 5, bottom: 5, left: 0, right: 10, width: 10, height: 0 } };
     const s = run({ x: { details: { type: "list", items: [zero, flat, lcpNode] } }, onlyZero: { details: { type: "list", items: [zero] } } });
-    expect(s.auditNodes!.x.map((n) => n.lhId)).toEqual(["page-0-P"]);
+    expect(s.auditNodes!.x.map((n) => n.lhId)).toEqual(["page-0-IMG"]);
     expect(s.auditNodes!.onlyZero).toBeUndefined();
   });
 

@@ -40,7 +40,7 @@ export default function FixPlan({ slug, options }: { slug: string; options: FixO
       {hasFixes && (
         <>
           {/* On paper: a plain list of the same fixes. The form below is hidden in print. */}
-          <ol className="mt-3 hidden list-decimal pl-6 print:block">
+          <ol className="print-fixes mt-3 hidden list-decimal pl-6 print:block">
             {options.map((o) => (
               <li key={o.id} className="avoid-break mb-2">
                 <strong>{o.title}.</strong> {o.fix}

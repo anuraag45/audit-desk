@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connectDb } from "@/lib/db";
@@ -25,14 +24,9 @@ type Crawler = { token: string; vendor: string; access: string };
 type AiInfo = { search: Crawler[]; training: Crawler[]; note: string } | null;
 
 export default function ReportPage({ params }: { params: Promise<{ slug: string }> }) {
-  // Params and the database are request-time data, so they live inside Suspense (Cache Components).
-  // w-full: the body is a flex column, so without it <main> shrinks to the width of the loading text
-  // and the whole report jumps sideways when it streams in (Lighthouse CLS 0.161 on the X-ray demo).
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
-      <Suspense fallback={<p role="status">Loading report...</p>}>
-        <Report params={params} />
-      </Suspense>
+      <Report params={params} />
     </main>
   );
 }
@@ -48,7 +42,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
     { $match: { slug: slug.data } },
     { $limit: 1 },
     { $addFields: { hasFullShot: isImage("$psi.fullPageScreenshot.screenshot.data"), hasFinalShot: isImage("$psi.finalScreenshot") } },
-    { $project: { "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0, "psi.fullPageScreenshot.nodes": 0 } },
+    { $project: { "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0 } },
   ]);
   if (!audit) notFound();
 
@@ -73,6 +67,13 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <article>
+      <noscript>
+        <style>{`
+          article [role="region"], article .print-fixes { display: block }
+          article form, article .xray-instructions, article [aria-expanded] .no-print, article .xray-handle { display: none }
+        `}</style>
+        <p className="no-print">All steps are expanded. Enable JavaScript to interact with the report or send an enquiry.</p>
+      </noscript>
       {phase === "pending" && <SpeedRefresh />}
       <header className="max-w-3xl">
         <p className="text-sm font-semibold text-ink-soft">
@@ -82,7 +83,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
           <p className="mt-4">No results were saved for this report.</p>
         ) : (
           <>
-            <h1 className="mt-4 max-w-[16ch] font-display text-[2.25rem] font-extrabold leading-[1.02] tracking-tight sm:text-5xl lg:max-w-[22ch] lg:text-[3.5rem]">{summary.headline}</h1>
+            <h1 className="mt-4 max-w-[16ch] text-balance font-display text-[2.25rem] font-extrabold leading-[1.02] tracking-tight sm:text-5xl lg:max-w-[22ch] lg:text-[3.5rem]">{summary.headline}</h1>
             <p className="mt-4 max-w-prose text-lg font-medium">{summary.subtext}</p>
           </>
         )}

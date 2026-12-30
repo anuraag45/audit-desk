@@ -1,3 +1,8 @@
+import { z } from "zod";
+import { objectIdSchema, slugSchema } from "@/lib/schemas";
+
+const doneSchema = z.object({ type: z.literal("done"), id: objectIdSchema, slug: slugSchema });
+
 // Reads the NDJSON audit stream from POST /api/audits. Pure of React so it can be tested.
 // Outcomes:
 //  - "done":   the server sent the final line, the audit is saved.
@@ -19,8 +24,10 @@ export async function readAuditStream(body: ReadableStream<Uint8Array>, onEvent:
       return; // a damaged line is skipped, never guessed at
     }
     if (!ev || typeof ev.type !== "string") return;
-    if (ev.type === "done") outcome = { kind: "done", id: String(ev.id), slug: String(ev.slug) };
-    else if (ev.type === "error") outcome = { kind: "error" };
+    if (ev.type === "done") {
+      const result = doneSchema.safeParse(ev);
+      outcome = result.success ? { kind: "done", id: result.data.id, slug: result.data.slug } : { kind: "broken" };
+    } else if (ev.type === "error") outcome = { kind: "error" };
     else onEvent(ev as { type: string });
   };
   try {

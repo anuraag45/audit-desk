@@ -5,8 +5,8 @@ import { User } from "@/models/User";
 
 // Create or update the single admin. Returns the generated password so the
 // caller can store it; this function itself never logs or prints it.
-export async function upsertAdmin(email: string): Promise<string> {
-  const password = crypto.randomBytes(18).toString("base64url");
+export async function upsertAdmin(email: string, password = crypto.randomBytes(18).toString("base64url")): Promise<string> {
+  if (password.length < 12 || Buffer.byteLength(password) > 72) throw new Error("Invalid admin password length");
   await User.updateOne(
     { email: email.toLowerCase().trim() },
     { $set: { passwordHash: await hashPassword(password) } },

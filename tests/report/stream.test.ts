@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { BROKEN_STREAM_MESSAGE, readAuditStream, SERVER_ERROR_MESSAGE } from "@/lib/report/stream";
 
+const id = "a".repeat(24);
+const slug = "b".repeat(22);
 const enc = new TextEncoder();
 const body = (chunks: string[], failAfter = false) => {
   let i = 0;
@@ -15,17 +17,21 @@ const body = (chunks: string[], failAfter = false) => {
 const line = (o: object) => JSON.stringify(o) + "\n";
 
 describe("readAuditStream", () => {
+  it.each([{}, { id, slug: null }, { id: [id], slug }, { id: "bad", slug }, { id, slug: "../" }])("rejects malformed done %j", async (fields) => {
+    expect(await readAuditStream(body([line({ type: "done", ...fields })]), () => {})).toEqual({ kind: "broken" });
+  });
+
   it("forwards events and reports done with id and slug", async () => {
     const seen: string[] = [];
-    const out = await readAuditStream(body([line({ type: "step", step: "page", state: "start" }), line({ type: "done", id: "a1", slug: "s1" })]), (e) => seen.push(e.type));
-    expect(out).toEqual({ kind: "done", id: "a1", slug: "s1" });
+    const out = await readAuditStream(body([line({ type: "step", step: "page", state: "start" }), line({ type: "done", id, slug })]), (e) => seen.push(e.type));
+    expect(out).toEqual({ kind: "done", id, slug });
     expect(seen).toEqual(["step"]);
   });
 
   it("handles a line split across chunks and a final line without newline", async () => {
-    const l = JSON.stringify({ type: "done", id: "a1", slug: "s1" });
+    const l = JSON.stringify({ type: "done", id, slug });
     const out = await readAuditStream(body([l.slice(0, 7), l.slice(7)]), () => {});
-    expect(out).toEqual({ kind: "done", id: "a1", slug: "s1" });
+    expect(out).toEqual({ kind: "done", id, slug });
   });
 
   it("ends without a done line: broken, which is not claimed as 'not saved'", async () => {
@@ -49,7 +55,7 @@ describe("readAuditStream", () => {
   });
 
   it("skips damaged lines instead of throwing", async () => {
-    const out = await readAuditStream(body(["{not json\n", line({ type: "done", id: "a", slug: "b" })]), () => {});
+    const out = await readAuditStream(body(["{not json\n", line({ type: "done", id, slug })]), () => {});
     expect(out.kind).toBe("done");
   });
 });

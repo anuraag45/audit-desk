@@ -1,0 +1,190 @@
+{
+  "events": [
+    {
+      "type": "check",
+      "id": "meta",
+      "state": "start"
+    },
+    {
+      "type": "check",
+      "id": "crawl",
+      "state": "start"
+    },
+    {
+      "type": "check",
+      "id": "schema",
+      "state": "start"
+    },
+    {
+      "type": "check",
+      "id": "contact",
+      "state": "start"
+    },
+    {
+      "type": "step",
+      "step": "page",
+      "state": "start"
+    },
+    {
+      "type": "step",
+      "step": "page",
+      "state": "end",
+      "ok": true
+    },
+    {
+      "type": "check",
+      "id": "meta",
+      "state": "end",
+      "status": "fail"
+    },
+    {
+      "type": "check",
+      "id": "schema",
+      "state": "end",
+      "status": "pass"
+    },
+    {
+      "type": "check",
+      "id": "contact",
+      "state": "end",
+      "status": "pass"
+    },
+    {
+      "type": "step",
+      "step": "robots",
+      "state": "start"
+    },
+    {
+      "type": "step",
+      "step": "robots",
+      "state": "end",
+      "ok": true
+    },
+    {
+      "type": "step",
+      "step": "sitemap",
+      "state": "start"
+    },
+    {
+      "type": "step",
+      "step": "sitemap",
+      "state": "end",
+      "ok": true
+    },
+    {
+      "type": "check",
+      "id": "crawl",
+      "state": "end",
+      "status": "pass"
+    },
+    {
+      "type": "done",
+      "id": "6b341b84832f36a7427c5c4d",
+      "slug": "WcDiwjU9i5L_DT-_Uypw4A"
+    }
+  ],
+  "audit": {
+    "_id": "6b341b84832f36a7427c5c4d",
+    "url": "https://woodlanddentalcarefl.com/",
+    "businessName": "Woodland Dental Care",
+    "vertical": "dental",
+    "checks": [
+      {
+        "id": "meta",
+        "status": "fail",
+        "evidence": "Meta description is short (39 characters, suggested 70 to 160). Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.",
+        "recommendation": "Write a specific title (10 to 60 characters) naming the practice and town, and a description (70 to 160 characters) that says what a patient can do on the page.",
+        "service": "SEO"
+      },
+      {
+        "id": "crawl",
+        "status": "pass",
+        "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.",
+        "recommendation": "Nothing to fix here.",
+        "service": "SEO"
+      },
+      {
+        "id": "schema",
+        "status": "pass",
+        "evidence": "Found schema.org type(s): Dentist.",
+        "recommendation": "Keep it up to date when address, phone or hours change.",
+        "service": "SEO"
+      },
+      {
+        "id": "speed",
+        "status": "unknown",
+        "evidence": "We could not measure speed because PageSpeed Insights was unavailable (HTTP 429 RESOURCE_EXHAUSTED (quota exceeded)).",
+        "recommendation": "Re-run the audit later, or test the page at pagespeed.web.dev.",
+        "service": "Web development"
+      },
+      {
+        "id": "contact",
+        "status": "pass",
+        "evidence": "Found by our crawler: booking link (link \"request an appointment\").",
+        "recommendation": "Check that messages and bookings are answered quickly, including out of hours.",
+        "service": "AI chatbot or voice agent"
+      }
+    ],
+    "status": "complete",
+    "finalUrl": "https://woodlanddentalcarefl.com/",
+    "speedState": "failed",
+    "aiCrawlers": {
+      "search": [
+        {
+          "token": "OAI-SearchBot",
+          "vendor": "OpenAI",
+          "kind": "search",
+          "access": "allowed"
+        },
+        {
+          "token": "Claude-SearchBot",
+          "vendor": "Anthropic",
+          "kind": "search",
+          "access": "allowed"
+        },
+        {
+          "token": "PerplexityBot",
+          "vendor": "Perplexity",
+          "kind": "search",
+          "access": "allowed"
+        }
+      ],
+      "training": [
+        {
+          "token": "GPTBot",
+          "vendor": "OpenAI",
+          "kind": "training",
+          "access": "allowed"
+        },
+        {
+          "token": "ClaudeBot",
+          "vendor": "Anthropic",
+          "kind": "training",
+          "access": "allowed"
+        },
+        {
+          "token": "Google-Extended",
+          "vendor": "Google",
+          "kind": "training",
+          "access": "allowed"
+        },
+        {
+          "token": "Applebot-Extended",
+          "vendor": "Apple",
+          "kind": "training",
+          "access": "allowed"
+        },
+        {
+          "token": "CCBot",
+          "vendor": "Common Crawl",
+          "kind": "training",
+          "access": "allowed"
+        }
+      ],
+      "note": "Based on the robots.txt our crawler could read, for the home page only. Allowing or blocking a crawler is the site owner's choice and does not guarantee any result in AI products or search."
+    },
+    "slug": "WcDiwjU9i5L_DT-_Uypw4A",
+    "createdAt": "2026-12-29T20:43:48.351Z",
+    "__v": 0
+  }
+}
