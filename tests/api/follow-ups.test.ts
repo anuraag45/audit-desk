@@ -296,3 +296,15 @@ describe("createFollowUp service", () => {
     expect((await createFollowUp({ date: "2026-07-01", time: "09:00", timeZone: "UTC", type: "call", note: "" })).ok).toBe(false);
   });
 });
+
+describe("enquiry timeline", () => {
+  it("a public enquiry logs one inbound communication with app-owned text", async () => {
+    const { POST: enquiry } = await import("@/app/api/r/[slug]/enquiry/route");
+    const audit = await Audit.create({ url: "https://e.example.test/", businessName: "FIXTURE E", checks: [] });
+    const res = await enquiry(new Request("http://x/api/r/x/enquiry", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "10.7.7.7" }, body: JSON.stringify({ contactName: "FIXTURE Visitor <b>", email: "v@example.test", checkIds: ["meta", "speed"] }) }), { params: Promise.resolve({ slug: audit.slug }) });
+    expect(res.status).toBe(201);
+    const c = await Communication.findOne().lean();
+    expect(c).toMatchObject({ entityType: "lead", direction: "inbound", channel: "note", subject: "Enquiry received", body: "Asked for help with: page title and description, mobile speed." });
+    expect(String(c!.entityId)).toBe(String((await Lead.findOne())!._id));
+  });
+});

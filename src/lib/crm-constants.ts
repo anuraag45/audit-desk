@@ -42,3 +42,12 @@ export const FOLLOW_UP_STATES = ["open", "done", "cancelled"] as const;
 export const COMM_ENTITIES = ["prospect", "lead"] as const;
 export const COMM_DIRECTIONS = ["outbound", "inbound"] as const;
 export const COMM_CHANNELS = ["email", "phone", "whatsapp", "meeting", "note"] as const;
+
+// App-owned short names for the five checks, used when a note lists what an enquiry asked about.
+export const CHECK_NOTE_LABELS: Record<string, string> = {
+  meta: "page title and description",
+  crawl: "search engine access",
+  schema: "structured data",
+  speed: "mobile speed",
+  contact: "contact and booking path",
+};

@@ -173,7 +173,7 @@ export default function LeadDetail({ lead }: { lead: LeadView }) {
   );
 }
 
-type Preview = { fields: { field: string; target: unknown; source: unknown; result: unknown }[]; moves: { communications: number; followUps: number; audits: number } };
+type Preview = { needsValueChoice: boolean; fields: { field: string; target: unknown; source: unknown; result: unknown }[]; moves: { communications: number; followUps: number; audits: number } };
 
 // Merge: pick the lead to fold into this one, read the field-by-field preview, then confirm. The source is
 // archived and linked, never deleted.
@@ -223,21 +223,7 @@ function MergeDialog({ open, onClose, targetId, targetLabel }: { open: boolean; 
             {options?.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select>
         </label>
-        {error && (
-          <div role="alert" className="text-sm font-semibold text-fail">
-            <p>{error}</p>
-            {error.includes("different currencies") && (
-              <label className="mt-2 block text-ink">
-                Keep the deal value from
-                <select value={keep} onChange={(e) => setKeep(e.target.value as "target" | "source")} className={FIELD}>
-                  <option value="">Choose</option>
-                  <option value="target">This lead</option>
-                  <option value="source">The other lead</option>
-                </select>
-              </label>
-            )}
-          </div>
-        )}
+        {error && <p role="alert" className="text-sm font-semibold text-fail">{error}</p>}
         {preview && (
           <div>
             <div role="region" aria-label="Merge preview" tabIndex={0} className="overflow-x-auto border-2 border-ink">
@@ -251,6 +237,16 @@ function MergeDialog({ open, onClose, targetId, targetLabel }: { open: boolean; 
                 </tbody>
               </table>
             </div>
+            {preview.needsValueChoice && (
+              <label className="mt-2 block text-sm font-semibold">
+                The deal values are in different currencies. Keep the deal value from
+                <select value={keep} onChange={(e) => setKeep(e.target.value as "target" | "source")} className={FIELD}>
+                  <option value="">Choose</option>
+                  <option value="target">This lead</option>
+                  <option value="source">The other lead</option>
+                </select>
+              </label>
+            )}
             <p className="mt-2 text-sm">Moves {preview.moves.communications} communication(s), {preview.moves.followUps} follow-up(s) and {preview.moves.audits} audit link(s). The other lead&apos;s notes are appended here under a dated heading.</p>
           </div>
         )}
@@ -259,7 +255,7 @@ function MergeDialog({ open, onClose, targetId, targetLabel }: { open: boolean; 
           {!preview ? (
             <button type="button" className={BTN_PRIMARY} disabled={busy || !sourceId} onClick={() => run(false)}>{busy ? "Checking..." : "Preview merge"}</button>
           ) : (
-            <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => run(true)}>{busy ? "Merging..." : "Merge leads"}</button>
+            <button type="button" className={BTN_PRIMARY} disabled={busy || (preview.needsValueChoice && !keep)} onClick={() => run(true)}>{busy ? "Merging..." : "Merge leads"}</button>
           )}
         </DialogActions>
       </div>

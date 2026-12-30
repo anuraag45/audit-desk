@@ -8,7 +8,10 @@ MongoDB through Mongoose. All dates are stored in UTC. Every phase 1 change is a
 |---|---|---|
 | `users` | The single admin | `email` (unique), `passwordHash`, `displayName`, `sessionVersion`, `passwordChangedAt` |
 | `audits` | One row per audit | `slug` (unique), `url`, `normalizedUrl`, `host`, `businessName`, `vertical`, `status`, `speedState`, `speedScore`, `passCount`, `failCount`, `unknownCount`, `checks[]`, `psi`, `share{enabled,revokedAt,expiresAt}`, `archivedAt`, `privateNotes`, `previousAuditId`, `rootAuditId`, `extended[]` (reserved for phase 3, capped at 80) |
-| `leads` | Enquiries from public reports | `auditId`, `contactName`, `email`, `checkIds`, `status` (`new`, `contacted`, `replied`, `won`, `lost`), `notes` |
+| `leads` | Enquiries, manual leads and converted prospects | `auditId` (required for enquiries only), `contactName`, `email`, `checkIds`, `status` (`new`, `contacted`, `replied`, `qualified`, `proposal_sent`, `negotiation`, `won`, `lost`), `notes`; phase 2: `source`, `businessName`, `phone`, `whatsapp`, `prospectId`, `linkedAuditIds[]` (max 20), `dealValue`, `currency`, `owner`, `followUpAt`, `lastContactedAt`, `archivedAt`, `mergedIntoId`, `statusHistory[]` (max 100) |
+| `prospects` | Businesses being researched | `businessName`, `website`, `domain`, contact fields typed by the owner, `status` (10 values), `priority`, `tags` (max 10), `notes`, `auditIds[]` (max 50), `lastContactedAt`, `nextFollowUpAt`, `estimatedValue`, `currency`, `archivedAt`, `leadId` |
+| `communications` | Contacts and notes the owner recorded | `entityType` (`prospect` or `lead`), `entityId`, `direction`, `channel`, `subject`, `body`, `at` |
+| `followups` | Reminders | `dueAt` (UTC), `timeZone` (IANA), `type`, `note`, `prospectId`/`leadId`/`auditId`, `state` (`open`, `done`, `cancelled`), `completedAt`, `snoozedUntil`, `effectiveDueAt` |
 | `agencysettings` | One document, `key: "agency"` | agency profile, `branding`, `logo` (base64, 200 KB max), `notificationPrefs` |
 | `notifications` | In-app notifications | `type`, `title`, `href` (in-app path), `dedupeKey` (unique, sparse), `readAt`, `expireAt` |
 | `activitylogs` | Audit trail of sensitive actions | `action`, `targetType`, `summary` (secrets redacted) |
@@ -34,11 +37,22 @@ MongoDB through Mongoose. All dates are stored in UTC. Every phase 1 change is a
 | apievents | `{provider, createdAt -1}`, `createdAt` TTL 30 days | health page |
 | ratelimits | `key` unique, `expiresAt` TTL 0 | limiter |
 
+## Phase 2 part A indexes
+
+- `leads`: `{archivedAt, status, createdAt:-1}`, `prospectId` (sparse), `email`, `followUpAt` (sparse), plus the originals.
+- `prospects`: `{archivedAt, status, createdAt:-1}`, `domain` and `email` (partial, non-empty, not unique: duplicates are warned about, not forbidden), `nextFollowUpAt` (sparse), `auditIds`, `businessName`.
+- `communications`: `{entityType, entityId, at:-1}`, `at:-1`.
+- `followups`: `{state, effectiveDueAt}` serves all four views and the notification sweep; `{prospectId, state}` and `{leadId, state}` (sparse).
+
+Counting rule: a prospect with status `converted` is represented by its lead. Overview counts prospects that are not converted and not archived, plus leads that are not archived.
+
 ## Retention
 
 Read notifications are removed 90 days after they are read. Unread ones never expire. Activity log: 365 days. API events: 30 days. Rate-limit rows: when their window ends. Audits, leads and screenshots are never removed automatically; the only deletion is the owner's typed-name "Delete permanently" on an archived audit that no lead or later audit refers to.
 
 ## Compatibility
+
+- Phase 2 part A is additive. A lead saved before it has no `source`, `statusHistory` or other new field and works as it is: reads treat a missing `source` as `enquiry`, and the old statuses are part of the new set. `npm run migrate-lead-statuses` only fills `source` and a first `statusHistory` entry, see [migration-guide.md](migration-guide.md).
 
 - `npm run migrate-phase1` backfills `passCount`, `failCount`, `unknownCount`, `normalizedUrl`, `host` and `speedScore` where missing. See [migration-guide.md](migration-guide.md).
 - Until it is run, rows without `failCount` sort last when sorting by failed checks. Nothing else depends on it.

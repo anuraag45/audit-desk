@@ -209,6 +209,9 @@ describe("safe merge", () => {
     const r = await merge(send("POST", body(t, s)));
     expect(r.status).toBe(409);
     expect((await r.json()).error).toContain("different currencies");
+    const pre = await merge(send("POST", body(t, s), "/api/leads/merge?preview=1"));
+    expect(pre.status).toBe(200);
+    expect((await pre.json()).needsValueChoice).toBe(true);
     expect((await merge(send("POST", body(t, s, { keepValueFrom: "source" })))).status).toBe(200);
     expect(await Lead.findById(t).lean()).toMatchObject({ dealValue: 90, currency: "EUR" });
   });

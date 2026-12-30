@@ -197,7 +197,7 @@ export async function leadSummary() {
 // ---- merge ----
 type MergeField = { field: string; target: unknown; source: unknown; result: unknown };
 
-export async function mergeLeads(input: { targetId: string; sourceId: string; keepValueFrom?: "target" | "source"; preview: boolean }): Promise<Outcome<{ fields: MergeField[]; moves: { communications: number; followUps: number; audits: number } }>> {
+export async function mergeLeads(input: { targetId: string; sourceId: string; keepValueFrom?: "target" | "source"; preview: boolean }): Promise<Outcome<{ fields: MergeField[]; moves: { communications: number; followUps: number; audits: number }; needsValueChoice: boolean }>> {
   const [t, s] = await Promise.all([Lead.findById(input.targetId).lean(), Lead.findById(input.sourceId).lean()]);
   if (!t || !s) return { ok: false, status: 404, error: "Lead not found" };
   if (t.mergedIntoId || s.mergedIntoId) return { ok: false, status: 409, error: "A lead that was already merged cannot be merged again." };
@@ -207,7 +207,7 @@ export async function mergeLeads(input: { targetId: string; sourceId: string; ke
   const sVal = s.dealValue as number | undefined;
   const sameCurrency = (t.currency ?? "") === (s.currency ?? "");
   const conflict = tVal != null && sVal != null && !sameCurrency;
-  if (conflict && !input.keepValueFrom) {
+  if (conflict && !input.keepValueFrom && !input.preview) {
     return { ok: false, status: 409, error: `The leads have deal values in different currencies (${t.currency} and ${s.currency}). Choose which value to keep.` };
   }
   const takeSourceValue = conflict ? input.keepValueFrom === "source" : tVal == null && sVal != null;
@@ -224,7 +224,8 @@ export async function mergeLeads(input: { targetId: string; sourceId: string; ke
   ]);
   const extraAudits = [s.auditId, ...(s.linkedAuditIds ?? [])].filter((a) => a && String(a) !== String(t.auditId) && !(t.linkedAuditIds ?? []).some((x: unknown) => String(x) === String(a)));
   const moves = { communications, followUps, audits: extraAudits.length };
-  if (input.preview) return { ok: true, fields, moves };
+  // A preview still works when the currencies differ; it tells the owner a choice is needed before merging.
+  if (input.preview) return { ok: true, fields, moves, needsValueChoice: conflict && !input.keepValueFrom };
   if ((t.linkedAuditIds?.length ?? 0) + extraAudits.length > 20) return { ok: false, status: 409, error: "The merged lead would link more than 20 audits." };
 
   // Claim the source first (only if nobody merged it meanwhile), then move its records. Nothing is deleted.
@@ -253,5 +254,5 @@ export async function mergeLeads(input: { targetId: string; sourceId: string; ke
   await Lead.updateOne({ _id: s._id }, { $unset: { followUpAt: "" } });
   await recomputeNextFollowUp({ leadId: t._id });
   await logActivity({ action: "lead.merged", targetType: "lead", targetId: String(t._id), summary: `Merged lead ${(s.businessName || s.contactName) as string} into ${(t.businessName || t.contactName) as string}` });
-  return { ok: true, fields, moves };
+  return { ok: true, fields, moves, needsValueChoice: false };
 }

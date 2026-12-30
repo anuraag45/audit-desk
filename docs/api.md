@@ -30,7 +30,7 @@ All routes are Next.js route handlers under `src/app/api`. Private routes need t
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/leads`, `PATCH /api/leads/[id]` | List, status and notes. |
+| `GET /api/leads`, `PATCH /api/leads/[id]` | List (`status`, `source`, `archived`, `hasValue`, `q`, `limit` up to 100; archived hidden by default) and update. PATCH takes status (with `statusNote`), notes, business, phone, WhatsApp, owner, deal value and currency, `archived`. The name and email of an enquiry cannot be edited. |
 | `POST /api/leads/[id]/draft` | Gemini draft for an existing lead. Nothing is sent. |
 | `GET /api/notifications` | Unread count, or `?list=1&page=&pageSize=&unread=1` for history. Also runs the bounded expiry sync. |
 | `POST /api/notifications/read` | `{id}` or `{all: true}`. |
@@ -47,3 +47,23 @@ All routes are Next.js route handlers under `src/app/api`. Private routes need t
 | `POST\|DELETE /api/settings/branding/logo` | Upload or remove the logo (PNG, JPEG, WebP, 200 KB). |
 | `GET\|PUT /api/settings/notifications` | Per-type preferences. |
 | `GET /api/settings/health`, `POST /api/settings/health/test` | API health. Test calls use free quota, 3 per hour per provider. |
+
+## Prospects, lead pipeline and follow-ups (private, phase 2 part A)
+
+Every route calls `requireSession()` first (401). Every non-GET also calls `requireSameOrigin()` (403). Bodies are strict Zod schemas (400, unknown fields rejected).
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/prospects` | `q`, `status`, `priority`, `source`, `tag`, `country`, `hasFollowUp`, `archived=active|archived|all`, `sort`, `order`, `page`, `pageSize` (10, 20, 50). Returns `{items,total,page,pageSize}`. |
+| `POST /api/prospects` | Create. 409 `{error:"duplicate",duplicates:[{kind:"email|domain|phone",existing}]}` unless `confirmDuplicate: true`. |
+| `GET, PATCH, DELETE /api/prospects/[id]` | PATCH edits fields or `archived`. Setting `do_not_contact` cancels open follow-ups. DELETE needs `{confirmName, cascade?}`, an archived prospect, and `cascade` when communications or follow-ups exist. |
+| `POST /api/prospects/from-audit` | `{auditId}`. One prospect per domain: 201 when created, 200 when an existing one was linked. |
+| `POST /api/prospects/[id]/convert` | 201 `{leadId}`. 409 when already converted or do not contact. |
+| `POST /api/leads` | Manual lead. Needs a business or contact name and an email, phone or WhatsApp; a deal value needs a currency. |
+| `GET, DELETE /api/leads/[id]` | Detail with status history, linked audits, prospect. DELETE needs `{confirmName}` and an archived lead with no communications, follow-ups or merged leads. |
+| `POST /api/leads/merge[?preview=1]` | `{targetId, sourceId, keepValueFrom?}`. Preview returns `fields`, `moves`, `needsValueChoice`. Commit archives the source (`mergedIntoId`), moves communications, follow-ups and audit links, appends notes, writes the activity log. 409 for different currencies without `keepValueFrom`. |
+| `GET /api/leads/summary` | Counts per status, open and won value per currency, conversion. |
+| `GET, POST /api/communications` | Timeline of a prospect or lead; manual log. Outbound contact to a do-not-contact prospect is 409. |
+| `GET /api/follow-ups` | `view=overdue|today|upcoming|completed`, `page`, `pageSize`. Returns items, total, counts. Also runs the bounded notification sweep. |
+| `POST /api/follow-ups` | `{date, time, timeZone?, type, note, prospectId|leadId|auditId}`. The server converts the wall time in the IANA zone to UTC. Invalid zone, date or time: 400. |
+| `PATCH /api/follow-ups/[id]` | `{action: complete|cancel|snooze|reschedule, ...}`. Only an open follow-up changes; otherwise 409. |

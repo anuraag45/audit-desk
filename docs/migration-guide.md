@@ -26,3 +26,20 @@ It needs `MONGODB_URI` (from `.env.local`). It fills `passCount`, `failCount`, `
 ## Rollback
 
 Nothing is removed, so there is nothing to undo in the data. See the rollback note in [deployment.md](deployment.md) for the one behavioural difference (revoked links on old code).
+
+# Phase 2 part A: lead statuses, prospects, follow-ups
+
+New collections `prospects`, `communications` and `followups` are created on first write. The lead status set grows to `new, contacted, replied, qualified, proposal_sent, negotiation, won, lost`. Existing statuses stay valid and are never rewritten. The app works on old leads without running anything.
+
+```bash
+npm run migrate-lead-statuses              # dry run (default): prints counts, writes nothing
+npm run migrate-lead-statuses -- --apply   # writes
+```
+
+It adds `source: "enquiry"` and a one-entry `statusHistory` (current status, the lead's `createdAt`, note "Recorded by migration") to leads that lack them. It repeats the "is missing" condition in each update, so a value written meanwhile is never overwritten, and a lead with a status outside the known set is listed and left alone. A second run changes nothing (covered by tests on legacy-shaped documents).
+
+Before `--apply`: take a `mongodump`. Only the owner runs it.
+
+Rollback: old code ignores the new fields. A lead moved to `qualified`, `proposal_sent` or `negotiation` would fail validation if edited by pre-phase-2 code, so move such leads back to a status the old code knows before rolling back the app.
+
+Notification preferences gained two keys, `follow_up_due` and `follow_up_overdue`. The settings form saves all eight; an older client that sends six is rejected with 400 until it reloads.

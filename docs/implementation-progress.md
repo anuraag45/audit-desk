@@ -111,6 +111,45 @@ Docs written: README updates and `docs/{architecture,database,api,user-guide,sec
 
 Still open: task 1.20 on Firefox and WebKit.
 
+## Phase 2 progress log
+
+### FEAT-006: prospects, lead pipeline, follow-ups (2026-12-31, branch `feature/phase-2-client-acquisition`, stacked on phase 1 head `fb8d2e3`)
+
+Built (spec tasks 2.5, 2.6 and 2.12 complete; 2.1, 2.4, 2.10, 2.13, 2.17 and 2.18 partly, see `tasks.md`):
+
+- Models `Prospect`, `Communication`, `FollowUp`; `Lead` extended and backward compatible; two notification types (`follow_up_due`, `follow_up_overdue`).
+- Services in `src/lib/services/{prospects,leads,followups,communications}.ts`, Zod schemas in `src/lib/schemas-crm.ts`, constants shared with the browser in `src/lib/crm-constants.ts`.
+- APIs: prospects (list, create, edit, archive, delete, from audit, convert), leads (manual create, detail, delete, merge with preview, summary), follow-ups (create, list by view, complete, snooze, reschedule, cancel), communications.
+- Pages: `/dashboard/prospects`, `/new`, `/[id]`; `/dashboard/leads` (list, table, board views, summary, add lead), `/dashboard/leads/[id]`; `/dashboard/follow-ups`. "Save as prospect" on the audit detail page. Nav shows Prospects and Follow-ups.
+- Overview: prospects, active leads, people in pipeline, leads by all eight statuses, overdue and due-today follow-ups, next five upcoming follow-ups.
+- Enquiry route also writes an inbound "Enquiry received" communication. Response unchanged.
+- `scripts/migrate-lead-statuses.ts` (dry run default, idempotent, never overwrites).
+
+Decisions:
+
+| Decision | Reason |
+|---|---|
+| Duplicate prospect on email, domain or phone is a 409 with a "Create anyway" option | The spec text says "blocks" and "warns" in different places; one rule that can be overridden is safe and simple. |
+| The name and email of an enquiry lead cannot be edited | They are what the visitor submitted; the existing PATCH test also requires a 400 for email. |
+| Snooze counts from the later of now and the current due time | A snooze must never move a follow-up earlier. |
+| A wall time skipped by daylight saving resolves to just after the jump; a repeated time to its first occurrence | A reminder must never fire earlier than asked. |
+| Follow-up "Today" is the rest of today in the agency zone, Overdue is anything before now | The four open views never overlap. |
+| Board drag and drop is an extra over the "Move to" select | Keyboard users never need it. |
+| Notification preference schema now needs eight keys | New types must be switchable like the others. One existing test line was updated for this (`tests/api/settings.test.ts`, the expected preference object). |
+
+Results (this feature):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 52 files, 673 tests passed (584 before this feature) |
+| `npm run build` | compiled successfully |
+| `npm run test:e2e` (Chromium, whole suite) | 80 passed, 2 skipped, 0 failed |
+| New e2e specs | `95-prospects`, `96-leads`, `97-follow-ups`: flows plus axe and overflow at 360, 768, 1280 px on every new page |
+| Firefox, WebKit | not run (cannot launch here) |
+
+Not done in FEAT-006 (remaining phase 2 tasks): outreach drafts and Gemini (2.7 to 2.9, 2.11), templates (2.14), suppression list, opt-out and erase actions (2.2, parts of 2.4 and 2.10), CSV (2.15), report analytics (2.16), nav badge for follow-ups, `EmailTemplate`, `OutreachDraft`, `Suppression`, `ReportView` models, Lighthouse for the new pages. Do-not-contact is enforced on the prospect status only: follow-up creation, outbound communication and conversion are refused, and open follow-ups are cancelled.
+
 ## What already satisfies requirements (no rebuild)
 
 Admin auth and session cookie, `requireSession()` on private routes, the SSRF-safe fetcher, the five checks with `pass/fail/unknown`, live streamed audits, PageSpeed with a separate speed state, stored screenshots and X-ray viewer, journey, fix plans, server rendered `noindex` public report with print styles, enquiry to lead, lead list and notes, Gemini drafts for existing leads, rate limiter, QA scripts. Each spec lists exactly which requirement each of these supports (section 0 of each `requirements.md`).

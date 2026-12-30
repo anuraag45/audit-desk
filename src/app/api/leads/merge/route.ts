@@ -15,5 +15,5 @@ export async function POST(req: Request) {
   await connectDb();
   const preview = new URL(req.url).searchParams.get("preview") === "1";
   const res = await mergeLeads({ ...body.data, preview });
-  return res.ok ? NextResponse.json({ preview, fields: res.fields, moves: res.moves }) : NextResponse.json({ error: res.error }, { status: res.status });
+  return res.ok ? NextResponse.json({ preview, fields: res.fields, moves: res.moves, needsValueChoice: res.needsValueChoice }) : NextResponse.json({ error: res.error }, { status: res.status });
 }

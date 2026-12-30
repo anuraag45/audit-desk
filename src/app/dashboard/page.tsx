@@ -110,7 +110,7 @@ async function LeadGroup({ range, retryHref }: Ctx) {
         Leads
       </h2>
       <p className="text-sm text-ink-soft">Enquiries from public reports. These are separate from the audit counts above and are not added to them.</p>
-      <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
+      <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <Metric label="Leads in range" value={m.total} definition={DEF.leads} />
         <Metric label="New" value={m.new} definition={DEF.new} />
         <Metric label="Contacted" value={m.contacted} definition={DEF.contacted} />
@@ -151,7 +151,7 @@ async function PipelineGroup({ range, retryHref }: Ctx) {
       <p className="text-sm text-ink-soft">A prospect that became a lead is counted once, as the lead.</p>
       <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Metric label="Prospects" value={r.prospects} definition={DEF.prospects} />
-        <Metric label="Leads (active)" value={r.leads} definition={DEF.leads} />
+        <Metric label="Active leads" value={r.leads} definition={DEF.leads} />
         <Metric label="In pipeline" value={r.pipeline} note={`${r.prospects} prospects + ${r.leads} leads`} definition={DEF.pipeline} />
       </ul>
       {r.prospects === 0 && (
