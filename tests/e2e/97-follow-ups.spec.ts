@@ -133,6 +133,7 @@ test("Schedule next after completing creates the next follow-up, and the nav bad
   await expect(page.getByText("Next follow-up scheduled.").first()).toBeVisible();
   const list = await (await request.get(`/api/prospects/${prospectId}`)).json();
   expect(list.nextFollowUpAt).toBeTruthy();
+  await page.waitForLoadState("networkidle");
   await page.goto("/dashboard/prospects/" + prospectId);
   await expect(page.getByText("Second touch")).toBeVisible();
   // Nothing is overdue or due today any more, so no badge.
