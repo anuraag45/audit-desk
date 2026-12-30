@@ -96,6 +96,8 @@ auditSchema.pre("validate", function () {
 });
 
 // INDEX slug (unique): public report lookup by slug, and guarantees no two audits share a link.
+// INDEX share.expiresAt (sparse): the bounded "report expiring soon" notification lookup.
+auditSchema.index({ "share.expiresAt": 1 }, { sparse: true });
 // INDEX createdAt desc: dashboard lists newest audits first without an in-memory sort.
 auditSchema.index({ createdAt: -1 });
 // INDEX {archivedAt, createdAt:-1}: default list and Overview (active audits, newest first).

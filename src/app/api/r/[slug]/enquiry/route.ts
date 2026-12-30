@@ -4,6 +4,7 @@ import { connectDb } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { enquirySchema, slugSchema } from "@/lib/schemas";
 import { logActivity } from "@/lib/activity";
+import { createNotification } from "@/lib/notifications";
 import { isPubliclyVisible } from "@/lib/share";
 import { Audit } from "@/models/Audit";
 import { Lead } from "@/models/Lead";
@@ -28,5 +29,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
   const lead = await Lead.create({ auditId: audit._id, contactName: body.data.contactName, email: body.data.email, checkIds: body.data.checkIds });
   await logActivity({ action: "lead.created", targetType: "lead", targetId: String(lead._id), summary: "New enquiry from a public report" });
+  await createNotification({
+    type: "new_lead",
+    title: "New enquiry from a public report",
+    body: "A visitor asked for help from a shared report.",
+    href: "/dashboard/leads",
+    dedupeKey: `enquiry:${lead._id}`,
+  });
   return NextResponse.json({ ok: true }, { status: 201 });
 }

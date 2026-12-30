@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { requireSession, tooMany } from "@/lib/api";
 import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
+import { recordApiEvent } from "@/lib/api-events";
+import { createNotification } from "@/lib/notifications";
 import { buildPrompt, generateDraft } from "@/lib/gemini";
 import { rateLimit } from "@/lib/rate-limit";
 import { objectIdSchema } from "@/lib/schemas";
@@ -38,6 +40,15 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const prompt = buildPrompt({ businessName: audit.businessName, contactName: lead.contactName, checks: audit.checks, requestedIds: lead.checkIds });
 
   const result = await generateDraft(prompt, { apiKey });
+  await recordApiEvent({ provider: "gemini", ok: result.state === "ok", reason: result.state === "error" ? result.reason : "", secrets: [apiKey] });
+  if (result.state === "error")
+    await createNotification({
+      type: "gemini_failed",
+      title: "Gemini draft failed",
+      body: result.reason,
+      href: "/dashboard/settings/health",
+      dedupeKey: `gemini_failed:${new Date().toISOString().slice(0, 13)}`,
+    });
   if (result.state === "ok") return NextResponse.json({ state: "ok", draft: result.draft });
   return NextResponse.json({ state: "error", error: result.state === "error" ? result.reason : "Draft failed" }, { status: 502 });
 }

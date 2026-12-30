@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { tooMany } from "@/lib/api";
 import { logActivity } from "@/lib/activity";
+import { createNotification } from "@/lib/notifications";
 import { runAuditWithEvents, type AuditEvent } from "@/lib/audit-runner";
 import { rateLimit } from "@/lib/rate-limit";
 import { Audit } from "@/models/Audit";
@@ -27,8 +28,23 @@ export async function createAuditResponse(req: Request, userId: string, input: I
       status: "complete",
     });
     await logActivity({ action: "audit.created", targetType: "audit", targetId: String(created._id), summary: `Audit created for ${created.businessName}` });
+    await createNotification({
+      type: "audit_complete",
+      title: `Audit completed: ${created.businessName}`,
+      href: `/dashboard/audits/${created._id}`,
+      dedupeKey: `audit_complete:${created._id}`,
+    });
     return created;
   };
+  // One failure notice per site and hour, so a retry loop cannot flood the list.
+  const notifyFailed = () =>
+    createNotification({
+      type: "audit_failed",
+      title: `Audit failed: ${input.businessName}`,
+      body: "The audit could not be saved. Try again from New audit.",
+      href: "/dashboard/audits/new",
+      dedupeKey: `audit_failed:${input.url.slice(0, 200)}:${new Date().toISOString().slice(0, 13)}`,
+    });
 
   // Streaming mode: one JSON event per line, written as each real fetch/check starts and ends.
   if (req.headers.get("accept")?.includes("application/x-ndjson")) {
@@ -49,6 +65,7 @@ export async function createAuditResponse(req: Request, userId: string, input: I
           send({ type: "done", id: String(audit._id), slug: audit.slug });
         } catch (err) {
           console.error("POST /api/audits (stream) failed", err);
+          await notifyFailed();
           send({ type: "error", message: "Could not create the audit." });
         }
         if (open) controller.close();
@@ -57,6 +74,12 @@ export async function createAuditResponse(req: Request, userId: string, input: I
     return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store, no-transform" } });
   }
 
-  const audit = await save(() => {});
+  let audit;
+  try {
+    audit = await save(() => {});
+  } catch (err) {
+    await notifyFailed();
+    throw err;
+  }
   return NextResponse.json({ id: String(audit._id), slug: audit.slug }, { status: 201 });
 }

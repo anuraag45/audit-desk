@@ -94,3 +94,98 @@ export const auditBulkSchema = z
   .strict();
 
 export const duplicateQuerySchema = z.object({ url: z.string().trim().min(1).max(2048) });
+
+// ---- sharing (phase 1) ----
+export const sharePatchSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    // ISO date-time, or null to clear the expiry.
+    expiresAt: z.union([z.iso.datetime({ offset: true }), z.null()]).optional(),
+  })
+  .strict()
+  .refine((v) => v.enabled !== undefined || v.expiresAt !== undefined, { message: "Nothing to update" });
+export const shareActionSchema = z.object({ action: z.enum(["regenerate", "revoke"]) }).strict();
+
+// ---- settings (phase 1) ----
+const plain = (max: number) => z.string().trim().max(max);
+const optionalEmail = z.union([z.literal(""), z.string().trim().email().max(254)]);
+const optionalHttpUrl = z.union([
+  z.literal(""),
+  z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((v) => {
+      try {
+        const u = new URL(v);
+        return (u.protocol === "https:" || u.protocol === "http:") && !u.username && !u.password;
+      } catch {
+        return false;
+      }
+    }, "Use a full address starting with http:// or https://"),
+]);
+const phone = z.union([z.literal(""), z.string().trim().max(40).regex(/^[0-9+()\-.\s]{3,40}$/, "Use digits and + ( ) - . only")]);
+
+export const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "INR", "AED", "SGD", "ZAR", "CHF", "SEK", "NOK", "DKK", "JPY", "BRL", "MXN"] as const;
+
+export const agencySettingsSchema = z
+  .object({
+    name: plain(120),
+    contactPerson: plain(120),
+    email: optionalEmail,
+    phone,
+    whatsapp: phone,
+    website: optionalHttpUrl,
+    address: plain(300),
+    signature: z.string().max(500),
+    currency: z.enum(CURRENCIES),
+    timeZone: z
+      .string()
+      .max(64)
+      .refine((tz) => {
+        try {
+          new Intl.DateTimeFormat("en", { timeZone: tz });
+          return true;
+        } catch {
+          return false;
+        }
+      }, "Unknown time zone"),
+  })
+  .strict();
+
+const colour = z.union([z.literal(""), z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #006f86")]);
+export const brandingSettingsSchema = z
+  .object({
+    primaryColor: colour,
+    secondaryColor: colour,
+    displayName: plain(120),
+    contactLines: z.array(plain(120)).max(5),
+    footer: plain(500),
+    introduction: plain(1000),
+    ctaLabel: plain(60),
+    ctaUrl: optionalHttpUrl,
+  })
+  .strict();
+
+export const accountPatchSchema = z.object({ displayName: z.string().trim().max(60) }).strict();
+export const passwordChangeSchema = z
+  .object({ currentPassword: z.string().min(1).max(200), newPassword: z.string().max(200), confirmPassword: z.string().max(200) })
+  .strict();
+
+export const notificationPrefsSchema = z
+  .object({
+    new_lead: z.boolean(),
+    audit_complete: z.boolean(),
+    audit_failed: z.boolean(),
+    speed_failed: z.boolean(),
+    gemini_failed: z.boolean(),
+    report_expiring: z.boolean(),
+  })
+  .strict();
+export const notificationReadSchema = z.union([z.object({ id: objectIdSchema }).strict(), z.object({ all: z.literal(true) }).strict()]);
+export const notificationListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(10000).catch(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).catch(20).default(20),
+  unread: z.enum(["1"]).optional().catch(undefined),
+});
+export const healthTestSchema = z.object({ provider: z.enum(["pagespeed", "gemini"]) }).strict();
