@@ -11,6 +11,7 @@
     "test": "vitest run",
     "reset-admin-password": "tsx --env-file=.env.local scripts/reset-admin-password.ts",
     "migrate-phase1": "tsx --env-file=.env.local scripts/migrate-phase1.ts",
+    "migrate-lead-statuses": "tsx --env-file=.env.local scripts/migrate-lead-statuses.ts",
     "seed-admin": "tsx --env-file=.env.local scripts/seed-admin.ts",
     "dev-seed-xray-demo": "tsx --env-file=.env.local scripts/dev-seed-xray-demo.ts",
     "qa:report": "node scripts/report-qa.mjs",

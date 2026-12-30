@@ -1,10 +1,23 @@
 import { NextResponse } from "next/server";
 import { requireSameOrigin, requireSession } from "@/lib/api";
 import { connectDb } from "@/lib/db";
-import { leadPatchSchema, objectIdSchema } from "@/lib/schemas";
-import { Lead } from "@/models/Lead";
+import { objectIdSchema } from "@/lib/schemas";
+import { leadDeleteSchema, leadPatchFullSchema } from "@/lib/schemas-crm";
+import { deleteLead, getLead, updateLead } from "@/lib/services/leads";
 
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+type Ctx = { params: Promise<{ id: string }> };
+
+export async function GET(_req: Request, { params }: Ctx) {
+  const { denied } = await requireSession();
+  if (denied) return denied;
+  const id = objectIdSchema.safeParse((await params).id);
+  if (!id.success) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+  await connectDb();
+  const lead = await getLead(id.data);
+  return lead ? NextResponse.json(lead) : NextResponse.json({ error: "Not found" }, { status: 404 });
+}
+
+export async function PATCH(req: Request, { params }: Ctx) {
   const { denied } = await requireSession();
   if (denied) return denied;
   const forbidden = requireSameOrigin(req);
@@ -12,12 +25,28 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const id = objectIdSchema.safeParse((await params).id);
   if (!id.success) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
-  const body = leadPatchSchema.safeParse(await req.json().catch(() => null));
+  const body = leadPatchFullSchema.safeParse(await req.json().catch(() => null));
   if (!body.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
   await connectDb();
-  // $set only the validated fields (strict schema rejects anything else).
-  const lead = await Lead.findByIdAndUpdate(id.data, { $set: body.data }, { returnDocument: "after" }).lean();
-  if (!lead) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json({ id: String(lead._id), status: lead.status, notes: lead.notes });
+  const res = await updateLead(id.data, body.data);
+  if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
+  const { lead } = res;
+  // id, status and notes are what the original endpoint returned; the rest is additive.
+  return NextResponse.json({ id: lead.id, status: lead.status, notes: lead.notes, lead });
+}
+
+// Permanent delete: archived leads only, name typed, refused while communications or follow-ups remain.
+export async function DELETE(req: Request, { params }: Ctx) {
+  const { denied } = await requireSession();
+  if (denied) return denied;
+  const forbidden = requireSameOrigin(req);
+  if (forbidden) return forbidden;
+  const id = objectIdSchema.safeParse((await params).id);
+  if (!id.success) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+  const body = leadDeleteSchema.safeParse(await req.json().catch(() => null));
+  if (!body.success) return NextResponse.json({ error: "Type the name to confirm." }, { status: 400 });
+  await connectDb();
+  const res = await deleteLead(id.data, body.data.confirmName);
+  return res.ok ? new Response(null, { status: 204 }) : NextResponse.json({ error: res.error }, { status: res.status });
 }

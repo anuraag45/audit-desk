@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/api";
+import { requireSameOrigin, requireSession } from "@/lib/api";
 import { connectDb } from "@/lib/db";
 import { leadsQuerySchema } from "@/lib/schemas";
-import { Audit } from "@/models/Audit";
-import { Lead } from "@/models/Lead";
+import { leadCreateSchema } from "@/lib/schemas-crm";
+import { createManualLead, listLeads } from "@/lib/services/leads";
 
 export async function GET(req: Request) {
   const { denied } = await requireSession();
@@ -13,28 +13,21 @@ export async function GET(req: Request) {
   if (!q.success) return NextResponse.json({ error: "Invalid query" }, { status: 400 });
 
   await connectDb();
-  // With a status filter this is served by the {status, createdAt:-1} index; newest first.
-  const leads = await Lead.find(q.data.status ? { status: q.data.status } : {})
-    .sort({ createdAt: -1 })
-    .limit(q.data.limit)
-    .lean();
-  // Attach the business name and report slug so the list needs no second round trip.
-  const audits = await Audit.find({ _id: { $in: leads.map((l) => l.auditId) } })
-    .select("businessName slug")
-    .lean();
-  const byId = new Map(audits.map((a) => [String(a._id), a]));
-  return NextResponse.json({
-    leads: leads.map((l) => ({
-      id: String(l._id),
-      auditId: String(l.auditId),
-      businessName: byId.get(String(l.auditId))?.businessName ?? null,
-      slug: byId.get(String(l.auditId))?.slug ?? null,
-      contactName: l.contactName,
-      email: l.email,
-      checkIds: l.checkIds,
-      status: l.status,
-      notes: l.notes,
-      createdAt: l.createdAt,
-    })),
-  });
+  // Newest first. With a status filter this is served by the {status, createdAt:-1} index. The business
+  // name and report slug are attached so the list needs no second round trip. Archived leads are hidden
+  // unless asked for (?archived=archived|all).
+  return NextResponse.json({ leads: await listLeads(q.data) });
+}
+
+// Manual lead (a business the owner met or was referred to). Enquiry leads are only created by the public form.
+export async function POST(req: Request) {
+  const { denied } = await requireSession();
+  if (denied) return denied;
+  const forbidden = requireSameOrigin(req);
+  if (forbidden) return forbidden;
+  const body = leadCreateSchema.safeParse(await req.json().catch(() => null));
+  if (!body.success) return NextResponse.json({ error: "Invalid input", issues: body.error.issues.map((i) => i.message) }, { status: 400 });
+  await connectDb();
+  const res = await createManualLead(body.data);
+  return res.ok ? NextResponse.json({ id: res.id }, { status: 201 }) : NextResponse.json({ error: res.error }, { status: res.status });
 }

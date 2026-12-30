@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { urlSchema } from "@/lib/fetcher/validate-url";
 import { CHECK_IDS } from "@/lib/report/check-ids";
+import { LEAD_SOURCES, LEAD_STATUSES } from "@/lib/crm-constants";
 
 // Every external input is parsed with Zod before use. Max lengths stop huge payloads
 // (bcrypt also only reads the first 72 bytes).
@@ -39,11 +40,17 @@ export const enquirySchema = z.object({
 });
 
 // ---- leads ----
-export const LEAD_STATUS_VALUES = ["new", "contacted", "replied", "won", "lost"] as const;
+// Superset of the original five statuses (new, contacted, replied, won, lost): old documents stay valid.
+export const LEAD_STATUS_VALUES = LEAD_STATUSES;
 
 export const leadsQuerySchema = z.object({
   status: z.enum(LEAD_STATUS_VALUES).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
+  // Phase 2 filters. Defaults keep the old behaviour except that archived leads are hidden.
+  source: z.enum(LEAD_SOURCES).optional(),
+  archived: z.enum(["active", "archived", "all"]).default("active"),
+  hasValue: z.enum(["yes"]).optional(),
+  q: z.string().trim().max(100).default(""),
 });
 
 // At least one field, so an empty PATCH is a 400 and not a silent no-op.
@@ -180,6 +187,8 @@ export const notificationPrefsSchema = z
     speed_failed: z.boolean(),
     gemini_failed: z.boolean(),
     report_expiring: z.boolean(),
+    follow_up_due: z.boolean(),
+    follow_up_overdue: z.boolean(),
   })
   .strict();
 export const notificationReadSchema = z.union([z.object({ id: objectIdSchema }).strict(), z.object({ all: z.literal(true) }).strict()]);

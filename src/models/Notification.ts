@@ -7,6 +7,8 @@ export const NOTIFICATION_TYPES = [
   "speed_failed",
   "gemini_failed",
   "report_expiring",
+  "follow_up_due",
+  "follow_up_overdue",
 ] as const;
 
 const notificationSchema = new Schema(
