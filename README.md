@@ -1,5 +1,7 @@
 # audit-desk
 
+[Live app](https://audit-desk-ecru.vercel.app/login) · [Public Woodland report](https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ) · [Clinic evidence](docs/real-site-runs.md)
+
 Internal tool for a small web-services business. Staff enter a dental clinic's website, the app runs five checks, saves the audit and produces a public, unguessable, print-friendly report link. The clinic can send an enquiry. Staff manage leads and can generate an outreach **draft** (never sent automatically).
 
 Stack: Next.js 16 (App Router, request-time report rendering), React 19, TypeScript strict, Mongoose 9 / MongoDB, Zod 4, jose (JWT), bcryptjs, parse5, Tailwind 4, Vitest.
@@ -87,15 +89,15 @@ flowchart LR
 
 The report shows a phone screenshot with a draggable divider (plain page on the left; on the right the same image as a greyscale negative with outlines of the elements PageSpeed Insights pointed at) only when a screenshot was really stored with the audit (`Audit.psi`, see `src/lib/psi.ts`). Otherwise there is no viewer and the Findings list is the primary list.
 
-- Positions come only from Lighthouse `boundingRect` values of whitelisted audits (`src/lib/report/xray.ts`), divided by the full-page screenshot size. Only failed checks get a numbered pin. A failed check without a position goes to the "Not found on the page" tray. A check that could not be verified never gets a pin, even if Lighthouse returned an element rectangle for it; it is listed under "Could not verify". Nothing is invented or defaulted. The "final-screenshot" has no coordinates, so with only that image nothing is pinned.
+- Match each supported audit node by `lhId` to the full-page screenshot coordinates. Use its audit rectangle only as a fallback. Group identical targets, skip oversized page wrappers and iframe targets, and number only failures. A final-only screenshot carries no reliable geometry.
 - The image is served by `GET /r/[slug]/screenshot?kind=full|final` (jpeg, png and webp only, never svg). The report page drops the base64 inside MongoDB and keeps two flags.
-- PSI field verification: field names were read from the Lighthouse result types (`lhr.d.ts` in Lighthouse 13.9.1: `lighthouseResult.fullPageScreenshot` is `{screenshot: {data, width, height}, nodes: Record<lhId, Rect>}`; older Lighthouse put the same object in `audits['full-page-screenshot'].details`, and `src/lib/psi.ts` reads both; audit node items carry `lhId` and `boundingRect`), not from the PSI reference page, which lists `audits.(key).details` as freeform. **Live PSI output could not be confirmed: there is no `PAGESPEED_API_KEY` and keyless PSI returns HTTP 429.** The shape was checked against a real local Lighthouse 13.9.1 run (`docs/lighthouse/report-mobile.json`).
+- The [saved PSI v5 mobile response](tests/fixtures/woodland-psi-mobile.json) includes the returned screenshot, node map and relevant audits. The [API reference](https://developers.google.com/speed/docs/insights/v5/reference/pagespeedapi/runpagespeed) leaves audit details open-ended. Compare [Lighthouse result types](https://github.com/GoogleChrome/lighthouse/blob/main/types/lhr/lhr.d.ts) and [node types](https://github.com/GoogleChrome/lighthouse/blob/main/types/lhr/audit-details.d.ts).
 - Motion: `motion/mini` `animate` (WAAPI) sweeps the divider in once, when the viewer first scrolls into view, unless `prefers-reduced-motion: reduce` is set (then it starts at rest). Keyboard or pointer input on the divider handle stops the sweep; input elsewhere on the page does not.
-- **How the X-ray was exercised: only with a local dev fixture.** `npm run dev-seed-xray-demo` (guard: `scripts/dev-seed-xray-demo.ts` parses `MONGODB_URI` and refuses unless every host is `127.0.0.1`, `localhost` or `::1`; `mongodb+srv://` is always refused; the app never imports the script) inserts "DEV DEMO (local Lighthouse run of this app, not a clinic)" built from the real Lighthouse file above, with the real check functions. That run's speed check passes, so no pin appears by default. `npm run dev-seed-xray-demo -- --pretend-speed-fails` overwrites only the speed status with "fail" and labels the evidence "DEV DEMO OVERRIDE", to look at a pin. No real clinic screenshot has been seen.
+- The three production reports supplied ten visible pins. [Coordinate checks and visual review](docs/real-site-runs.md) cover all ten. The older demo is for local QA only.
 
 ## Report design decisions
 
-The report combines the two mockups in `docs/design/` (reasons in `docs/design/critique.md`): mockup B's heavy headline, rectangular status chips and vertical path, and mockup A's mobile order (verdict, then the X-ray right away, then the path, then the fix plan). Two surfaces: a near-black viewing surface for the X-ray, a warm off-white reading surface for everything else. The report is intentionally not auto dark mode, so print and screen look the same.
+The report combines the two mockups in `docs/design/` (reasons in `docs/design/critique.md`): mockup B's heavy headline, rectangular status chips and vertical path, and mockup A's mobile order (verdict, then the X-ray right away, then the path, then the fix plan). Two surfaces: a near-black viewing surface for the X-ray, a warm off-white reading surface for everything else. Print uses a white background and a separate screenshot strip for each pin.
 
 - **One accent colour: teal.** `#006f86` on the off-white paper (4.91:1; the mockup's `#00778f` was only 4.41:1 and failed AA), `#4fd0ea` on the near-black X-ray surface (10.77:1). Same hue, two tones, because one tone cannot pass contrast on both surfaces. It marks the X-ray (outlines, pins, divider), the one call to action ("Send my enquiry", white on teal 5.80:1) and focus rings. Links, ticked checkboxes and "Show details" are ink, so the accent points at the X-ray. Status colours (red, green, grey, brown-amber) are not accents: they always come with an icon, a word and a border style.
 - **One font pairing: Bricolage Grotesque (display, 500 and 800) + IBM Plex Sans (body, 400/500/600)**, loaded with `next/font/google` (self-hosted at build time, `display: swap`). Bricolage at 800 with tight tracking makes the headline a sentence a clinic owner reads in one go. Plex Sans is a plain, technical-looking text face that stays readable at 14 px in the evidence text.
@@ -120,7 +122,7 @@ Versions and licences were read from each package's `package.json` in `node_modu
 
 **Magic UI is not used.** Number Ticker would be motion on page load with no explanatory purpose (the report shows no scores to count). Border Beam (a moving glow) and Blur Fade (a fade-in entrance) are excluded by the brief. Details and the measured candidates: `docs/design/outside-code.md`.
 
-## Bundle cost (measured)
+## Bundle cost (earlier local design pass)
 
 Next.js 16.5.3 `next build` no longer prints a "First Load JS" column (the route table shows only `◐ /r/[slug]`), so the cost was measured from the real production build instead:
 
@@ -142,7 +144,7 @@ Full method and files: `docs/lighthouse.md`.
 
 SEO is below 90 only because of `is-crawlable`: report pages are `noindex` on purpose. The first run of the X-ray demo on mobile scored Performance 91 with CLS 0.175; the cause was `main` shrinking around the loading text, fixed with `w-full` (CLS now 0.015).
 
-## Screenshots
+## Earlier local screenshots
 
 All in `docs/screenshots/` (360 px and 1280 px, production build, test data or the labelled dev demo). Review and before/after: `docs/design/final-critique.md`.
 
@@ -161,16 +163,20 @@ Also in the folder: `state-allpass-*`, `state-fail-{search,land,trust,book,all}-
 
 ## Verification
 
-The December 29 UTC run used a production build on loopback, a local MongoDB server and the real clinic sites. All 386 tests passed across 29 files. Login, a streamed scan, a failed PageSpeed request, a new enquiry, the New and Won dashboard filters and a real Gemini draft were exercised. Nothing was sent. The deployed URL, production screenshots and live Lighthouse scores are pending.
+On December 30, 2026 the production app used Vercel Hobby, MongoDB Atlas Free and the PageSpeed Insights v5 mobile API. Typecheck, lint, 388 tests across 29 files and the production build passed. The deployed dashboard streamed three scans. All three finished their separate speed requests. A controlled enquiry appeared under New and disappeared under Won. Gemini generated an editable draft from the failed checks. No email was sent.
 
-| Local Woodland report | Performance | Accessibility |
+| [Live Woodland report](docs/lighthouse.md) | Performance | Accessibility |
 |---|---:|---:|
-| Mobile | 99 | 100 |
+| Mobile | 98 | 100 |
 | Desktop | 100 | 100 |
 
-[Raw measurements](docs/lighthouse.md) and [clinic verification sheets](docs/real-site-runs.md) distinguish the local runs from future production evidence.
+### Production screenshots
 
-### Reproduce the browser checks
+[360 px](docs/screenshots/woodland-live-360.png) · [1280 px](docs/screenshots/woodland-live-1280.png) · [360 px without JS](docs/screenshots/woodland-live-360-nojs.png) · [1280 px without JS](docs/screenshots/woodland-live-1280-nojs.png)
+
+The first mobile capture left a single word on the final headline line. The revised headline balances the lines and the summary names the checks to review. The desktop view keeps the screenshot next to the journey. Woodland’s hero previously hid pin 1 behind a duplicate marker. One pin now carries both labels. The printed report uses detail strips, reducing Woodland from 19 pages in the original automated PDF to four in Chrome’s print dialog.
+
+### Reproduce### Reproduce the browser checks
 
 Install Node 24, run `npm ci`, then `npx playwright install chromium firefox`. Start a built app with `npm start` or use a deployment. Replace the URL arguments below with your trusted app origin and a saved report URL.
 
@@ -189,11 +195,12 @@ npm run qa:lighthouse -- https://YOUR-APP/r/SLUG
 
 | Check | Status | What to verify |
 |---|---|---|
-| Firefox | Done locally with Playwright, no X-ray | Both widths, JS on and off, no overflow, expand a stop, axe. Repeat the scan and divider on production. |
+| Firefox | Done on production using Playwright | 360 and 1280 px, JS on/off, keyboard divider, expanded stops, overflow and axe. Chromium also passed an emulated touch drag. |
 | Safari | Not done | Watch the scan rows arrive, open all four stops, check the fix plan and zoom to 200%. |
-| NVDA or VoiceOver | Not done | Tab to the divider, confirm name and percentage after arrows and Home/End. Expand each stop and listen for its state. Toggle a fix and check the selection count and form labels. |
+| Windows Narrator | Partial | The slider announced a 60/40 split after Right Arrow. The journey region was spoken and Enter opened Land. Full spoken stop states and the fix plan still need review. |
+| NVDA or VoiceOver | Not done | Check divider percentages with arrows and Home/End. Expand each stop, listen for status, toggle a fix and verify the count and form labels. |
 | Real phone | Not done | Drag both ways, scroll beside the handle, rotate, tap a pin and verify its linked stop. |
-| Print dialog | Not done | Open Ctrl/Cmd+P, inspect A4 and Letter, check all four steps and fixes, hidden controls and unclipped screenshots. Chromium PDF generation alone was tested. |
+| Chrome print dialog | Done | Saved a four-page PDF and inspected each page. All steps, pinned details, findings and fix list were present. The enquiry form was hidden. |
 
 ## Wording policy
 
@@ -216,19 +223,20 @@ npm run qa:lighthouse -- https://YOUR-APP/r/SLUG
 - The crawler reads server HTML only. JS-rendered content (chat widgets, booking tools) may be missed.
 - The crawl check does not read the `X-Robots-Tag` response header of the audited page (the evidence text says so).
 - The contact check counts a link with text like "request an appointment" as a booking link even if it only leads to a contact page (candidate false positive, see `docs/real-site-runs.md`).
-- Keyless PageSpeed returned HTTP 429 on every attempt in the real-site run. Real PSI response field names are unverified until a key is set (test fixtures are hand-built from the docs).
+- Keyless PageSpeed returned HTTP 429. The keyed production runs succeeded. Existing protected check fixtures remain unchanged. The PSI parser test uses a trimmed real Google response.
 - Gemini 3.5 Flash-Lite returned a real draft. Human review is required. A combined title and description recommendation can mention both fields when only one failed.
 - Reports render without JavaScript. The interactive divider, enquiries and automatic speed refresh need JavaScript. Screenshot requests reaching the server share a 30 per minute limit per client IP.
 - Rate limiting is a fixed window per key in Mongo. IPs come from `x-forwarded-for`, which is only trustworthy behind a proxy such as Vercel.
-- Lighthouse was run on localhost only (see `docs/lighthouse.md`).
+- Lighthouse scores are individual lab measurements of one report. Clinic speed scores measure the clinics themselves.
 
-### False positives under review
+### False-positive review
 
-| Site | Candidate | Status |
+| Site | Evidence | Assessment |
 |---|---|---|
-| DeLand Smiles and Batten Dental | Appointment link points to a contact page. A contact path alone does not establish online booking. | Pending manual review of the destination and any embedded scheduler. |
+| DeLand Smiles | Appointment link opens a contact page with a phone number. | Possible overstatement of online booking. |
+| Batten Dental | Appointment link opens a contact form. | Contact path verified. Direct scheduling unconfirmed. |
 
-No owner-confirmed false positives have been recorded. See the [per-site checklist](docs/real-site-runs.md).
+The detector accepts contact paths. The phrase “booking link” does not establish that a visitor can reserve a time. Owner confirmation is still open in the [per-site checklist](docs/real-site-runs.md).
 
 ## Docs
 
