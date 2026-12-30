@@ -90,6 +90,26 @@ describe("deleteAudit and the records that point at it", () => {
     expect(log!.summary).toMatch(/1 competitor audit/);
   });
 
+  it.each(["lead", "later audit", "contacted draft"])("keeps the family when a competitor has a %s", async (kind) => {
+    const a = await archived();
+    const rival = await archived({ competitorOf: a._id, competitorSlot: 1 });
+    if (kind === "lead") await Lead.create({ source: "manual", businessName: NAME, contactName: "Dr", email: "d@fixture.example.test", auditId: rival._id });
+    if (kind === "later audit") await archived({ previousAuditId: rival._id });
+    if (kind === "contacted draft") await OutreachDraft.collection.insertOne({ auditId: rival._id, status: "contacted" });
+    expect(await deleteAudit(String(a._id), NAME)).toMatchObject({ ok: false, status: 409 });
+    expect(await Audit.countDocuments({ _id: { $in: [a._id, rival._id] } })).toBe(2);
+    if (kind === "contacted draft") expect(await OutreachDraft.countDocuments()).toBe(1);
+  });
+
+  it("keeps cascade counts when a long URL is truncated", async () => {
+    const a = await archived({ url: "https://fixture.example.test/" + "a".repeat(250) });
+    await archived({ competitorOf: a._id, competitorSlot: 1 });
+    expect((await deleteAudit(String(a._id), NAME)).ok).toBe(true);
+    const log = await ActivityLog.findOne({ action: "audit.deleted" }).orFail();
+    expect(log.summary).toHaveLength(200);
+    expect(log.summary).toContain("1 competitor audit");
+  });
+
   it("refuses while a lead holds the audit as a merged one", async () => {
     const a = await archived();
     const other = await Audit.create({ url: "https://other.example.test/", businessName: "Other", status: "complete" });

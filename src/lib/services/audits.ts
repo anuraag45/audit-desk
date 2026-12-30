@@ -91,13 +91,16 @@ export async function deleteAudit(id: string, confirmName: string): Promise<Dele
   if (!audit.archivedAt) return { ok: false, status: 409, error: "Archive this audit before deleting it permanently." };
   if (confirmName.trim() !== audit.businessName) return { ok: false, status: 400, error: "The name you typed does not match." };
 
-  const leads = await Lead.countDocuments({ $or: [{ auditId: audit._id }, { linkedAuditIds: audit._id }] });
-  if (leads > 0) return { ok: false, status: 409, error: `${leads} lead${leads === 1 ? " is" : "s are"} linked. Keep this audit archived, or remove the leads first.` };
-  const chain = await Audit.countDocuments({ $or: [{ previousAuditId: audit._id }, { rootAuditId: audit._id }] });
-  if (chain > 0) return { ok: false, status: 409, error: "Later audits of this site build on this one. Keep it archived to preserve the history." };
-
   const competitors = await Audit.find({ competitorOf: audit._id }).select("_id").lean();
   const ids = [audit._id, ...competitors.map((c) => c._id)];
+  if (await OutreachDraft.exists({ auditId: { $in: ids }, $or: [{ status: "contacted" }, { contactedAt: { $ne: null } }] })) {
+    return { ok: false, status: 409, error: "Contacted outreach is linked to this audit or a competitor. Keep it archived to preserve contact history." };
+  }
+  const leads = await Lead.countDocuments({ $or: [{ auditId: { $in: ids } }, { linkedAuditIds: { $in: ids } }] });
+  if (leads > 0) return { ok: false, status: 409, error: `${leads} lead${leads === 1 ? " is" : "s are"} linked. Keep this audit archived, or remove the leads first.` };
+  const chain = await Audit.countDocuments({ $or: [{ previousAuditId: { $in: ids } }, { rootAuditId: { $in: ids } }] });
+  if (chain > 0) return { ok: false, status: 409, error: "Later audits of this site build on this one. Keep it archived to preserve the history." };
+
   const onlyAudit = { auditId: { $in: ids }, prospectId: { $exists: false }, leadId: { $exists: false } };
   const followUps = await FollowUp.countDocuments(onlyAudit);
   if (followUps > 0) return { ok: false, status: 409, error: `${followUps} follow-up${followUps === 1 ? " is" : "s are"} linked only to this audit. Complete or delete ${followUps === 1 ? "it" : "them"} first.` };
@@ -109,7 +112,7 @@ export async function deleteAudit(id: string, confirmName: string): Promise<Dele
     AuditPage.deleteMany({ auditId: { $in: ids } }),
     AuditRun.deleteMany({ auditId: { $in: ids } }),
     ReportView.deleteMany({ auditId: { $in: ids } }),
-    OutreachDraft.deleteMany({ auditId: { $in: ids } }),
+    OutreachDraft.deleteMany({ auditId: { $in: ids }, status: { $ne: "contacted" }, contactedAt: null }),
     BeforeAfterShare.deleteMany({ $or: [{ fromAuditId: { $in: ids } }, { toAuditId: { $in: ids } }] }),
   ]);
   await Audit.deleteMany({ _id: { $in: ids } });
@@ -125,7 +128,7 @@ export async function deleteAudit(id: string, confirmName: string): Promise<Dele
     action: "audit.deleted",
     targetType: "audit",
     targetId: String(audit._id),
-    summary: `Deleted audit ${audit.businessName} (${audit.url})${removed.length ? `. Also removed: ${removed.join(", ")}` : ""}`.slice(0, 200),
+    summary: `Deleted audit${removed.length ? ` and ${removed.join(", ")}` : ""}: ${audit.businessName} (${audit.url})`,
   });
   return { ok: true };
 }

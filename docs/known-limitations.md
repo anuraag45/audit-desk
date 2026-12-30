@@ -62,3 +62,5 @@ Sections were added per phase; later sections extend or replace earlier ones whe
 - The Audit Desk score is not comparable between audits with different coverage (for example when one has PageSpeed results and the other does not). The comparison page compares checks and metrics, not this score.
 - Audit Desk score, extended checks and crawl read server HTML only; content added by scripts may be missed and is reported as unknown, not absent.
 - Screen reader and real device testing were not done. WebKit is not Safari and emulation is not a real device.
+
+Activity summaries are redacted and limited to 200 UTF-16 code units. Audit deletion records removal counts first, followed by the business name and URL, which may be shortened. The action, target ID and timestamp are separate fields.
