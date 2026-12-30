@@ -38,3 +38,7 @@ Bundle cost: the report page ships little JavaScript; Lighthouse results are in 
 - Crawl: at most 10 pages, depth 2, 2 at a time, in 35 s steps inside the 60 s route limit; one `AuditPage` row per page, no screenshots stored per page.
 - Lighthouse mobile and desktop runs use the same PageSpeed quota as the speed test; scheduled runs respect `PSI_DAILY_BUDGET`.
 - Competitors: at most 3 per audit, enforced by a unique index.
+
+## Scheduled and partial runs
+
+Schedules repeat the source audit’s selected URLs using the bounded crawler. Other modes use the homepage. Only the homepage requests PageSpeed, subject to the existing quota guard. Review incomplete pages in the new audit and resume pending work there. [Vercel Hobby](https://vercel.com/docs/cron-jobs/usage-and-pricing) allows each cron job once daily with hour-level precision. Regenerating one section in Gemini mode consumes a full draft request.

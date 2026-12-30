@@ -350,3 +350,12 @@ The detector accepts contact paths. The phrase “booking link” does not estab
 - `docs/real-site-runs.md`: raw real-site audit output and curl cross-check.
 - `docs/lighthouse.md`: Lighthouse scores and screenshot notes. Screenshots in `docs/screenshots/`.
 - `docs/design/critique.md` (the two mockups), `docs/design/final-critique.md` (review of the built report, with before/after), `docs/design/outside-code.md` (outside code candidates and the decision).
+
+## Manual release checks for the stacked changes
+
+- [ ] **NVDA or VoiceOver — not done.** Check divider values, expand each journey stop and confirm the fix-plan count is announced.
+- [ ] **Safari — not done.** Open the report, expand stops and check the fix plan at 200% zoom.
+- [ ] **Phone — not done.** Drag both ways, rotate, scroll alongside the divider and tap a pin.
+- [ ] **Browser print dialog — not done.** Preview A4, save a PDF and check page breaks, findings and the hidden enquiry form.
+
+The earlier manual results above apply to earlier builds. See the [per-site verification lists](docs/real-site-runs.md#keyed-regression-and-manual-verification-lists).

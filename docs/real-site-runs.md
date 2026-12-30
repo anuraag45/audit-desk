@@ -195,3 +195,296 @@ Run with `node scripts/regression-run.mjs http://127.0.0.1:3150` against `npx ts
 - Unknowns: speed and all PageSpeed-based checks (no key), `config.tls_expiry` (by design), and `business.*` or `tech.*` items not seen in the server HTML. Unknown does not mean absent.
 - Limits: one sample per site, home page only, no JavaScript execution, no 3-page crawl in this run (a 3-page crawl was run once on Woodland, see the limited crawl section above), no mobile or desktop PageSpeed. Task 3.22 therefore stays open for the PageSpeed part.
 - `scripts/clinics.mjs` was not used: it calls `/speed` for each site and asserts `done`, which needs a PageSpeed key and extra requests.
+
+## Keyed regression and manual verification lists
+
+On 2026-12-30 UTC the local services used an isolated MongoDB, the protected fetcher and three-page crawl mode. Each robots request returned HTTP 200. Reads were restricted to the listed host and permitted paths, reusing responses within each run. No forms were submitted. These are single samples. Compare reported mobile scores with the earlier clinic-live files cautiously because network conditions vary. PSI was measured separately from the crawl except for the first DeLand mobile result. An unknown speed in a stored audit means no measurement was attached to that audit.
+
+Two separate DeLand audits at 17:36:27 and 17:36:42 UTC passed the comparison gate with zero improvements and zero regressions. Only the first had mobile PSI, so there is no paired speed delta. The competitor service returned Woodland and Batten against DeLand using the same real audit results. See [comparison](clinic-live/keyed-comparison.json) and [competitors](clinic-live/keyed-competitors.json).
+
+Check headings, metadata and links in source and then in the rendered page. Inspect headers and certificate details in DevTools. Compare mobile and desktop PSI lab values separately. Record false positives where the rendered page differs. A short description is a length heuristic, missing server HTML can reflect client rendering, and generic anchor text may have an accessible name. No manual false positive has been confirmed in this run. Leave unavailable measurements unknown.
+
+### [www.delandsmiles.com](clinic-live/keyed-www.delandsmiles.com.json)
+
+2026-12-30T17:36:27.772Z · Standard audit 1863 ms including robots.
+
+- [ ] mobile PSI 68 (-2 from 70), LCP 6.36 s, CLS 0.000, FCP 3.68 s, TBT 21 ms.
+- [ ] desktop PSI 85, LCP 1.03 s, CLS 0.277, FCP 0.52 s, TBT 14 ms.
+
+#### Audit and extended checks
+
+- [ ] `meta` **pass** — Title is 50 characters and meta description is 146 characters, both within the suggested ranges.
+- [ ] `crawl` **pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
+- [ ] `schema` **pass** — Found schema.org type(s): LocalBusiness, MedicalBusiness, Dentist.
+- [ ] `speed` **fail** — mobile performance score 68/100 (needs improvement); Largest Contentful Paint 6.4 s (poor). This is a single simulated mobile test (lab data) and can vary between runs.
+- [ ] `contact` **pass** — Found by our crawler: booking link (link "request an appointment").
+- [ ] `seo.canonical` **pass** — One canonical link on the same site (/).
+- [ ] `seo.h1` **fail** — No h1 heading with text in the HTML the server sent.
+- [ ] `seo.heading_order` **pass** — 27 headings, no skipped levels.
+- [ ] `seo.social_tags` **pass** — All four required Open Graph tags present. Twitter card tag: no.
+- [ ] `seo.internal_links` **pass** — 65 internal links, none with empty or generic text.
+- [ ] `a11y.lang` **pass** — lang="en".
+- [ ] `a11y.img_alt` **pass** — 21 images, all with an alt attribute (10 empty for decoration).
+- [ ] `a11y.form_labels` **not_applicable** — No form fields in the HTML.
+- [ ] `a11y.lighthouse` **unknown** — No Lighthouse accessibility score is stored. The speed test requests the performance category only.
+- [ ] `a11y.contrast` **unknown** — The color-contrast audit is not in the stored PageSpeed result.
+- [ ] `mobile.viewport` **pass** — Viewport "initial-scale=1.0,width=device-width" allows zoom.
+- [ ] `mobile.responsive_images` **warning** — Only 6 of 21 bitmap images have srcset.
+- [ ] `mobile.tap_targets` **unknown** — No tap target audit is in the stored PageSpeed result.
+- [ ] `config.https` **pass** — The page was reached at https://www.delandsmiles.com over HTTPS.
+- [ ] `config.http_redirect` **pass** — http:// leads to https://www.delandsmiles.com/ (HTTP 200).
+- [ ] `config.tls` **pass** — An https request completed with certificate verification on, so the chain was accepted. Expiry date: unknown.
+- [ ] `config.tls_expiry` **unknown** — Not measurable: the protected fetcher does not expose the peer certificate.
+- [ ] `config.mixed_content` **pass** — No http:// images, scripts, stylesheets or frames in the served HTML.
+- [ ] `perf.cls` **pass** — 0.000 (lab, mobile). Good is 0.100 or better, poor is above 0.250.
+- [ ] `perf.fcp` **fail** — 3.7 s (lab, mobile). Good is 1.8 s or better, poor is above 3.0 s.
+- [ ] `perf.tbt` **pass** — 21 ms (lab, mobile). Good is 200 ms or better, poor is above 600 ms.
+- [ ] `perf.speed_index` **warning** — 4.2 s (lab, mobile). Good is 3.4 s or better, poor is above 5.8 s.
+- [ ] `perf.field` **unknown** — Not enough real-user data for this page or site. Lab values are not used instead.
+- [ ] `business.contact_page` **pass** — Contact page link found: /contact-us/.
+- [ ] `business.phone` **pass** — Tap-to-call phone link found: 3 tel: links.
+- [ ] `business.email` **unknown** — Email link not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.whatsapp` **unknown** — WhatsApp link not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.social` **pass** — Social profile links found: facebook, x.
+- [ ] `business.reviews` **unknown** — Reviews indicator not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.hours` **pass** — Opening hours in JSON-LD found: openingHours in JSON-LD.
+- [ ] `business.location` **pass** — Location indicator found: address in JSON-LD, map embed (google.com/maps).
+- [ ] `business.policy_links` **pass** — Policy link found: privacy, terms.
+- [ ] `business.live_chat` **unknown** — Live chat widget script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.ai_chatbot` **unknown** — AI chatbot script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.consent_banner` **unknown** — Consent tool script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `tech.cms` **unknown** — No platform indicator in the HTML the server sent.
+- [ ] `tech.analytics` **pass** — Analytics indicator found: Google Analytics tag, Google Tag Manager.
+- [ ] `tech.pixels` **unknown** — No advertising pixel indicator in the HTML the server sent.
+
+#### https://www.delandsmiles.com/
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/).
+- [ ] `seo.h1` fail — No h1 heading with text in the HTML the server sent.
+- [ ] `seo.heading_order` pass — 27 headings, no skipped levels.
+- [ ] `seo.social_tags` pass — All four required Open Graph tags present. Twitter card tag: no.
+- [ ] `seo.internal_links` pass — 65 internal links, none with empty or generic text.
+- [ ] `a11y.lang` pass — lang="en".
+- [ ] `a11y.img_alt` pass — 21 images, all with an alt attribute (10 empty for decoration).
+- [ ] `a11y.form_labels` not_applicable — No form fields in the HTML.
+- [ ] `mobile.viewport` pass — Viewport "initial-scale=1.0,width=device-width" allows zoom.
+- [ ] `mobile.responsive_images` warning — Only 6 of 21 bitmap images have srcset.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.
+
+#### https://www.delandsmiles.com/2025-say-hello-to-a-healthy-mouth/
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/2025-say-hello-to-a-healthy-mouth/).
+- [ ] `seo.h1` pass — One h1: "2025: Say "Hello" To A Healthy Mouth!".
+- [ ] `seo.heading_order` pass — 5 headings, no skipped levels.
+- [ ] `seo.social_tags` pass — All four required Open Graph tags present. Twitter card tag: no.
+- [ ] `seo.internal_links` pass — 44 internal links, none with empty or generic text.
+- [ ] `a11y.lang` pass — lang="en".
+- [ ] `a11y.img_alt` pass — 2 images, all with an alt attribute (0 empty for decoration).
+- [ ] `a11y.form_labels` pass — 6 form fields, all with a label.
+- [ ] `mobile.viewport` pass — Viewport "initial-scale=1.0,width=device-width" allows zoom.
+- [ ] `mobile.responsive_images` warning — Only 0 of 2 bitmap images have srcset.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.
+
+#### https://www.delandsmiles.com/blog/
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/blog/).
+- [ ] `seo.h1` pass — One h1: "Welcome to the DeLand Smiles Blog".
+- [ ] `seo.heading_order` pass — 4 headings, no skipped levels.
+- [ ] `seo.social_tags` pass — All four required Open Graph tags present. Twitter card tag: no.
+- [ ] `seo.internal_links` pass — 40 internal links, none with empty or generic text.
+- [ ] `a11y.lang` pass — lang="en".
+- [ ] `a11y.img_alt` pass — 1 images, all with an alt attribute (0 empty for decoration).
+- [ ] `a11y.form_labels` pass — 3 form fields, all with a label.
+- [ ] `mobile.viewport` pass — Viewport "initial-scale=1.0,width=device-width" allows zoom.
+- [ ] `mobile.responsive_images` warning — Only 0 of 1 bitmap images have srcset.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.
+
+### [woodlanddentalcarefl.com](clinic-live/keyed-woodlanddentalcarefl.com.json)
+
+2026-12-30T17:36:31.990Z · Standard audit 2454 ms including robots.
+
+- [ ] mobile PSI 91 (+4 from 87), LCP 2.85 s, CLS 0.025, FCP 1.99 s, TBT 190 ms.
+- [ ] desktop PSI 98, LCP 0.70 s, CLS 0.012, FCP 0.50 s, TBT 128 ms.
+
+#### Audit and extended checks
+
+- [ ] `meta` **fail** — Meta description is short (39 characters, suggested 70 to 160). Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.
+- [ ] `crawl` **pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
+- [ ] `schema` **pass** — Found schema.org type(s): Dentist.
+- [ ] `speed` **unknown** — Measured separately above.
+- [ ] `contact` **pass** — Found by our crawler: booking link (link "request an appointment").
+- [ ] `seo.canonical` **pass** — One canonical link on the same site (/).
+- [ ] `seo.h1` **pass** — One h1: "Dentist in Deland, FL: A hometown dentist. A whole new approach to care.".
+- [ ] `seo.heading_order` **pass** — 16 headings, no skipped levels.
+- [ ] `seo.social_tags` **pass** — All four required Open Graph tags present. Twitter card tag: yes.
+- [ ] `seo.internal_links` **warning** — 1 of 51 internal links have empty or generic text, for example "Read more".
+- [ ] `a11y.lang` **pass** — lang="en".
+- [ ] `a11y.img_alt` **pass** — 37 images, all with an alt attribute (1 empty for decoration).
+- [ ] `a11y.form_labels` **pass** — 1 form fields, all with a label.
+- [ ] `a11y.lighthouse` **unknown** — No Lighthouse accessibility score is stored. The speed test requests the performance category only.
+- [ ] `a11y.contrast` **unknown** — The color-contrast audit is not in the stored PageSpeed result.
+- [ ] `mobile.viewport` **pass** — Viewport "width=device-width, initial-scale=1, maximum-scale=5" allows zoom.
+- [ ] `mobile.responsive_images` **pass** — 37 of 37 bitmap images have srcset or sit in a picture element.
+- [ ] `mobile.tap_targets` **unknown** — No tap target audit is in the stored PageSpeed result.
+- [ ] `config.https` **pass** — The page was reached at https://woodlanddentalcarefl.com over HTTPS.
+- [ ] `config.http_redirect` **pass** — http:// leads to https://woodlanddentalcarefl.com/ (HTTP 200).
+- [ ] `config.tls` **pass** — An https request completed with certificate verification on, so the chain was accepted. Expiry date: unknown.
+- [ ] `config.tls_expiry` **unknown** — Not measurable: the protected fetcher does not expose the peer certificate.
+- [ ] `config.mixed_content` **pass** — No http:// images, scripts, stylesheets or frames in the served HTML.
+- [ ] `perf.cls` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `perf.fcp` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `perf.tbt` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `perf.speed_index` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `perf.field` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `business.contact_page` **pass** — Contact page link found: make-appointment, make-appointment?offer=npcex.
+- [ ] `business.phone` **pass** — Tap-to-call phone link found: 7 tel: links.
+- [ ] `business.email` **unknown** — Email link not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.whatsapp` **unknown** — WhatsApp link not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.social` **pass** — Social profile links found: facebook, instagram.
+- [ ] `business.reviews` **pass** — Reviews indicator found: links to search.google.com/local/reviews.
+- [ ] `business.hours` **pass** — Opening hours in JSON-LD found: openingHours in JSON-LD.
+- [ ] `business.location` **pass** — Location indicator found: address in JSON-LD.
+- [ ] `business.policy_links` **pass** — Policy link found: privacy, terms.
+- [ ] `business.live_chat` **unknown** — Live chat widget script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.ai_chatbot` **unknown** — AI chatbot script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.consent_banner` **unknown** — Consent tool script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `tech.cms` **unknown** — No platform indicator in the HTML the server sent.
+- [ ] `tech.analytics` **pass** — Analytics indicator found: Google Tag Manager.
+- [ ] `tech.pixels` **unknown** — No advertising pixel indicator in the HTML the server sent.
+
+#### https://woodlanddentalcarefl.com/
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/).
+- [ ] `seo.h1` pass — One h1: "Dentist in Deland, FL: A hometown dentist. A whole new approach to care.".
+- [ ] `seo.heading_order` pass — 16 headings, no skipped levels.
+- [ ] `seo.social_tags` pass — All four required Open Graph tags present. Twitter card tag: yes.
+- [ ] `seo.internal_links` warning — 1 of 51 internal links have empty or generic text, for example "Read more".
+- [ ] `a11y.lang` pass — lang="en".
+- [ ] `a11y.img_alt` pass — 37 images, all with an alt attribute (1 empty for decoration).
+- [ ] `a11y.form_labels` pass — 1 form fields, all with a label.
+- [ ] `mobile.viewport` pass — Viewport "width=device-width, initial-scale=1, maximum-scale=5" allows zoom.
+- [ ] `mobile.responsive_images` pass — 37 of 37 bitmap images have srcset or sit in a picture element.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.
+
+#### https://woodlanddentalcarefl.com/offers
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/offers).
+- [ ] `seo.h1` pass — One h1: "Ways to save on care".
+- [ ] `seo.heading_order` pass — 6 headings, no skipped levels.
+- [ ] `seo.social_tags` pass — All four required Open Graph tags present. Twitter card tag: yes.
+- [ ] `seo.internal_links` warning — 1 of 31 internal links have empty or generic text, for example "Read more".
+- [ ] `a11y.lang` pass — lang="en".
+- [ ] `a11y.img_alt` pass — 4 images, all with an alt attribute (0 empty for decoration).
+- [ ] `a11y.form_labels` pass — 1 form fields, all with a label.
+- [ ] `mobile.viewport` pass — Viewport "width=device-width, initial-scale=1, maximum-scale=5" allows zoom.
+- [ ] `mobile.responsive_images` pass — 4 of 4 bitmap images have srcset or sit in a picture element.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.
+
+#### https://woodlanddentalcarefl.com/offers/129-cex
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/offers/129-cex).
+- [ ] `seo.h1` pass — One h1: "A Fresh Start for Your Smile, Just $129".
+- [ ] `seo.heading_order` pass — 10 headings, no skipped levels.
+- [ ] `seo.social_tags` pass — All four required Open Graph tags present. Twitter card tag: yes.
+- [ ] `seo.internal_links` pass — 32 internal links, none with empty or generic text.
+- [ ] `a11y.lang` pass — lang="en".
+- [ ] `a11y.img_alt` pass — 6 images, all with an alt attribute (2 empty for decoration).
+- [ ] `a11y.form_labels` pass — 1 form fields, all with a label.
+- [ ] `mobile.viewport` pass — Viewport "width=device-width, initial-scale=1, maximum-scale=5" allows zoom.
+- [ ] `mobile.responsive_images` pass — 6 of 6 bitmap images have srcset or sit in a picture element.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.
+
+### [battendental.com](clinic-live/keyed-battendental.com.json)
+
+2026-12-30T17:36:40.417Z · Standard audit 5314 ms including robots.
+
+- [ ] mobile PSI 40 (-25 from 65), LCP 7.58 s, CLS 1.022, FCP 2.12 s, TBT 180 ms.
+- [ ] desktop PSI 62, LCP 1.20 s, CLS 0.176, FCP 0.49 s, TBT 654 ms.
+
+#### Audit and extended checks
+
+- [ ] `meta` **pass** — Title is 37 characters and meta description is 143 characters, both within the suggested ranges.
+- [ ] `crawl` **pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
+- [ ] `schema` **pass** — Found schema.org type(s): Dentist.
+- [ ] `speed` **unknown** — Measured separately above.
+- [ ] `contact` **pass** — Found by our crawler: contact form (1); booking link (link "request an appointment", link "request appointment").
+- [ ] `seo.canonical` **pass** — One canonical link on the same site (/).
+- [ ] `seo.h1` **pass** — One h1: "Comprehensive Dental Care In Deland FL".
+- [ ] `seo.heading_order` **warning** — 2 places where a heading jumps down more than one level, in 28 headings.
+- [ ] `seo.social_tags` **warning** — Missing Open Graph tags: og:image. Twitter card tag: yes.
+- [ ] `seo.internal_links` **warning** — 3 of 36 internal links have empty or generic text, for example (empty).
+- [ ] `a11y.lang` **pass** — lang="en-US".
+- [ ] `a11y.img_alt` **pass** — 20 images, all with an alt attribute (19 empty for decoration).
+- [ ] `a11y.form_labels` **pass** — 5 form fields, all with a label.
+- [ ] `a11y.lighthouse` **unknown** — No Lighthouse accessibility score is stored. The speed test requests the performance category only.
+- [ ] `a11y.contrast` **unknown** — The color-contrast audit is not in the stored PageSpeed result.
+- [ ] `mobile.viewport` **pass** — Viewport "width=device-width, initial-scale=1" allows zoom.
+- [ ] `mobile.responsive_images` **pass** — 18 of 19 bitmap images have srcset or sit in a picture element.
+- [ ] `mobile.tap_targets` **unknown** — No tap target audit is in the stored PageSpeed result.
+- [ ] `config.https` **pass** — The page was reached at https://battendental.com over HTTPS.
+- [ ] `config.http_redirect` **pass** — http:// leads to https://battendental.com/ (HTTP 200).
+- [ ] `config.tls` **pass** — An https request completed with certificate verification on, so the chain was accepted. Expiry date: unknown.
+- [ ] `config.tls_expiry` **unknown** — Not measurable: the protected fetcher does not expose the peer certificate.
+- [ ] `config.mixed_content` **pass** — No http:// images, scripts, stylesheets or frames in the served HTML.
+- [ ] `perf.cls` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `perf.fcp` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `perf.tbt` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `perf.speed_index` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `perf.field` **unknown** — No PageSpeed metrics are stored for this audit. Run the speed test again to record them.
+- [ ] `business.contact_page` **pass** — Contact page link found: /contact-us/, /contact-us.
+- [ ] `business.phone` **pass** — Tap-to-call phone link found: 5 tel: links.
+- [ ] `business.email` **unknown** — Email link not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.whatsapp` **unknown** — WhatsApp link not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.social` **pass** — Social profile links found: facebook.
+- [ ] `business.reviews` **unknown** — Reviews indicator not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.hours` **pass** — Opening hours in JSON-LD found: openingHours in JSON-LD.
+- [ ] `business.location` **pass** — Location indicator found: address in JSON-LD, map embed (google.com/maps).
+- [ ] `business.policy_links` **pass** — Policy link found: privacy.
+- [ ] `business.live_chat` **unknown** — Live chat widget script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.ai_chatbot` **unknown** — AI chatbot script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `business.consent_banner` **unknown** — Consent tool script not found in the HTML the server sent. It may still exist if scripts add it.
+- [ ] `tech.cms` **pass** — Platform indicator found: WordPress.
+- [ ] `tech.analytics` **pass** — Analytics indicator found: Google Analytics tag, Google Tag Manager.
+- [ ] `tech.pixels` **unknown** — No advertising pixel indicator in the HTML the server sent.
+
+#### https://battendental.com/
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/).
+- [ ] `seo.h1` pass — One h1: "Comprehensive Dental Care In Deland FL".
+- [ ] `seo.heading_order` warning — 2 places where a heading jumps down more than one level, in 28 headings.
+- [ ] `seo.social_tags` warning — Missing Open Graph tags: og:image. Twitter card tag: yes.
+- [ ] `seo.internal_links` warning — 3 of 36 internal links have empty or generic text, for example (empty).
+- [ ] `a11y.lang` pass — lang="en-US".
+- [ ] `a11y.img_alt` pass — 20 images, all with an alt attribute (19 empty for decoration).
+- [ ] `a11y.form_labels` pass — 5 form fields, all with a label.
+- [ ] `mobile.viewport` pass — Viewport "width=device-width, initial-scale=1" allows zoom.
+- [ ] `mobile.responsive_images` pass — 18 of 19 bitmap images have srcset or sit in a picture element.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.
+
+#### https://battendental.com/contact-us/
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/contact-us/).
+- [ ] `seo.h1` pass — One h1: "Contact Us".
+- [ ] `seo.heading_order` pass — 10 headings, no skipped levels.
+- [ ] `seo.social_tags` warning — Missing Open Graph tags: og:image. Twitter card tag: yes.
+- [ ] `seo.internal_links` pass — 23 internal links, none with empty or generic text.
+- [ ] `a11y.lang` pass — lang="en-US".
+- [ ] `a11y.img_alt` pass — 5 images, all with an alt attribute (4 empty for decoration).
+- [ ] `a11y.form_labels` pass — 5 form fields, all with a label.
+- [ ] `mobile.viewport` pass — Viewport "width=device-width, initial-scale=1" allows zoom.
+- [ ] `mobile.responsive_images` pass — 4 of 5 bitmap images have srcset or sit in a picture element.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.
+
+#### https://battendental.com/our-doctors/
+
+- [ ] `seo.canonical` pass — One canonical link on the same site (/our-doctors/).
+- [ ] `seo.h1` pass — One h1: "Meet Our Doctors".
+- [ ] `seo.heading_order` warning — 1 place where a heading jumps down more than one level, in 11 headings.
+- [ ] `seo.social_tags` warning — Missing Open Graph tags: og:image. Twitter card tag: yes.
+- [ ] `seo.internal_links` pass — 24 internal links, none with empty or generic text.
+- [ ] `a11y.lang` pass — lang="en-US".
+- [ ] `a11y.img_alt` pass — 5 images, all with an alt attribute (4 empty for decoration).
+- [ ] `a11y.form_labels` pass — 5 form fields, all with a label.
+- [ ] `mobile.viewport` pass — Viewport "width=device-width, initial-scale=1" allows zoom.
+- [ ] `mobile.responsive_images` pass — 4 of 5 bitmap images have srcset or sit in a picture element.
+- [ ] `config.mixed_content` pass — No http:// images, scripts, stylesheets or frames in the served HTML.

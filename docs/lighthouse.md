@@ -172,3 +172,18 @@ chromium-1280 layout OK
 ```
 
 "no divider to test" means the fixture report has no X-ray divider at that state; it is a skipped sub-check, not a failure. Firefox and WebKit could not launch (see `testing.md`).
+
+## Release gate
+
+Production measurements for the stacked changes are pending approval and deployment. Save the mobile and desktop JSON from the same public report and record the commit, URL and timestamp. Both performance and accessibility must reach 90 on each device.
+
+### Local fixture at 1cbd87e
+
+Windows, Next production build, isolated MongoDB, Chromium, public fixture report on 127.0.0.1 port 3178. Output from npm run qa:lighthouse follows.
+
+```text
+mobile performance 99
+mobile accessibility 100
+desktop performance 100
+desktop accessibility 100
+```

@@ -107,3 +107,12 @@ The password is read from the environment, never from an argument, and never pri
 - Per person, the owner can export everything stored (JSON) and delete personal data with a typed confirmation, which keeps a hashed do-not-contact entry. See [security.md](security.md).
 - The app never sends email or messages. The owner copies a draft or opens their own mail app.
 - Backups made with `mongodump` contain all of the above. Store them encrypted and delete old ones.
+
+## Approval and preview procedure for each phase
+
+1. Check the PR base and record the current production deployment ID. Use #4 first. After its approved merge retarget #5 to main. After #5 merges retarget #6 to main. Check the diff each time.
+2. Follow Backups above for each phase. Restore into an isolated scratch database, compare collection counts, and run the matching dry run and apply commands from the migration table against that copy. Stop on errors or unexpected writes.
+3. Set Preview variables on Vercel using the scratch URI and a separate AUTH_SECRET. Configure free-tier provider keys only where needed. Phase 2 can override GEMINI_MODEL. Phase 3 needs CRON_SECRET for scheduled runs and accepts PSI_DAILY_BUDGET. Scope production values separately.
+4. From the checked-out branch run `npx vercel` with the existing project linked. Confirm the target says Preview and the commit matches the PR. Run the phase smoke tests above. Exercise cron manually in the isolated preview. Record the URL and results.
+5. Obtain explicit approval for this merge. Check whether Git integration promotes main automatically and hold the merge until any automatic production deployment is separately approved. Obtain production write approval before applying any migration. Repeat the backup, dry run and count review against the intended Atlas database before applying.
+6. With production deployment approval, verify the released commit and run the phase smoke tests. For a failed release, follow the phase rollback table and verify private links remain inaccessible before restoring traffic. Stop before the next merge.

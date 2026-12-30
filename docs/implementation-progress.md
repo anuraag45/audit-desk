@@ -373,3 +373,7 @@ Changes from the review of phases 1 to 3, one commit each:
 - New tests: cross-origin 403 on `leads/[id]/erase`, `prospects/[id]/erase` and `schedules/[id]/run`; the `privateNotes` projection of the public report page. Each fails when its fix is reverted (checked by mutation).
 
 Results on this branch: typecheck clean, lint clean, `vitest run` 94 files, 1085 passed and 1 skipped before the last test-only edits (the two edited files re-run: 6 passed), `next build` succeeds. Playwright, Lighthouse and the Firefox and WebKit runs were not repeated.
+
+## Follow-up on the stacked branches
+
+Phase 2 adds single-section replacement in structured drafts. Phase 3 protects contacted drafts and competitor dependencies, puts removal counts first in activity summaries, retries comparison revocation before the parent write and repeats selected pages. Revocation uses separate writes and may require an owner retry. See testing.md for evidence and pending gates.

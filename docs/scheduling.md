@@ -41,6 +41,6 @@ A schedule is **due on a calendar day** in its time zone (the start of that loca
 ## Limits and gaps
 
 - The cron job was not run on Vercel from this environment. Everything is tested locally: unit tests, route tests with a real database, and a browser test that calls the route with the right secret.
-- Schedules re-audit the homepage only (same pipeline as Re-run). Multi-page crawls and the extended checks are not scheduled.
+- Schedules repeat the source audit’s selected URLs using the bounded crawler. Other modes use the homepage. Only the homepage requests PageSpeed, subject to the existing quota guard. Review incomplete pages in the new audit and resume pending work there.
 - Vercel is moving Cron Jobs to Schedules. The route does not depend on the mechanism, only on the bearer token.
 - Time zone applies to the due day only. There is no time-of-day setting because the platform cannot honour one.

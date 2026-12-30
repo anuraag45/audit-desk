@@ -39,7 +39,7 @@ Sections were added per phase; later sections extend or replace earlier ones whe
 - The suppression list matches the exact address (plus its plain form without a `+tag`) and the domain and its parent domains. It cannot know that two different addresses belong to one person.
 - Saved outreach drafts and communications have no automatic expiry.
 - Fonts now use `display: "optional"`: on a slow first load a page can stay in the fallback font for that view (see [lighthouse.md](lighthouse.md)).
-- Per-section regenerate in the composer, bulk lead routes and an import override for suppressed rows were not built.
+- Bulk lead routes and an import override for suppressed rows were not built.
 - (Phase 2 note, superseded: phase 3 is now built on its own branch.)
 - Compliance: see the question list in [outreach.md](outreach.md). Nothing here is legal advice.
 
@@ -49,18 +49,20 @@ Sections were added per phase; later sections extend or replace earlier ones whe
 - **Page counts** come from Chromium only. Firefox and WebKit print engines were not run. Blank pages are detected with a size heuristic (a one-page PDF of the page must be clearly larger than an empty A4 PDF), not by rendering.
 - The public report's "screenshots" are the existing X-ray viewer; no second copy of the screenshot is added to it. The internal report shows the stored screenshot.
 - The before/after variant is the separate public page `/r/compare/[slug]` built in part B, with an added link and counts on the public report. It has no cover page.
-- Cron: not exercised on Vercel from here (see `docs/scheduling.md`). Schedules re-audit the homepage only. The "Scheduled re-audit failed" notice uses the existing "Audit failed" notification type so existing preference lists do not change.
+- Cron: not exercised on Vercel from here (see `docs/scheduling.md`). Schedules repeat the source audit’s selected URLs using the bounded crawler. Other modes use the homepage. Only the homepage requests PageSpeed, subject to the existing quota guard. Review incomplete pages in the new audit and resume pending work there. The "Scheduled re-audit failed" notice uses the existing "Audit failed" notification type so existing preference lists do not change.
 - Analytics: the date range is applied to when each record was created ("cohort"), not to when a status changed. Response rate counts replies logged inside the range only. Records with no currency stay in their own "Not set" group. Industry for audits is the audit type (dental or other), because audits have no industry field.
 - Competitor cap: competitors added before the slot index existed are counted by the pre-flight check only.
 
 ## Phase 3 close
 
 - **Firefox and WebKit were never run** for any phase. They cannot launch in the development sandbox (Firefox needs NSS 3.126 or newer, the system has 3.124; WebKit needs a newer glibc than 2.34; system packages cannot be installed). Details in [testing.md](testing.md). Run `npm run test:e2e` on a Debian or Ubuntu machine before relying on them.
-- **No real PageSpeed or Lighthouse run** was made in phase 3: there is no `PAGESPEED_API_KEY` here. Mobile and desktop Lighthouse, accessibility, contrast, tap targets and every `perf.*` check are verified with labelled fixtures only, and are `unknown` in the real-site regression run.
-- Real-site regression covered the home page of three clinics, one sample each, plus one 3-page crawl of one site. Comparison, competitors and the before and after page were verified only with fixtures, not on real sites.
+- The keyed follow-up used PSI performance only. Accessibility, contrast, tap target and unavailable field results remain unknown. Single lab samples vary, especially Batten’s 25-point mobile drop. See [results](real-site-runs.md#keyed-regression-and-manual-verification-lists).
+- All three crawls completed three pages. Same-host filtering and response reuse limited requests. Two separate DeLand observations were 15 seconds apart with no paired speed measurement. The competitor table used the three live audit results.
 - The daily cron has not run on Vercel. Locally it is tested with the bearer secret against the production build.
 - The Audit Desk score is not comparable between audits with different coverage (for example when one has PageSpeed results and the other does not). The comparison page compares checks and metrics, not this score.
 - Audit Desk score, extended checks and crawl read server HTML only; content added by scripts may be missed and is reported as unknown, not absent.
 - Screen reader and real device testing were not done. WebKit is not Safari and emulation is not a real device.
 
 Activity summaries are redacted and limited to 200 UTF-16 code units. Audit deletion records removal counts first, followed by the business name and URL, which may be shortened. The action, target ID and timestamp are separate fields.
+
+Certificate expiry remains unknown. The protected fetcher supplies no peer certificate. A separate TLS connection would bypass its address and redirect controls. Inspect certificate validity in the browser. A server PDF download remains unverified on Hobby, so use Print or save as PDF.
