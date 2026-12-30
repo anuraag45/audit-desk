@@ -11,16 +11,11 @@ async function Content() {
 
 export default function LeadsPage() {
   return (
-    <main className="mx-auto mt-12 max-w-3xl p-6">
-      <h1 className="text-2xl font-semibold">Leads</h1>
-      <p className="mt-1">
-        <a className="underline" href="/dashboard">
-          Back to dashboard
-        </a>
-      </p>
+    <div className="max-w-3xl">
+      <h1 className="text-2xl font-extrabold">Leads</h1>
       <Suspense fallback={<p className="mt-2">Loading...</p>}>
         <Content />
       </Suspense>
-    </main>
+    </div>
   );
 }

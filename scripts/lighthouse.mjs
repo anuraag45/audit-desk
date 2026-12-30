@@ -10,7 +10,10 @@ for (const mode of ['mobile','desktop']) {
   const file = 'qa-results/'+mode+'.json';
   const result = spawnSync(process.execPath, [
     'node_modules/lighthouse/cli/index.js',url.href,'--quiet','--output=json','--output-path='+file,
-    '--only-categories=performance,accessibility','--chrome-flags=--headless',
+    '--only-categories=performance,accessibility',
+    // CHROME_DEBUG_PORT: attach to a Chrome you started yourself with --remote-debugging-port (needed where
+    // Lighthouse cannot launch Chrome, such as this project's sandbox; see docs/lighthouse.md).
+    ...(process.env.CHROME_DEBUG_PORT ? ['--port='+process.env.CHROME_DEBUG_PORT] : ['--chrome-flags=--headless']),
     ...(mode==='desktop' ? ['--preset=desktop'] : [])
   ], {stdio:'inherit',env:{...process.env,CHROME_PATH:chromium.executablePath()}});
   assert.equal(result.status,0);

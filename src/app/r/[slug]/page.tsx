@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDb } from "@/lib/db";
 import { slugSchema } from "@/lib/schemas";
 import { JS_CAVEAT } from "@/lib/checks/types";
+import { isPubliclyVisible } from "@/lib/share";
 import { Audit } from "@/models/Audit";
 import JourneyPath from "@/components/report/journey-path";
 import XrayViewer, { type ListItem } from "@/components/report/xray-viewer";
@@ -12,6 +13,8 @@ import { buildXray, stopOfCheck, type XrayPsi } from "@/lib/report/xray";
 import FixPlan from "@/components/report/fix-plan";
 import { buildFixOptions } from "@/lib/report/fix-plan";
 import SpeedRefresh from "./speed-refresh";
+import { BrandFooter, BrandHeader } from "@/components/report/branding";
+import { readAgency } from "@/lib/settings-store";
 
 // Public, unguessable link: keep it out of search results (the X-Robots-Tag header is set in next.config.ts).
 export const metadata: Metadata = {
@@ -42,10 +45,11 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
     { $match: { slug: slug.data } },
     { $limit: 1 },
     { $addFields: { hasFullShot: isImage("$psi.fullPageScreenshot.screenshot.data"), hasFinalShot: isImage("$psi.finalScreenshot") } },
-    { $project: { "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0 } },
+    { $project: { privateNotes: 0, "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0 } },
   ]);
-  if (!audit) notFound();
+  if (!audit || !isPubliclyVisible(audit.share)) notFound(); // disabled, revoked and expired look like an unknown link
 
+  const brand = await readAgency().catch(() => null); // branding must never break a report
   const checks = (audit.checks ?? []) as Check[];
   const ai = audit.aiCrawlers as AiInfo;
   // The clock is read after the database read, i.e. after request-time data (Cache Components rule).
@@ -75,6 +79,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
         <p className="no-print">All steps are expanded. Enable JavaScript to interact with the report or send an enquiry.</p>
       </noscript>
       {phase === "pending" && <SpeedRefresh />}
+      {brand && <BrandHeader settings={brand} />}
       <header className="max-w-3xl">
         <p className="text-sm font-semibold text-ink-soft">
           Website audit: {audit.businessName} &middot; {audit.finalUrl || audit.url} &middot; {new Date(audit.createdAt).toISOString().slice(0, 10)}
@@ -159,6 +164,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
       <p className="mt-6 max-w-prose text-sm text-ink-soft">{JS_CAVEAT}</p>
 
       <FixPlan slug={slug.data} options={options} />
+      {brand && <BrandFooter settings={brand} />}
     </article>
   );
 }

@@ -1,0 +1,13 @@
+{
+ "fetchTime": "2026-12-30T10:02:25.798Z",
+ "lighthouseVersion": "13.9.1",
+ "finalDisplayedUrl": "(local fixture report)",
+ "performance": 100,
+ "accessibility": 100,
+ "fcp": "0.2\u00a0s",
+ "lcp": "0.2\u00a0s",
+ "cls": "0",
+ "tbt": "0\u00a0ms",
+ "bytes": 268945,
+ "runWarnings": []
+}

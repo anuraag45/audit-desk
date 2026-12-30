@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
-import { requireSession, tooMany } from "@/lib/api";
+import { requireSameOrigin, requireSession, tooMany } from "@/lib/api";
 import { checkSpeed } from "@/lib/checks/speed";
 import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
+import { recordApiEvent } from "@/lib/api-events";
+import { createNotification } from "@/lib/notifications";
 import { fetchPsi, extractStoredPsi } from "@/lib/psi";
+import { performanceScore } from "@/lib/speed-score";
 import { rateLimit } from "@/lib/rate-limit";
 import { objectIdSchema } from "@/lib/schemas";
 import { Audit } from "@/models/Audit";
@@ -12,9 +15,11 @@ import { Audit } from "@/models/Audit";
 export const maxDuration = 60;
 
 // Runs PageSpeed Insights (mobile) for an existing audit and fills in the speed check.
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { session, denied } = await requireSession();
   if (denied) return denied;
+  const forbidden = requireSameOrigin(req);
+  if (forbidden) return forbidden;
 
   const id = objectIdSchema.safeParse((await params).id);
   if (!id.success) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
@@ -34,9 +39,35 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const stored = psi.ok ? extractStoredPsi(psi.json) : null;
   const speedState = psi.ok && check.status !== "unknown" ? "done" : "failed";
 
+  const speedScore = psi.ok ? performanceScore(psi.json) : undefined;
+  const apiKey = getEnv().PAGESPEED_API_KEY;
+  await recordApiEvent({ provider: "pagespeed", ok: speedState === "done", reason: speedState === "done" ? "" : psi.ok ? "unreadable result" : psi.reason, secrets: [apiKey] });
+
+  if (speedState !== "done")
+    await createNotification({
+      type: "speed_failed",
+      title: `PageSpeed test failed: ${audit.businessName}`,
+      body: "The speed result is shown as could not verify, not as a failure.",
+      href: `/dashboard/audits/${audit._id}`,
+      dedupeKey: `speed_failed:${audit._id}:${new Date().toISOString().slice(0, 10)}`,
+    });
+
+  // Counts are recomputed here because updateOne skips the model's save hook.
+  const checksNow = audit.checks.map((c: { id: string; status: string }) => (c.id === "speed" ? check : c));
+  const count = (st: string) => checksNow.filter((c: { status: string }) => c.status === st).length;
   await Audit.updateOne(
     { _id: audit._id },
-    { $set: { "checks.$[c]": check, speedState, ...(stored ? { psi: stored } : {}) } },
+    {
+      $set: {
+        "checks.$[c]": check,
+        speedState,
+        passCount: count("pass"),
+        failCount: count("fail"),
+        unknownCount: count("unknown"),
+        ...(speedScore !== undefined ? { speedScore } : {}),
+        ...(stored ? { psi: stored } : {}),
+      },
+    },
     { arrayFilters: [{ "c.id": "speed" }] },
   );
   return NextResponse.json({ speedState, check });

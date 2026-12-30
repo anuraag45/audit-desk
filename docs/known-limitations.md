@@ -1,0 +1,21 @@
+# Known limitations (phase 1)
+
+## Testing
+- **Firefox and WebKit were not run.** The suite is configured for Chromium, Firefox and WebKit (`tests/e2e/playwright.config.ts`), but both browsers fail to launch in the development sandbox (missing system libraries, and `npx playwright install-deps` needs `apt-get`, which does not exist there). Only Chromium results are recorded. Run `npm run test:e2e` on a machine where all three start.
+- The e2e test "new audit" and "re-run" fetch `example.com` for real. They skip with a stated reason when it is not reachable.
+- Lighthouse numbers are local, single runs of fixture reports, not Vercel production.
+- Screen reader and real phone testing were not done.
+- `npm run qa:report` was run for Chromium only (`QA_ENGINES=chromium`).
+
+## Product
+- Navigation shows Overview, Audits, Leads and Settings. Prospects, follow-ups, templates, analytics, outreach for any audit, CSV and scheduling are phase 2 or 3 and do not exist yet.
+- The audit URL cannot be edited, only name and type, so history links stay valid.
+- Without JavaScript the dashboard works but its layout is rough (content appears below the shell). Login, password change and the public report work without JavaScript.
+- Rows saved before `migrate-phase1` sort last when sorting by failed checks.
+- Reduced-motion is honoured by the X-ray viewer only. Other animation is minimal.
+- A shared table component was not built. Only the audits list is tabular.
+- Revoked links are enforced by the new code only (see deployment rollback note).
+- Logout has no origin check; there is no CSRF token beyond Origin and Fetch Metadata.
+- Notification polling is once a minute, not real time.
+- The speed score and PageSpeed data depend on a Google key; without one speed shows "Could not verify".
+- Carried over from before phase 1: the crawler reads server HTML only, TLS expiry is `unknown`, and two booking-link false positives are documented in the README.

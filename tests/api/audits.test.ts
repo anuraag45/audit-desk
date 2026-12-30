@@ -90,7 +90,7 @@ afterEach(async () => {
 });
 
 const post = (body: unknown) =>
-  new Request("http://localhost/api/audits", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  new Request("http://localhost/api/audits", { method: "POST", headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" }, body: JSON.stringify(body) });
 const valid = { url: "http://site.test/", businessName: "Bright Smile" };
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 
@@ -206,8 +206,8 @@ describe("POST /api/audits", () => {
   });
 
   it("429 after 20 audits in an hour", async () => {
-    for (let i = 0; i < 20; i++) expect((await createAudit(post(valid))).status).toBe(201);
-    const res = await createAudit(post(valid));
+    for (let i = 0; i < 20; i++) expect((await createAudit(post({ ...valid, allowDuplicate: true }))).status).toBe(201);
+    const res = await createAudit(post({ ...valid, allowDuplicate: true }));
     expect(res.status).toBe(429);
     expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
   });
@@ -224,7 +224,7 @@ describe("GET /api/audits/[id]", () => {
   });
   it("returns the audit; psi blob only with ?psi=1", async () => {
     const { id } = await (await createAudit(post(valid))).json();
-    await runSpeed(new Request("http://x", { method: "POST" }), ctx(id));
+    await runSpeed(new Request("http://x", { method: "POST", headers: { "sec-fetch-site": "same-origin" } }), ctx(id));
     const plain = await (await getAudit(new Request("http://x/api/audits/" + id), ctx(id))).json();
     expect(plain.businessName).toBe("Bright Smile");
     expect(plain.psi).toBeUndefined();
@@ -234,7 +234,7 @@ describe("GET /api/audits/[id]", () => {
 });
 
 describe("POST /api/audits/[id]/speed", () => {
-  const run = (id: string) => runSpeed(new Request("http://x", { method: "POST" }), ctx(id));
+  const run = (id: string) => runSpeed(new Request("http://x", { method: "POST", headers: { "sec-fetch-site": "same-origin" } }), ctx(id));
 
   it("401 without a session", async () => {
     authedAs(undefined);

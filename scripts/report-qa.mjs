@@ -5,7 +5,9 @@ import { mkdirSync } from 'node:fs';
 
 const url = new URL(process.argv[2]);
 mkdirSync('qa-results', { recursive: true });
-for (const engine of [chromium, firefox, webkit]) {
+// QA_ENGINES=chromium limits the run (for machines where Firefox or WebKit cannot start).
+const wanted = (process.env.QA_ENGINES ?? 'chromium,firefox,webkit').split(',');
+for (const engine of [chromium, firefox, webkit].filter((e) => wanted.includes(e.name()))) {
   const browser = await engine.launch();
   try {
     for (const width of [360, 1280]) {

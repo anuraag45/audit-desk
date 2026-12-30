@@ -1,0 +1,145 @@
+# Implementation progress
+
+Last updated: 2026-12-30. Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
+
+## Baseline (before any change)
+
+Recorded on `feature/phase-1-foundation` created from `main` at `88e16da`, working tree clean.
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | clean |
+| `npm run lint` | clean |
+| `npm test` | 388 tests passed in 29 files |
+| Lighthouse (historical, `docs/lighthouse.md`) | Report page 98 mobile and 100 desktop performance, 100 accessibility on both |
+
+To be re-run and re-recorded at the end of each phase. Lighthouse and `npm run build` are re-run when phase 1 UI work is done.
+
+## Spec gates
+
+Kiro's spec gates (requirements, design, tasks) are pre-approved by the owner's "do not stop" instruction. The specs for all three phases were written before implementation starts, and implementation continues without pausing for approval at each gate. The owner can still change the specs at any time; changes are recorded in the decisions log below. Merging and deploying to production still need explicit approval.
+
+## Status
+
+| Phase | Specs | Implementation | Verified |
+|---|---|---|---|
+| 1. Foundation | written | built (FEAT-002 to FEAT-005). Open: task 1.20 stays unticked until the suite has run on Firefox and WebKit | Chromium: yes. Firefox and WebKit: not run, not runnable in this sandbox |
+| 2. Client acquisition | written | not started | no |
+| 3. Advanced auditing | written | not started | no |
+
+Task checklists are in each `tasks.md`. A task is ticked only after its tests pass.
+
+## Phase 1 progress log
+
+### FEAT-002: data layer, app shell, Overview (2026-12-30)
+
+Done and verified (typecheck, lint, 444 tests, production build, Chromium run with axe at 360 and 1280 px against an in-memory MongoDB):
+- Models: `Audit` extended (`share`, `archivedAt`, `privateNotes`, `speedScore`, check counts, `normalizedUrl`, `host`, `previousAuditId`, `rootAuditId`, `extended[]` capped at 80, `updatedAt`) with documented indexes; `User.displayName`, `sessionVersion`, `passwordChangedAt`; new `AgencySettings`, `Notification` (unique sparse `dedupeKey`, TTL), `ActivityLog` (TTL 365 days). Legacy documents read as public and not archived.
+- `src/lib/url-normalise.ts`, `requireSameOrigin()` in `src/lib/api.ts`, session version claim `sv` checked in `getSession()` (old tokens without `sv` still valid at version 0).
+- App shell in `src/app/dashboard/layout.tsx`: collapsible sidebar (preference kept in localStorage), mobile drawer on native `<dialog>`, skip link, breadcrumbs, account menu with log out, unread badge polled from `GET /api/notifications`, New audit button. Nav lists only Overview and Leads.
+- Overview with real aggregation in `src/lib/overview.ts`: audit counts, this month (agency time zone), lead counts, conversion with numerator and denominator, date range in the URL, include-archived switch, per-metric definitions, recent audits, leads and activity, audits-per-day chart and leads-by-status bars with table alternative, empty states, per-group error with Retry. `/dashboard/audits/new` holds the moved New Audit form.
+- Audit creation and enquiries now write `ActivityLog` entries.
+
+Not done in this feature (tracked by later tasks): `ApiEvent` model (task 1.1 is therefore not ticked), share gate on public routes (1.3), login form fallback (1.5), notification creation, list and mark-read page (1.6, 1.11; the bell shows only a count and is hidden at zero), audits list, detail, settings, migration script, session-expiry dialog, Firefox and WebKit runs (only Chromium is installed in this sandbox), Lighthouse re-run. Prospects, follow-ups and overdue follow-ups are hidden, not shown as zero.
+
+### FEAT-003: audits list, duplicates, audit detail (2026-12-30)
+
+Done and verified (typecheck, lint, 495 tests in 39 files, production build, Chromium + axe at 360, 768 and 1280 px against an in-memory MongoDB with labelled FIXTURE data):
+- API: `GET /api/audits` (server pagination 10/20/50, search with escaped regex, filters, sorts with missing values last in both directions, projection without `psi`, notes and evidence), `PATCH|DELETE /api/audits/[id]`, `POST /api/audits/[id]/rerun`, `POST /api/audits/bulk`, `GET /api/audits/duplicate`. `POST /api/audits` answers 409 `duplicate` before any fetch unless `allowDuplicate` is sent; the NDJSON stream and 201 JSON are unchanged. New mutating routes use `requireSameOrigin`.
+- Effects, as implemented: archive and restore change only `archivedAt` (leads, screenshots, history and the public link are untouched; "Also revoke" sets `share.enabled=false` and `revokedAt`). Restore never re-enables a revoked link. Permanent delete is offered only for archived audits, needs the typed name, and is refused with 409 while a lead or a later audit (previous or root link) refers to it.
+- Share gate (`src/lib/share.ts`) is applied to `/r/[slug]`, its screenshot route and the enquiry route (task 1.3). Missing `share` means public. Disabled, revoked and expired answer like an unknown slug. The share API and controls (task 1.8) are not built yet.
+- `ApiEvent` model with 30 day TTL, `recordApiEvent` and `redact`; the speed route records PageSpeed calls, stores `speedScore` (only when PSI returned a number) and refreshes the check counts.
+- UI: `/dashboard/audits` (filters in the URL, table at 768 px and up, cards below, row action menu, bulk archive and restore, skeleton, empty and error states), `/dashboard/audits/[id]` (checks with evidence, speed score or "Not recorded", screenshot through the existing route, history, linked leads, private notes with unsaved-change guard, actions), duplicate dialog and prefill on the new audit form, Dialog, toast, action menu, session-expired dialog (401 anywhere shows it; its sign-in link opens `/login?next=` in a new tab so typed text survives; `safeNextPath` allows only `/dashboard` paths).
+- Chromium checks passed: 64 of 65 (overflow, axe on list, menu, detail, new audit, dialogs, keyboard menu and dialog focus, pagination, filters, archive, restore, bulk, delete rules, notes not in public HTML, revoke blocks report and screenshot, duplicate dialog, Audit anyway with a real fetch of example.com, 401 dialog, safe next). The one failure: at 360 px with a row menu open, axe `target-size` reports the next card's menu button as partly covered by the open menu. The closed state passes.
+- Deviations: one existing test, "429 after 20 audits in an hour" in `tests/api/audits.test.ts`, now sends `allowDuplicate: true`, because it posts the same URL 21 times and the required 409 would otherwise end it. Audit URL cannot be edited (name and type only), which keeps history links valid. Rows saved before the migration have no `failCount` and sort last when sorting by failed checks until `migrate-phase1` runs.
+- Firefox and WebKit: `npx playwright install firefox webkit` downloads the browsers, but launching fails (missing GTK, GStreamer and a newer NSS) and `dnf install` fails because the file system is read-only. Cross-browser runs are not possible in this sandbox.
+- Not done here (other tasks): share panel and API (1.8), notifications list and creation (1.6, 1.11), tooltip component, settings, migration script, login without JavaScript, Lighthouse re-run.
+
+### FEAT-004: settings, sharing, notifications (2026-12-30)
+
+Done and verified (typecheck, lint, 580 tests in 44 files, production build, Chromium + axe at 360, 768 and 1280 px against an in-memory MongoDB with labelled FIXTURE data: 116 of 116 checks passed; FEAT-003 regression run 66 of 66):
+- **Login without JavaScript** (task 1.5): `/login` is a server page whose form posts `method="post"` to `POST /api/auth/login-form` (form-encoded, same `authenticate()` and the same rate-limit buckets as `/api/auth/login`). It answers `303` to the `next` path (checked by `safeNextPath`) or to `/login?error=invalid|input|rate`. With JavaScript the same form is upgraded to `fetch`. Tests: `tests/api/login-form.test.ts` and a JS-disabled Chromium run that checks every request and navigation URL for the credential values.
+- **Account settings** (1.16): display name, password change (`POST /api/settings/password`, JSON or form post, current password, 12 to 72 bytes, different, repeated, 5 attempts per hour, generic "Current password is incorrect"), session version bump with a fresh cookie for this browser, "Log out other sessions" (`POST /api/settings/sessions`). Owner-only recovery CLI `npm run reset-admin-password -- --confirm` (`scripts/reset-admin-password.ts`, core in `src/lib/admin-reset.ts`): reads `ADMIN_PASSWORD`, refuses without `--confirm` before touching the database, never prints the password, never creates an account, bumps `sessionVersion`. Documented in `docs/admin-settings.md`.
+- **Agency and branding** (1.17): `PUT /api/settings/agency`, `PUT /api/settings/branding` (Zod, field messages, primary colour needs 4.5 to 1 against white), logo upload `POST|DELETE /api/settings/branding/logo` validated by magic bytes (`src/lib/branding.ts`: PNG, JPEG, WebP only, 200 KB, 1024 by 1024, SVG and renamed files refused), public `GET /api/branding/logo` with `nosniff`. Live preview. The public report adds a brand header and footer only when branding exists (`src/components/report/branding.tsx`); without branding the HTML has no new blocks.
+- **API health** (1.18): `src/lib/api-health.ts`, `GET /api/settings/health`, page with live MongoDB ping (3 s) and storage, PSI and Gemini configured yes/no, model, app-recorded counts labelled "Recorded by this app. This is not your provider quota.", last success and failure with redacted reason. Test buttons (`POST /api/settings/health/test`, 3 per hour per provider, disabled without a key). The Gemini draft route now records an `ApiEvent` (behaviour of the route unchanged). Tests check that no configured key value appears in the response.
+- **Sharing** (1.8, 1.15): `GET|PATCH|POST /api/audits/[id]/share` (`src/lib/services/share.ts`): enable or disable, set or clear expiry (future, at most 5 years), regenerate (new 16 byte slug, old URL 404 at once, switches the link on and clears revoke), revoke (cannot be switched back on, only regenerated). Share panel on the audit detail page: copy, open, preview, native share when `navigator.share` exists, print or save as PDF (opens the report; never called a download), on/off, expiry, regenerate and revoke with confirm dialogs. Tests confirm report, screenshot and enquiry are all blocked for disabled, revoked, expired and old regenerated slugs.
+- **Notifications** (1.6, 1.11): `src/lib/notifications.ts` with an atomic upsert on `dedupeKey` (concurrent calls create one), per-type preferences in `AgencySettings.notificationPrefs` (off means not created), in-app links only. Keys: `enquiry:<leadId>`, `audit_complete:<auditId>`, `audit_failed:<url>:<UTC hour>`, `speed_failed:<auditId>:<UTC day>`, `gemini_failed:<UTC hour>`, `report_expiring:<auditId>:<expiresAt ISO>`. `report_expiring` is generated lazily (at most 50 audits per call) when the shell polls or the notifications page loads. `GET /api/notifications` (count, or `?list=1` with pagination and `unread=1`), `POST /api/notifications/read` (`{id}` or `{all:true}`, sets the 90 day TTL). Page `/dashboard/notifications`. The bell is now a link with the unread count, polled every 60 s while visible and refreshed on focus, on tab visibility and after mark read. Settings is in the nav.
+- **Activity log**: password change, CLI reset, log out other sessions, share update, regenerate, revoke, settings and logo changes. Summaries pass through `redactSecrets` (`key=`, `password=`, `token=`, `secret=` values and Google-style keys).
+- **Migration** (1.19): `npm run migrate-phase1` (dry run, default) and `-- --apply` (`src/lib/migrate-phase1.ts`). Backfills `passCount`, `failCount`, `unknownCount`, `normalizedUrl`, `host` and `speedScore` only where missing; the update filter repeats "still missing" per field so a value is never overwritten. `speedScore` comes only from the stored speed check evidence (`mobile performance score N/100`), never from an unknown check. Idempotent (tested on legacy-shaped documents written straight to the collection). Not run against production: the owner runs it after a backup.
+- **Tooltip** (`src/components/ui/tooltip.tsx`, `InfoTip`): a real button, opens on hover, focus and tap, `aria-describedby`, Escape closes it.
+- **Fix: 360 px target-size issue from FEAT-003.** Below 768 px the open row menu now sits in the card's flow under the button instead of overlaying the next card. axe with a menu open passes at 360, 768 and 1280 px.
+- **Found and fixed: dashboard pages without JavaScript.** The dashboard `loading.tsx` boundary makes React write larger pages as hidden streamed segments, so with JavaScript off the password form was invisible. A `<noscript>` style in the shell reveals those segments and hides the skeletons (in Tailwind's `base` layer, because Tailwind's `[hidden]` rule is `!important` there). Verified in a JS-disabled Chromium run: the password change works and redirects to a clean URL. The page is usable but its layout is rough without JavaScript (the content appears below the shell). Settings pages render their own tab bar (a shared settings layout pushed the content behind a boundary).
+
+Deviations:
+- No existing test was edited. Copy, open and print buttons moved from the detail page's action bar into the share panel; the audits list menu keeps them.
+- `GET /api/notifications` now also runs the bounded expiry sync; its count response is unchanged.
+- Firefox and WebKit still cannot launch in this sandbox (see FEAT-003). Lighthouse was not re-run (task 1.21); the report gains one indexed `AgencySettings` read and no new markup when branding is not set.
+- The Chromium scripts live outside the repo in `/projects/sandbox/.tools/qa4/` (seed, run, e2e). Task 1.20 (a `qa:dashboard` script in the repo) is still open.
+
+### FEAT-005: browser suite, Lighthouse, docs, review (2026-12-30)
+
+Browser suite (task 1.20, partly):
+- `tests/e2e` (Playwright Test, `@playwright/test` 1.66.1 added as a dev dependency), own config `tests/e2e/playwright.config.ts`, scripts `test:e2e`, `qa:dashboard`, `e2e:screenshots`. Vitest does not pick it up (`tests/**/*.test.ts` only).
+- `scripts/e2e-server.ts` and `scripts/e2e-seed.ts` start an in-memory MongoDB per browser and seed FIXTURE rows, then run `next start` on the production build. Hard guard: refuses a non-local `MONGODB_URI` in the environment or a non-local target (`tests/scripts/e2e-guard.test.ts`).
+- Ported the earlier harness from `/projects/sandbox/.tools/qa3` and `qa4` and extended it: dashboard numbers against counts taken straight from the fixture collections, retry speed, public/revoked/expired reports, no-JS report and login, print layout, foreign origin on 20 mutating routes, 12 private pages plus the public report at 360, 390, 768, 1024, 1280, 1440 and 1920 px with axe.
+- Chromium result: 54 tests, 52 passed, 2 skipped (screenshot generators), 0 failed.
+- **Firefox and WebKit: configured, not run.** Launch fails with missing system libraries. `npx playwright install-deps firefox webkit` fails with `apt-get: command not found`. Nothing was faked.
+
+Lighthouse (task 1.21, ticked): 100 performance and 100 accessibility on mobile and desktop for two fixture reports, with and without branding. Full table and caveats in `docs/lighthouse.md`. `qa:report` ran on Chromium only (all layout OK). `scripts/lighthouse.mjs` gained `CHROME_DEBUG_PORT` and `scripts/report-qa.mjs` gained `QA_ENGINES`; defaults are unchanged.
+
+Review pass findings and fixes:
+- Security: four mutating routes lacked `requireSameOrigin()` (`POST /api/audits`, `POST /api/audits/[id]/speed`, `PATCH /api/leads/[id]`, `POST /api/leads/[id]/draft`). Fixed. Five existing unit tests that call these handlers now send `Sec-Fetch-Site: same-origin`; assertions unchanged. Logout still has no origin check (documented).
+- Config: `getEnv()` rejected empty variables such as `ADMIN_PASSWORD=` (as copied from `.env.example`) and, in the e2e server, empty API keys. Empty now means not set. Covered by a unit test.
+- Responsive and accessibility: no overflow and no axe violations at 7 widths on all private pages and the public report (Chromium).
+- Database compatibility: legacy documents still read as public and active (existing migration tests, unchanged); no schema change in this feature.
+- Free tier: no new queries, collections or env variables. See `docs/free-tier-limits.md`.
+- Task 1.9: shared table component consciously dropped (one tabular page, no duplication to remove).
+
+Docs written: README updates and `docs/{architecture,database,api,user-guide,security,deployment,testing,known-limitations,free-tier-limits,migration-guide}.md`, `docs/lighthouse.md` updated. Screenshots (mobile 390 px and desktop 1280 px, FIXTURE data, no secrets): `docs/screenshots/phase-1`.
+
+### Phase 1 closing results (2026-12-30)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | clean |
+| `npm run lint` | clean |
+| `npm test` | 45 files, 584 tests passed (388 at baseline) |
+| `npm run build` | compiled successfully |
+| `npm run test:e2e` (Chromium) | 52 passed, 2 skipped, 0 failed (54 tests, 1.7 min) |
+| Firefox, WebKit | not run (cannot launch here) |
+| Lighthouse (fixture reports, local) | 100 / 100 mobile, 100 / 100 desktop, with and without branding |
+
+Still open: task 1.20 on Firefox and WebKit.
+
+## What already satisfies requirements (no rebuild)
+
+Admin auth and session cookie, `requireSession()` on private routes, the SSRF-safe fetcher, the five checks with `pass/fail/unknown`, live streamed audits, PageSpeed with a separate speed state, stored screenshots and X-ray viewer, journey, fix plans, server rendered `noindex` public report with print styles, enquiry to lead, lead list and notes, Gemini drafts for existing leads, rate limiter, QA scripts. Each spec lists exactly which requirement each of these supports (section 0 of each `requirements.md`).
+
+## Sources checked for the specs (read 2026-12-30)
+
+- Vercel Cron Jobs usage and pricing: https://vercel.com/docs/cron-jobs/usage-and-pricing . Hobby: once per day, precision within the scheduled UTC hour, cron jobs marked legacy and moving to Schedules.
+- Vercel cron security: https://vercel.com/docs/cron-jobs/manage-cron-jobs . `CRON_SECRET` sent as a bearer token.
+- Vercel function duration: https://vercel.com/docs/functions/configuring-functions/duration . Hobby default and maximum 300 s.
+- Gemini: https://aistudio.google.com/docs/models/gemini-3.5-flash-lite , https://aistudio.google.com/docs/rate-limits , https://aistudio.google.com/docs/pricing . The model already used by the app, `gemini-3.5-flash-lite`, is listed. Per-project free-tier RPM and daily request limits are shown only in the AI Studio dashboard (https://aistudio.google.com/rate-limit); I could not read exact numbers from the public pages, so the app uses its own conservative limits and does not claim provider quota.
+- Next.js 16.5 docs installed in `node_modules/next/dist/docs/app/`: async `cookies()`, `proxy` (renamed from middleware), `after`, `maxDuration`.
+
+## Decisions log
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-30 | New checks stored in `Audit.extended[]`, not `checks[]` | `checks[].id` is an enum used by leads, fix plan, journey and report. Changing it would risk existing behaviour. |
+| 2026-12-30 | Archive keeps a report public unless the owner revokes | Clients may hold the link. The archive dialog offers "Also revoke". |
+| 2026-12-30 | Recovery is an owner-only CLI | No email infrastructure on the free tier. No HTTP recovery endpoint. |
+| 2026-12-30 | Session invalidation through `User.sessionVersion` claim `sv` | Old tokens without `sv` stay valid at version 0, so deploying logs nobody out. |
+| 2026-12-30 | Branding logo stored in Mongo (max 200 KB, PNG/JPEG/WebP) | Vercel file system is read-only, no blob service on the free plan, SVG rejected for script risk. |
+| 2026-12-30 | Lead status set extended (superset), no rewrite of existing values | Safe, additive migration. |
+| 2026-12-30 | No outbound mail. Owner copies or opens `mailto:` | Brief: never send automatically. |
+| 2026-12-30 | Scheduling: one daily authenticated cron plus manual "Run now" view | Hobby allows once per day with hour-level imprecision. |
+| 2026-12-30 | PDF: "Print or save as PDF" only | Server PDF needs a headless browser, not feasible on Hobby without extra dependencies. Never labelled as a download. |
+| 2026-12-30 | TLS expiry date left `unknown` | The protected fetcher does not expose the peer certificate and must not be modified. |
+
+## Open items and risks
+
+- Gemini structured output parameters must be re-checked against current docs when phase 2 task 2.8 starts (the `ai.google.dev` host redirects to `aistudio.google.com`).
+- Real-site regression runs (phase 3 task 3.22) depend on those sites being reachable and allowing the crawler.
+- `.env.local` has no `PAGESPEED_API_KEY` or `GEMINI_API_KEY`, so live PageSpeed and Gemini smoke runs need the owner to supply keys. Features degrade to `unknown` or template drafts without them. Tests use labelled local fake servers.
