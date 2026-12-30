@@ -49,7 +49,7 @@ export default function AuditsTable({ rows }: { rows: TableRow[] }) {
 
   const menu = (r: Row) => (
     <ActionMenu label={`Actions for ${r.businessName}`}>
-      {(close) => (
+      {
         <>
           <MenuLink href={`/dashboard/audits/${r.id}`}>View details</MenuLink>
           {r.shareState === "public" ? (
@@ -57,28 +57,28 @@ export default function AuditsTable({ rows }: { rows: TableRow[] }) {
               <MenuLink href={`/r/${r.slug}`} newTab>
                 Open report
               </MenuLink>
-              <MenuButton onClick={() => (close(), actions.copyLink(r.slug))}>Copy report link</MenuButton>
-              <MenuButton onClick={() => (close(), actions.print(r.slug))}>Print report</MenuButton>
+              <MenuButton onClick={() => actions.copyLink(r.slug)}>Copy report link</MenuButton>
+              <MenuButton onClick={() => actions.print(r.slug)}>Print report</MenuButton>
             </>
           ) : (
             <li className="px-3 py-2 text-sm text-ink-soft">{SHARE_NOTE[r.shareState]}</li>
           )}
-          <MenuButton onClick={() => (close(), actions.edit(r))}>Edit name or type</MenuButton>
-          <MenuButton onClick={() => (close(), actions.rerun(r))}>Re-run audit</MenuButton>
-          {r.speedState !== "done" && <MenuButton onClick={() => (close(), actions.retrySpeed(r))}>Retry speed test</MenuButton>}
+          <MenuButton onClick={() => actions.edit(r)}>Edit name or type</MenuButton>
+          <MenuButton onClick={() => actions.rerun(r)}>Re-run audit</MenuButton>
+          {r.speedState !== "done" && <MenuButton onClick={() => actions.retrySpeed(r)}>Retry speed test</MenuButton>}
           <MenuLink href={`/dashboard/audits/new?url=${encodeURIComponent(r.url)}&name=${encodeURIComponent(r.businessName)}&type=${encodeURIComponent(r.vertical)}`}>Duplicate configuration</MenuLink>
           {r.archived ? (
             <>
-              <MenuButton onClick={() => (close(), actions.restore([r.id]))}>Restore</MenuButton>
-              <MenuButton danger onClick={() => (close(), actions.remove(r))}>
+              <MenuButton onClick={() => actions.restore([r.id])}>Restore</MenuButton>
+              <MenuButton danger onClick={() => actions.remove(r)}>
                 Delete permanently
               </MenuButton>
             </>
           ) : (
-            <MenuButton onClick={() => (close(), actions.archive([r]))}>Archive</MenuButton>
+            <MenuButton onClick={() => actions.archive([r])}>Archive</MenuButton>
           )}
         </>
-      )}
+      }
     </ActionMenu>
   );
 

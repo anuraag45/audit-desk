@@ -23,7 +23,7 @@ Kiro's spec gates (requirements, design, tasks) are pre-approved by the owner's 
 
 | Phase | Specs | Implementation | Verified |
 |---|---|---|---|
-| 1. Foundation | written | in progress (FEAT-002: models, shell, Overview done) | partly, see log |
+| 1. Foundation | written | in progress (FEAT-002 models, shell, Overview; FEAT-003 audits list, detail, duplicates done) | partly, see log |
 | 2. Client acquisition | written | not started | no |
 | 3. Advanced auditing | written | not started | no |
 
@@ -41,6 +41,19 @@ Done and verified (typecheck, lint, 444 tests, production build, Chromium run wi
 - Audit creation and enquiries now write `ActivityLog` entries.
 
 Not done in this feature (tracked by later tasks): `ApiEvent` model (task 1.1 is therefore not ticked), share gate on public routes (1.3), login form fallback (1.5), notification creation, list and mark-read page (1.6, 1.11; the bell shows only a count and is hidden at zero), audits list, detail, settings, migration script, session-expiry dialog, Firefox and WebKit runs (only Chromium is installed in this sandbox), Lighthouse re-run. Prospects, follow-ups and overdue follow-ups are hidden, not shown as zero.
+
+### FEAT-003: audits list, duplicates, audit detail (2026-12-30)
+
+Done and verified (typecheck, lint, 495 tests in 39 files, production build, Chromium + axe at 360, 768 and 1280 px against an in-memory MongoDB with labelled FIXTURE data):
+- API: `GET /api/audits` (server pagination 10/20/50, search with escaped regex, filters, sorts with missing values last in both directions, projection without `psi`, notes and evidence), `PATCH|DELETE /api/audits/[id]`, `POST /api/audits/[id]/rerun`, `POST /api/audits/bulk`, `GET /api/audits/duplicate`. `POST /api/audits` answers 409 `duplicate` before any fetch unless `allowDuplicate` is sent; the NDJSON stream and 201 JSON are unchanged. New mutating routes use `requireSameOrigin`.
+- Effects, as implemented: archive and restore change only `archivedAt` (leads, screenshots, history and the public link are untouched; "Also revoke" sets `share.enabled=false` and `revokedAt`). Restore never re-enables a revoked link. Permanent delete is offered only for archived audits, needs the typed name, and is refused with 409 while a lead or a later audit (previous or root link) refers to it.
+- Share gate (`src/lib/share.ts`) is applied to `/r/[slug]`, its screenshot route and the enquiry route (task 1.3). Missing `share` means public. Disabled, revoked and expired answer like an unknown slug. The share API and controls (task 1.8) are not built yet.
+- `ApiEvent` model with 30 day TTL, `recordApiEvent` and `redact`; the speed route records PageSpeed calls, stores `speedScore` (only when PSI returned a number) and refreshes the check counts.
+- UI: `/dashboard/audits` (filters in the URL, table at 768 px and up, cards below, row action menu, bulk archive and restore, skeleton, empty and error states), `/dashboard/audits/[id]` (checks with evidence, speed score or "Not recorded", screenshot through the existing route, history, linked leads, private notes with unsaved-change guard, actions), duplicate dialog and prefill on the new audit form, Dialog, toast, action menu, session-expired dialog (401 anywhere shows it; its sign-in link opens `/login?next=` in a new tab so typed text survives; `safeNextPath` allows only `/dashboard` paths).
+- Chromium checks passed: 64 of 65 (overflow, axe on list, menu, detail, new audit, dialogs, keyboard menu and dialog focus, pagination, filters, archive, restore, bulk, delete rules, notes not in public HTML, revoke blocks report and screenshot, duplicate dialog, Audit anyway with a real fetch of example.com, 401 dialog, safe next). The one failure: at 360 px with a row menu open, axe `target-size` reports the next card's menu button as partly covered by the open menu. The closed state passes.
+- Deviations: one existing test, "429 after 20 audits in an hour" in `tests/api/audits.test.ts`, now sends `allowDuplicate: true`, because it posts the same URL 21 times and the required 409 would otherwise end it. Audit URL cannot be edited (name and type only), which keeps history links valid. Rows saved before the migration have no `failCount` and sort last when sorting by failed checks until `migrate-phase1` runs.
+- Firefox and WebKit: `npx playwright install firefox webkit` downloads the browsers, but launching fails (missing GTK, GStreamer and a newer NSS) and `dnf install` fails because the file system is read-only. Cross-browser runs are not possible in this sandbox.
+- Not done here (other tasks): share panel and API (1.8), notifications list and creation (1.6, 1.11), tooltip component, settings, migration script, login without JavaScript, Lighthouse re-run.
 
 ## What already satisfies requirements (no rebuild)
 

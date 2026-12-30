@@ -28,6 +28,6 @@ export async function apiFetch<T = unknown>(url: string, init: { method?: string
   if (res.status === 401) notifySessionExpired();
   const data = res.status === 204 ? null : ((await res.json().catch(() => null)) as T | null);
   const serverError = (data as { error?: unknown } | null)?.error;
-  const error = res.ok ? "" : typeof serverError === "string" && res.status !== 400 && serverError !== "duplicate" ? serverError : (MESSAGES[res.status] ?? "Something went wrong. Try again.");
+  const error = res.ok ? "" : typeof serverError === "string" && !["Invalid input", "Invalid id", "duplicate"].includes(serverError) ? serverError : (MESSAGES[res.status] ?? "Something went wrong. Try again.");
   return { ok: res.ok, status: res.status, data, error };
 }

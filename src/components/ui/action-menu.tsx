@@ -1,14 +1,19 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 // Disclosure menu for row actions: a button that shows a list of links and buttons. Escape closes it and returns
 // focus to the button, so does moving focus outside. Items are ordinary focusable controls (Tab order).
-export function ActionMenu({ label, children }: { label: string; children: (close: () => void) => ReactNode }) {
+export function ActionMenu({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const id = useId();
+  // Keep focus on the button so a dialog opened by an item returns focus here when it closes.
+  const close = useCallback(() => {
+    setOpen(false);
+    button.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -36,7 +41,7 @@ export function ActionMenu({ label, children }: { label: string; children: (clos
         aria-controls={id}
         aria-label={label}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-11 min-w-11 items-center justify-center border-2 border-ink text-ink hover:bg-ink hover:text-paper"
+        className="flex min-h-11 min-w-11 scroll-mt-28 items-center justify-center border-2 border-ink text-ink hover:bg-ink hover:text-paper"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
           <circle cx="5" cy="12" r="2" />
@@ -45,8 +50,8 @@ export function ActionMenu({ label, children }: { label: string; children: (clos
         </svg>
       </button>
       {open && (
-        <ul id={id} className="absolute right-0 z-30 mt-1 w-56 max-w-[calc(100vw-1.5rem)] border-2 border-ink bg-paper py-1">
-          {children(() => setOpen(false))}
+        <ul id={id} onClick={close} className="absolute right-0 z-30 mt-1 w-56 max-w-[calc(100vw-1.5rem)] border-2 border-ink bg-paper py-1">
+          {children}
         </ul>
       )}
     </div>
