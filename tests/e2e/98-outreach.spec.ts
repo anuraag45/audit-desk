@@ -122,7 +122,9 @@ test("template draft: generate, edit, save, copy, approve, mark contacted", asyn
   await sent.press("Space");
   await expect(sent).toBeChecked();
   await expect(mark).toBeEnabled();
-  await mark.click();
+  const recorded = page.waitForResponse((res) => res.request().method() === "POST" && res.url().endsWith("/contacted"));
+  await mark.press("Enter");
+  expect((await recorded).ok()).toBe(true);
   await page.waitForURL(/\/dashboard\/prospects\/[a-f0-9]{24}$/);
   await expect(page.getByRole("heading", { name: "FIXTURE Clinic 21" })).toBeVisible();
   await expect(page.getByText(/Contacted\. Added/)).toBeVisible();
