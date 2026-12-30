@@ -9,7 +9,7 @@ const api = (request: APIRequestContext, baseURL: string, method: string, path: 
   request.fetch(path, { method, headers: { origin: new URL(baseURL).origin, "content-type": "application/json" }, data });
 
 const FILE = [
-  "Firm,Site,Contact,Mail,Telephone",
+  "Company,Site,Contact,Mail,Telephone",
   "FIXTURE Import One,import-one.example.test,Ida,ida@import-one.example.test,+44 20 7946 0001",
   "FIXTURE Import Two,import-two.example.test,,,",
   ",import-three.example.test,,,",
@@ -35,6 +35,7 @@ test("import wizard: preview first, nothing saved until the confirmation, invali
   expect(await count()).toBe(0);
   await page.goto("/dashboard/settings/data");
   await expect(page.getByRole("heading", { name: "Import prospects or leads" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("CSV file (UTF-8, up to 2 MB and 1000 rows)").setInputFiles({ name: "fixture-prospects.csv", mimeType: "text/csv", buffer: Buffer.from(FILE, "utf8") });
 
   // Step 2 and 3: the columns were matched by heading names, the checks ran, nothing was written.
@@ -47,7 +48,7 @@ test("import wizard: preview first, nothing saved until the confirmation, invali
   await expect(page.getByRole("region", { name: "Preview of the first 20 rows" })).toContainText("starts with = + - or @");
   expect(await count()).toBe(0);
 
-  // Mapping: the Contact column heading was not recognised ("Contact" is). Telephone and Mail are matched through aliases.
+  // Mail and Telephone are matched through aliases.
   await expect(page.getByLabel("Email")).toHaveValue("3");
   await expect(page.getByLabel("Phone")).toHaveValue("4");
 
@@ -78,13 +79,14 @@ test("import wizard: preview first, nothing saved until the confirmation, invali
 
 test("import wizard refuses a file that is not CSV text and a malformed one with a clear message", async ({ page }) => {
   await page.goto("/dashboard/settings/data");
+  await page.waitForLoadState("networkidle"); // the file input handler exists only after hydration
   const input = page.getByLabel("CSV file (UTF-8, up to 2 MB and 1000 rows)");
   await input.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("a,b") });
-  await expect(page.getByRole("alert")).toContainText("Choose a .csv file");
+  await expect(page.locator("p[role=alert]")).toContainText("Choose a .csv file");
   await input.setInputFiles({ name: "bad.csv", mimeType: "text/csv", buffer: Buffer.from('business_name\n"never closed') });
-  await expect(page.getByRole("alert")).toContainText("never closed");
+  await expect(page.locator("p[role=alert]")).toContainText("never closed");
   await input.setInputFiles({ name: "latin.csv", mimeType: "text/csv", buffer: Buffer.from([0x62, 0x0a, 0xe9, 0xff]) });
-  await expect(page.getByRole("alert")).toContainText("not UTF-8");
+  await expect(page.locator("p[role=alert]")).toContainText("not UTF-8");
 });
 
 test("export: files are CSV with a BOM, formulas neutralised, notes only when asked", async ({ request, baseURL }) => {
@@ -139,9 +141,9 @@ test("outreach settings save the opt-out wording and window, and drafts use them
 });
 
 test("follow-up draft needs a recorded message, then is written only from the record", async ({ page, request, baseURL }) => {
-  const p = await (await api(request, baseURL!, "POST", "/api/prospects", { businessName: "FIXTURE Followed Up", contactName: "Fay", email: "fay@followed.example.test" })).json();
   const { id: auditId } = await findAudit(request, "FIXTURE Clinic 22");
-  expect((await api(request, baseURL!, "PATCH", `/api/prospects/${p.id}`, { notes: "Prefers mornings." })).status()).toBe(200);
+  const p = await (await api(request, baseURL!, "POST", "/api/prospects/from-audit", { auditId })).json();
+  expect((await api(request, baseURL!, "PATCH", `/api/prospects/${p.id}`, { contactName: "Fay", email: "fay@followed.example.test", notes: "Prefers mornings." })).status()).toBe(200);
   const gen = await api(request, baseURL!, "POST", "/api/outreach/generate", { kind: "follow_up", auditId, prospectId: p.id, recipientName: "Fay", recipientEmail: "fay@followed.example.test" });
   expect(gen.status()).toBe(409);
   expect((await gen.json()).code).toBe("no_history");

@@ -9,7 +9,7 @@ export type ImportTarget = (typeof IMPORT_TARGETS)[number];
 export type FieldDef = { key: string; label: string; required?: boolean; aliases: string[] };
 const common: FieldDef[] = [
   { key: "businessName", label: "Business name", aliases: ["business", "business name", "company", "company name", "name", "organisation", "organization"] },
-  { key: "email", label: "Email", aliases: ["email", "e-mail", "email address"] },
+  { key: "email", label: "Email", aliases: ["email", "e-mail", "email address", "mail"] },
   { key: "phone", label: "Phone", aliases: ["phone", "telephone", "tel", "mobile", "phone number"] },
   { key: "whatsapp", label: "WhatsApp", aliases: ["whatsapp", "whatsapp number"] },
   { key: "notes", label: "Notes", aliases: ["notes", "note", "comments"] },
