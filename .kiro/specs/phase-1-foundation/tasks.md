@@ -3,9 +3,9 @@
 Dependency ordered. A box is ticked only after the task's own tests pass and `npm run typecheck && npm run lint && npm test` is green. Each task ends in a small commit. "Req" lists traced requirement IDs from `requirements.md`.
 
 - [ ] **1.1 Schema additions and indexes** (Req R4, R5, R6, R11, R12, R14.7-9). Extend `Audit` and `User`; add `AgencySettings`, `Notification`, `ActivityLog`, `ApiEvent`. Test: defaults, indexes via `syncAllIndexes`, old-shape docs still validate.
-- [ ] **1.2 URL normaliser** (R4). `src/lib/url-normalise.ts` plus table tests.
+- [x] **1.2 URL normaliser** (R4). `src/lib/url-normalise.ts` plus table tests.
 - [ ] **1.3 Share gate** (R11). `src/lib/share.ts` plus unit tests; apply to `/r/[slug]`, screenshot route, enquiry route. Test: legacy audit still public; disabled, revoked, expired give the same 404; existing `report-page`, `screenshot`, `enquiry` tests unchanged.
-- [ ] **1.4 Session versioning and same-origin guard** (R7, R14.2). `sv` claim, `getSession` check, `requireSameOrigin`. Test: old token without `sv` still valid; bump invalidates; existing `auth.test.ts`, `login.test.ts` unchanged.
+- [x] **1.4 Session versioning and same-origin guard** (R7, R14.2). `sv` claim, `getSession` check, `requireSameOrigin`. Test: old token without `sv` still valid; bump invalidates; existing `auth.test.ts`, `login.test.ts` unchanged.
 - [ ] **1.5 Login without JavaScript** (R7.7). `POST /api/auth/login-form`, login page `method="post"`. Test: form post, URL clean, rate limit shared.
 - [ ] **1.6 Activity log, API events, notifications libs** (R10, R12, R14.4). `activity.ts`, `api-events.ts` (with redaction), `notifications.ts` (dedupe). Tests for dedupe and redaction.
 - [ ] **1.7 Audit services and list API** (R3, R4, R6). `services/audits.ts`, `queries/audits.ts`, `GET /api/audits`, `PATCH|DELETE /api/audits/[id]`, `rerun`, `bulk`, duplicate 409 in POST. Speed route stores `speedScore` and counts and records `ApiEvent`. Tests: pagination, search metacharacters, filters, sorts (null scores last), duplicates, delete rules, auth, origin.
@@ -13,7 +13,7 @@ Dependency ordered. A box is ticked only after the task's own tests pass and `np
 - [ ] **1.9 UI primitives** (R13). Dialog, toast, tooltip, menu, skeleton, table/card. Component tests where logic exists; axe in Playwright later.
 - [ ] **1.10 App shell** (R1). `dashboard/layout.tsx`, sidebar collapse, drawer, breadcrumbs, account menu, bell with polling, skip link. Existing `/dashboard` and `/dashboard/leads` render inside it.
 - [ ] **1.11 Notifications API and page** (R12). Routes, history page, preferences, lazy `report_expiring`, hooks in enquiry, audit create and speed routes. Tests: dedupe, mark read, prefs off.
-- [ ] **1.12 Overview** (R2). `queries/overview.ts` with unit tests for each metric, empty, archived exclusion, time zone month boundary; page, charts with text alternative.
+- [x] **1.12 Overview** (R2). `queries/overview.ts` with unit tests for each metric, empty, archived exclusion, time zone month boundary; page, charts with text alternative.
 - [ ] **1.13 Audits list page** (R3). Filters, sorting, pagination, row actions, bulk, mobile cards, skeleton, empty states.
 - [ ] **1.14 New audit form with duplicate dialog** (R4). Move `NewAuditForm`, handle 409, open existing / audit anyway / cancel, duplicate configuration prefill.
 - [ ] **1.15 Audit detail page** (R5, R6, R11). Checks, speed, screenshot, history, linked leads, notes with unsaved-change guard, share panel, archive/delete dialogs.

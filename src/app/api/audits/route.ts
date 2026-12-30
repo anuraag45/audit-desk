@@ -4,6 +4,7 @@ import { connectDb } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { createAuditSchema } from "@/lib/schemas";
 import { runAuditWithEvents, type AuditEvent } from "@/lib/audit-runner";
+import { logActivity } from "@/lib/activity";
 import { Audit } from "@/models/Audit";
 
 // Three sequential fetches (up to 15 s each) plus DNS can exceed the default budget on some hosts.
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
 
   const save = async (emit: (e: AuditEvent) => void) => {
     const result = await runAuditWithEvents(body.data.url.href, emit);
-    return Audit.create({
+    const created = await Audit.create({
       url: body.data.url.href,
       businessName: body.data.businessName,
       vertical: body.data.vertical,
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
       speedState: "pending",
       status: "complete",
     });
+    await logActivity({ action: "audit.created", targetType: "audit", targetId: String(created._id), summary: `Audit created for ${created.businessName}` });
+    return created;
   };
 
   // Streaming mode: one JSON event per line, written as each real fetch/check starts and ends.

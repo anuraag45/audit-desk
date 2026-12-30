@@ -17,8 +17,9 @@ export const verifyPassword = (plain: string, hash: string) => bcrypt.compare(pl
 
 const key = () => new TextEncoder().encode(getEnv().AUTH_SECRET);
 
-export async function signSession(userId: string, email: string): Promise<string> {
-  return new SignJWT({ email })
+// `sv` is the user's sessionVersion at sign-in. Bumping User.sessionVersion invalidates older tokens.
+export async function signSession(userId: string, email: string, sv = 0): Promise<string> {
+  return new SignJWT({ email, sv })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -28,23 +29,42 @@ export async function signSession(userId: string, email: string): Promise<string
 
 export type Session = { userId: string; email: string };
 
-// Returns null for anything wrong (bad signature, expired, wrong algorithm).
-export async function verifySession(token: string | undefined): Promise<Session | null> {
+async function verifyClaims(token: string | undefined): Promise<(Session & { sv: number }) | null> {
   if (!token) return null;
   try {
     // Pin the algorithm so a token cannot pick a weaker one (e.g. "none").
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
     if (!payload.sub || typeof payload.email !== "string") return null;
-    return { userId: payload.sub, email: payload.email };
+    // Tokens issued before session versioning have no "sv": they read as 0.
+    return { userId: payload.sub, email: payload.email, sv: typeof payload.sv === "number" ? payload.sv : 0 };
   } catch {
     return null;
   }
 }
 
+// Returns null for anything wrong (bad signature, expired, wrong algorithm).
+// Signature and expiry only. getSession() additionally compares the session version.
+export async function verifySession(token: string | undefined): Promise<Session | null> {
+  const claims = await verifyClaims(token);
+  return claims && { userId: claims.userId, email: claims.email };
+}
+
 // Call this inside every protected page / route handler. The proxy is only a convenience.
 export async function getSession(): Promise<Session | null> {
   const store = await cookies(); // async in current Next.js
-  return verifySession(store.get(SESSION_COOKIE)?.value);
+  const claims = await verifyClaims(store.get(SESSION_COOKIE)?.value);
+  if (!claims) return null;
+  // One indexed _id lookup per private request. A user that no longer matches the token's version
+  // (password changed, "log out other sessions") is signed out. If the lookup itself fails we fail
+  // closed rather than trust a token we could not check.
+  try {
+    await connectDb();
+    const user = await User.findById(claims.userId).select("sessionVersion").lean();
+    if (user && (user.sessionVersion ?? 0) !== claims.sv) return null;
+  } catch {
+    return null;
+  }
+  return { userId: claims.userId, email: claims.email };
 }
 
 // Cookie flags: httpOnly (JS cannot read it, limits XSS theft), Secure in prod
@@ -65,5 +85,5 @@ export async function authenticate(email: string, password: string): Promise<str
   const user = await User.findOne({ email: email.toLowerCase().trim() });
   const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) return null;
-  return signSession(String(user._id), user.email);
+  return signSession(String(user._id), user.email, user.sessionVersion ?? 0);
 }

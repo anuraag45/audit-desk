@@ -23,11 +23,24 @@ Kiro's spec gates (requirements, design, tasks) are pre-approved by the owner's 
 
 | Phase | Specs | Implementation | Verified |
 |---|---|---|---|
-| 1. Foundation | written | not started | no |
+| 1. Foundation | written | in progress (FEAT-002: models, shell, Overview done) | partly, see log |
 | 2. Client acquisition | written | not started | no |
 | 3. Advanced auditing | written | not started | no |
 
 Task checklists are in each `tasks.md`. A task is ticked only after its tests pass.
+
+## Phase 1 progress log
+
+### FEAT-002: data layer, app shell, Overview (2026-12-30)
+
+Done and verified (typecheck, lint, 444 tests, production build, Chromium run with axe at 360 and 1280 px against an in-memory MongoDB):
+- Models: `Audit` extended (`share`, `archivedAt`, `privateNotes`, `speedScore`, check counts, `normalizedUrl`, `host`, `previousAuditId`, `rootAuditId`, `extended[]` capped at 80, `updatedAt`) with documented indexes; `User.displayName`, `sessionVersion`, `passwordChangedAt`; new `AgencySettings`, `Notification` (unique sparse `dedupeKey`, TTL), `ActivityLog` (TTL 365 days). Legacy documents read as public and not archived.
+- `src/lib/url-normalise.ts`, `requireSameOrigin()` in `src/lib/api.ts`, session version claim `sv` checked in `getSession()` (old tokens without `sv` still valid at version 0).
+- App shell in `src/app/dashboard/layout.tsx`: collapsible sidebar (preference kept in localStorage), mobile drawer on native `<dialog>`, skip link, breadcrumbs, account menu with log out, unread badge polled from `GET /api/notifications`, New audit button. Nav lists only Overview and Leads.
+- Overview with real aggregation in `src/lib/overview.ts`: audit counts, this month (agency time zone), lead counts, conversion with numerator and denominator, date range in the URL, include-archived switch, per-metric definitions, recent audits, leads and activity, audits-per-day chart and leads-by-status bars with table alternative, empty states, per-group error with Retry. `/dashboard/audits/new` holds the moved New Audit form.
+- Audit creation and enquiries now write `ActivityLog` entries.
+
+Not done in this feature (tracked by later tasks): `ApiEvent` model (task 1.1 is therefore not ticked), share gate on public routes (1.3), login form fallback (1.5), notification creation, list and mark-read page (1.6, 1.11; the bell shows only a count and is hidden at zero), audits list, detail, settings, migration script, session-expiry dialog, Firefox and WebKit runs (only Chromium is installed in this sandbox), Lighthouse re-run. Prospects, follow-ups and overdue follow-ups are hidden, not shown as zero.
 
 ## What already satisfies requirements (no rebuild)
 

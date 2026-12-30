@@ -52,7 +52,7 @@ export default function NewAuditForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 space-y-3">
+    <form onSubmit={submit} className="mt-6 max-w-xl space-y-3">
       <label className="block">
         Website URL
         <input name="url" type="url" required maxLength={2048} placeholder="https://example-clinic.com" className="mt-1 block w-full rounded border p-2" />

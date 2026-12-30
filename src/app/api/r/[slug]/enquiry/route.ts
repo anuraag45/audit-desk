@@ -3,6 +3,7 @@ import { clientIp, tooMany } from "@/lib/api";
 import { connectDb } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { enquirySchema, slugSchema } from "@/lib/schemas";
+import { logActivity } from "@/lib/activity";
 import { Audit } from "@/models/Audit";
 import { Lead } from "@/models/Lead";
 
@@ -24,6 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   const audit = await Audit.findOne({ slug: slug.data }).select("_id").lean();
   if (!audit) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  await Lead.create({ auditId: audit._id, contactName: body.data.contactName, email: body.data.email, checkIds: body.data.checkIds });
+  const lead = await Lead.create({ auditId: audit._id, contactName: body.data.contactName, email: body.data.email, checkIds: body.data.checkIds });
+  await logActivity({ action: "lead.created", targetType: "lead", targetId: String(lead._id), summary: "New enquiry from a public report" });
   return NextResponse.json({ ok: true }, { status: 201 });
 }

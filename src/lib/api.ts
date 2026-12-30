@@ -20,3 +20,20 @@ export const tooMany = (retryAfterSec: number) =>
     { error: "Too many requests. Try again later." },
     { status: 429, headers: { "Retry-After": String(retryAfterSec) } },
   );
+
+// CSRF defence for mutating private routes, on top of the SameSite=Lax cookie. Browsers send Origin on
+// cross-origin POSTs; we require it to match our own host. Without Origin we accept only a browser's
+// own "same-origin" fetch metadata. Anything else is refused. Returns a 403 response or null.
+export function requireSameOrigin(req: Request) {
+  const forbidden = () => NextResponse.json({ error: "Cross-origin request refused" }, { status: 403 });
+  const origin = req.headers.get("origin");
+  if (origin) {
+    try {
+      const host = req.headers.get("host") ?? new URL(req.url).host;
+      return new URL(origin).host === host ? null : forbidden();
+    } catch {
+      return forbidden();
+    }
+  }
+  return req.headers.get("sec-fetch-site") === "same-origin" ? null : forbidden();
+}
