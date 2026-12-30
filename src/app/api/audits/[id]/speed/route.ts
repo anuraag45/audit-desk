@@ -5,6 +5,7 @@ import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { recordApiEvent } from "@/lib/api-events";
 import { createNotification } from "@/lib/notifications";
+import { extractPsiMetrics } from "@/lib/audit-v2/psi-metrics";
 import { fetchPsi, extractStoredPsi } from "@/lib/psi";
 import { performanceScore } from "@/lib/speed-score";
 import { rateLimit } from "@/lib/rate-limit";
@@ -37,6 +38,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // checkSpeed returns "unknown" (never "fail") when PSI failed, with the reason as evidence.
   const check = checkSpeed(psi);
   const stored = psi.ok ? extractStoredPsi(psi.json) : null;
+  // Lab and field numbers for the phase 3 performance checks. Additive: null when PSI gave no Lighthouse result.
+  const metrics = psi.ok ? extractPsiMetrics(psi.json, "mobile") : null;
   const speedState = psi.ok && check.status !== "unknown" ? "done" : "failed";
 
   const speedScore = psi.ok ? performanceScore(psi.json) : undefined;
@@ -66,6 +69,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         unknownCount: count("unknown"),
         ...(speedScore !== undefined ? { speedScore } : {}),
         ...(stored ? { psi: stored } : {}),
+        ...(metrics ? { psiMetrics: metrics } : {}),
       },
     },
     { arrayFilters: [{ "c.id": "speed" }] },

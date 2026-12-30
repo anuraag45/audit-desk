@@ -74,6 +74,14 @@ const auditSchema = new Schema(
       default: [],
       validate: { validator: (v: unknown[]) => v.length <= 80, message: "extended is limited to 80 results" },
     },
+    // When the extended checks last ran, and the Audit Desk score computed then. The score is NOT a
+    // Lighthouse score. scoreVersion is stored so old results are never silently recomputed.
+    extendedAt: { type: Date },
+    scoreVersion: { type: String },
+    auditScore: { type: Number, min: 0, max: 100 },
+    coverage: { type: Number, min: 0, max: 1 },
+    // Numbers extracted from the stored PageSpeed result, lab and field kept apart (src/lib/audit-v2/psi-metrics.ts).
+    psiMetrics: { type: Schema.Types.Mixed },
   },
   { timestamps: { createdAt: true, updatedAt: true } },
 );

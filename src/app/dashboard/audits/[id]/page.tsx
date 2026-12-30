@@ -7,6 +7,7 @@ import DetailActions from "@/components/audits/detail-actions";
 import NotesEditor from "@/components/audits/notes-editor";
 import { StatusPill } from "@/components/audits/status-pill";
 import { StatusChip } from "@/components/report/status-chip";
+import ExtendedResults from "@/components/audits/extended-results";
 import ReportAnalytics from "@/components/audits/report-analytics";
 import { auditAnalytics } from "@/lib/analytics/queries";
 import { getAgencyTimeZone } from "@/lib/agency";
@@ -15,6 +16,9 @@ import { connectDb } from "@/lib/db";
 import { checkView, speedPhase } from "@/lib/report/journey";
 import { getAuditDetail } from "@/lib/queries/audit-detail";
 import { objectIdSchema } from "@/lib/schemas";
+import { toRichChecks } from "@/lib/audit-v2/adapter";
+import { readExtended } from "@/lib/audit-v2/types";
+import { Audit } from "@/models/Audit";
 
 export const metadata: Metadata = { title: "Audit | Audit Desk" };
 
@@ -30,6 +34,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   await connectDb();
   const [a, tz, analytics] = await Promise.all([getAuditDetail(id.data), getAgencyTimeZone(), auditAnalytics(id.data).catch(() => null)]);
   if (!a) notFound();
+  // Phase 3 extended results live beside the legacy checks and are read separately (the detail query drops them).
+  const ext = await Audit.findById(id.data).select("extended extendedAt scoreVersion auditScore coverage psiMetrics checks createdAt psi.fetchedAt").lean<{ extended?: unknown; extendedAt?: Date; scoreVersion?: string; auditScore?: number; coverage?: number; psiMetrics?: unknown; checks: never[]; createdAt: Date; psi?: { fetchedAt?: string } | null } | null>();
 
   const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(d);
   const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: tz }).format(d);
@@ -108,6 +114,20 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           ))}
         </ul>
       </section>
+
+      {ext && (
+        <ExtendedResults
+          v={{
+            id: a.id,
+            checks: readExtended(ext.extended),
+            legacy: toRichChecks({ checks: ext.checks, createdAt: ext.createdAt, psi: ext.psi }),
+            extendedAt: ext.extendedAt ? ext.extendedAt.toISOString() : null,
+            score: { value: typeof ext.auditScore === "number" ? ext.auditScore : null, coverage: typeof ext.coverage === "number" ? ext.coverage : null, version: ext.scoreVersion ?? null },
+            psiMetrics: (ext.psiMetrics as import("@/lib/audit-v2/psi-metrics").PsiMetrics | undefined) ?? null,
+            when: (iso) => when(new Date(iso)),
+          }}
+        />
+      )}
 
       <section aria-labelledby="speed-h">
         <h2 id="speed-h" className={h2}>
