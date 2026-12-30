@@ -65,10 +65,12 @@ test("list: search, filter, sort, reset and pagination controls", async ({ page 
   await expect(page.getByRole("link", { name: "FIXTURE Bright Dental Second Branch" })).toBeVisible();
   await expect(page.getByRole("link", { name: "FIXTURE Bright Dental", exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Reset filters" }).first().click();
+  await expect(page.getByRole("link", { name: "FIXTURE Bright Dental", exact: true })).toBeVisible();
   await page.getByLabel("Status").selectOption("contacted");
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("No prospects match these filters.")).toBeVisible();
   await page.getByRole("link", { name: "Reset filters" }).first().click();
+  await expect(page.getByRole("link", { name: "FIXTURE Bright Dental", exact: true })).toBeVisible();
   await page.goto("/dashboard/prospects?sort=businessName&order=asc");
   await expect(page.locator("tbody tr").first()).toContainText("FIXTURE Bright Dental");
 });
