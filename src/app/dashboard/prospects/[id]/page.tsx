@@ -8,7 +8,7 @@ import FollowUpForm from "@/components/crm/follow-up-form";
 import ProspectActions from "@/components/crm/prospect-actions";
 import ProspectForm from "@/components/crm/prospect-form";
 import { CommTimeline, FollowUpList } from "@/components/crm/timeline";
-import { BTN_PRIMARY } from "@/components/settings/ui";
+import { BTN, BTN_PRIMARY } from "@/components/settings/ui";
 import { getAgencyTimeZone } from "@/lib/agency";
 import { getSession } from "@/lib/auth";
 import { prospectStatusLabel } from "@/lib/crm-constants";
@@ -56,6 +56,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <section aria-labelledby="out-h">
         <h2 id="out-h" className={`${h2} mb-2`}>Outreach and privacy</h2>
         <div className="flex flex-wrap gap-2">
+          {!dnc && p.audits.length > 0 && (
+            <Link className={BTN} href={`/dashboard/outreach/new?kind=follow_up&prospectId=${p.id}`}>
+              Draft a follow-up
+            </Link>
+          )}
           {dnc ? (
             <p className="max-w-prose text-sm text-ink-soft">Drafting is blocked while this prospect is marked do not contact.</p>
           ) : p.audits.length > 0 ? (

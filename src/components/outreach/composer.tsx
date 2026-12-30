@@ -22,11 +22,13 @@ export type ComposerDraft = {
   body: string;
   guardFlags: string[];
   issueIds: string[];
-  settings: { tone: Tone; length: Length; service: ServiceFocus; cta: string; includeLink: boolean; neutral: boolean; templateId?: string };
+  settings: { tone: Tone; length: Length; service: ServiceFocus; cta: string; includeLink: boolean; neutral: boolean; kind?: "outreach" | "follow_up"; templateId?: string };
   createdLabel?: string;
 };
 export type ComposerProps = {
   auditId: string;
+  /** "follow_up" writes from the recorded history of the prospect or lead and needs no verified issue. */
+  kind?: "outreach" | "follow_up";
   businessName: string;
   links: { prospectId?: string; leadId?: string };
   prefill: { recipientName: string; recipientEmail: string; senderName: string; agencyName: string; signature: string };
@@ -87,7 +89,8 @@ export default function OutreachComposer(p: ComposerProps) {
   const live = useRef<HTMLDivElement>(null);
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const noIssues = p.findings.length === 0;
+  const isFollowUp = p.kind === "follow_up";
+  const noIssues = p.findings.length === 0 && !isFollowUp;
   const identityBlocked = p.identityMissing.length > 0;
   const dirty = draft ? snapshot(draft) !== saved : false;
   const full = draft ? bodyOf(draft) : "";
@@ -130,6 +133,7 @@ export default function OutreachComposer(p: ComposerProps) {
         cta: form.cta,
         includeLink: form.includeLink,
         neutral: form.neutral,
+        kind: p.kind ?? "outreach",
         mode,
         ...(form.templateId ? { templateId: form.templateId } : {}),
         continueAnyway,
@@ -249,7 +253,7 @@ export default function OutreachComposer(p: ComposerProps) {
           <p className="mt-1 text-sm">Every message must show who is writing, a postal address and how to opt out. <Link className="underline" href="/dashboard/settings/agency">Open Settings, Agency</Link>. You can also type a sender and agency name below.</p>
         </Notice>
       )}
-      {p.recent && (
+      {p.recent && !isFollowUp && (
         <Notice tone="warn">
           <p className="font-semibold">This contact was emailed recently ({p.recent}).</p>
           <label className="mt-2 flex min-h-11 items-center gap-3 text-sm font-semibold">
@@ -261,6 +265,11 @@ export default function OutreachComposer(p: ComposerProps) {
 
       <section aria-labelledby="iss-h">
         <h2 id="iss-h" className="text-lg font-extrabold">Verified issues for {p.businessName}</h2>
+        {isFollowUp && (
+          <p className="mt-2 max-w-3xl text-sm">
+            This is a follow-up. It is written only from the messages and notes you recorded on this record and from the verified issues below. It does not say that the person read or viewed anything. {p.findings.length === 0 ? "This audit has no verified issues, so the follow-up will not mention any." : ""}
+          </p>
+        )}
         {noIssues ? (
           <Notice tone="info">
             <p>This audit has no verified issues. Drafting is not available unless you choose a neutral introduction.</p>

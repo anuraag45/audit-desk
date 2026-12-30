@@ -15,8 +15,8 @@ export const identityMessage = (missing: string[]) =>
   `Add your ${missing.join(", ")} in Settings, Agency before drafting. Every message must show who is writing, a postal address and how to opt out.`;
 
 /** Sender identity, postal address and the opt-out line. Plain text, appended to every draft. */
-export function buildFooter(senderName: string, agencyName: string, address: string): string {
-  return [`${senderName.trim()}, ${agencyName.trim()}`, address.trim().replace(/\s*\r?\n\s*/g, ", "), OPT_OUT_LINE].join("\n");
+export function buildFooter(senderName: string, agencyName: string, address: string, optOutLine: string = OPT_OUT_LINE): string {
+  return [`${senderName.trim()}, ${agencyName.trim()}`, address.trim().replace(/\s*\r?\n\s*/g, ", "), optOutLine.trim() || OPT_OUT_LINE].join("\n");
 }
 
 export const defaultSignature = (agency: AgencyIdentity, senderName: string, agencyName: string) => agency.signature.trim() || `${senderName.trim()}\n${agencyName.trim()}`;

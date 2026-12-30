@@ -92,6 +92,13 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                     {f.snoozed && q.view !== "completed" ? ", snoozed" : ""}
                   </p>
                   {f.note && <p className="break-words text-sm text-ink-soft">{f.note}</p>}
+                  {f.state === "open" && f.link && (f.link.kind === "prospect" || f.link.kind === "lead") && (
+                    <p className="text-sm">
+                      <Link className="inline-flex min-h-11 items-center underline underline-offset-2" href={`/dashboard/outreach/new?kind=follow_up&${f.link.kind}Id=${f.link.id}`}>
+                        Draft a follow-up message<span className="sr-only"> for {name}</span>
+                      </Link>
+                    </p>
+                  )}
                   {f.state === "open" && <FollowUpActions id={f.id} label={name} timeZone={f.timeZone} />}
                 </li>
               );

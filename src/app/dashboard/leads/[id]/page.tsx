@@ -7,7 +7,7 @@ import CommLogForm from "@/components/crm/comm-log";
 import FollowUpForm from "@/components/crm/follow-up-form";
 import { CommTimeline, FollowUpList } from "@/components/crm/timeline";
 import LeadDetail from "@/components/leads/lead-detail";
-import { BTN_PRIMARY } from "@/components/settings/ui";
+import { BTN, BTN_PRIMARY } from "@/components/settings/ui";
 import { getAgencyTimeZone } from "@/lib/agency";
 import { getSession } from "@/lib/auth";
 import { statusLabel } from "@/lib/crm-constants";
@@ -68,9 +68,14 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <section aria-labelledby="out-h">
         <h2 id="out-h" className={`${h2} mb-2`}>Outreach and privacy</h2>
         {lead.audits.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+          <Link className={BTN} href={`/dashboard/outreach/new?kind=follow_up&leadId=${lead.id}`}>
+            Draft a follow-up
+          </Link>
           <Link className={BTN_PRIMARY} href={`/dashboard/outreach/new?auditId=${lead.auditId ?? lead.audits[0].id}&leadId=${lead.id}`}>
             Draft outreach
           </Link>
+          </div>
         ) : (
           <p className="max-w-prose text-sm text-ink-soft">Link an audit to this lead to draft outreach.</p>
         )}

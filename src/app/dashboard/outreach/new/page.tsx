@@ -8,7 +8,7 @@ import { getSession } from "@/lib/auth";
 import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { objectIdSchema } from "@/lib/schemas";
-import { composerData } from "@/lib/services/outreach";
+import { composerData, latestAuditFor } from "@/lib/services/outreach";
 
 export const metadata: Metadata = { title: "Draft outreach | Audit Desk" };
 
@@ -21,15 +21,22 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const auditId = objectIdSchema.safeParse(one(sp.auditId));
   const prospectId = objectIdSchema.safeParse(one(sp.prospectId));
   const leadId = objectIdSchema.safeParse(one(sp.leadId));
+  const followUp = one(sp.kind) === "follow_up";
   const msg = (text: string) => (
     <p role="status" className="mt-4 max-w-prose border-2 border-ink p-3">
       {text} <Link className="underline" href="/dashboard/audits">Choose an audit</Link>.
     </p>
   );
-  if (!auditId.success) return msg("Open an audit and choose Draft outreach.");
   await connectDb();
+  let auditIdValue = auditId.success ? auditId.data : null;
+  if (!auditIdValue && followUp && (prospectId.success || leadId.success)) {
+    // A follow-up starts from the record. The audit is the newest completed one linked to it.
+    auditIdValue = await latestAuditFor({ ...(prospectId.success ? { prospectId: prospectId.data } : {}), ...(leadId.success ? { leadId: leadId.data } : {}) });
+    if (!auditIdValue) return msg("This record has no completed audit linked to it, so there are no verified findings to refer to.");
+  }
+  if (!auditIdValue) return msg("Open an audit and choose Draft outreach.");
   const [data, tz] = await Promise.all([
-    composerData({ auditId: auditId.data, ...(prospectId.success ? { prospectId: prospectId.data } : {}), ...(leadId.success ? { leadId: leadId.data } : {}) }, !!getEnv().GEMINI_API_KEY),
+    composerData({ auditId: auditIdValue, ...(prospectId.success ? { prospectId: prospectId.data } : {}), ...(leadId.success ? { leadId: leadId.data } : {}) }, !!getEnv().GEMINI_API_KEY),
     getAgencyTimeZone(),
   ]);
   if (data.kind === "not_found") return msg("That audit, prospect or lead no longer exists.");
@@ -38,7 +45,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
 
   return (
     <>
-      <h1 className="text-2xl font-extrabold">Draft outreach: {data.audit.businessName}</h1>
+      <h1 className="text-2xl font-extrabold">{followUp ? "Draft follow-up" : "Draft outreach"}: {data.audit.businessName}</h1>
       <p className="mt-1 break-all text-ink-soft">
         {data.audit.url}. <Link className="underline" href={`/dashboard/audits/${data.audit.id}`}>Open audit</Link>
         {data.links.prospectId && <> . <Link className="underline" href={`/dashboard/prospects/${data.links.prospectId}`}>Open prospect</Link></>}
@@ -54,6 +61,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
         ) : (
           <OutreachComposer
             auditId={data.audit.id}
+            kind={followUp ? "follow_up" : "outreach"}
             businessName={data.audit.businessName}
             links={{ ...(data.links.prospectId ? { prospectId: data.links.prospectId } : {}), ...(data.links.leadId ? { leadId: data.links.leadId } : {}) }}
             prefill={data.prefill}

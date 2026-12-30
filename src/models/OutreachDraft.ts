@@ -34,6 +34,7 @@ const draftSchema = new Schema(
       cta: { type: String, maxlength: 300, default: "" },
       includeLink: { type: Boolean, default: true },
       neutral: { type: Boolean, default: false },
+      kind: { type: String, enum: ["outreach", "follow_up"], default: "outreach" },
       templateId: { type: Schema.Types.ObjectId },
     },
     subject: { type: String, trim: true, maxlength: 200, default: "" },

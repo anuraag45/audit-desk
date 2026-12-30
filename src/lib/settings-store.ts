@@ -1,3 +1,4 @@
+import { OPT_OUT_LINE, RECENT_CONTACT_DAYS } from "@/lib/outreach/constants";
 import { AgencySettings } from "@/models/AgencySettings";
 
 // Single AgencySettings document (key "agency"). Reading when none exists returns the documented defaults.
@@ -30,3 +31,18 @@ export const saveAgency = (values: typeof AGENCY_DEFAULTS) =>
 
 export const saveBranding = (values: typeof BRANDING_DEFAULTS) =>
   AgencySettings.updateOne({ key: "agency" }, { $set: { branding: values } }, { upsert: true });
+
+// Outreach defaults: the opt-out line in every draft footer and the "recently contacted" window in days.
+export type OutreachSettings = { optOutLine: string; recentContactDays: number };
+export const OUTREACH_DEFAULTS: OutreachSettings = { optOutLine: OPT_OUT_LINE, recentContactDays: RECENT_CONTACT_DAYS };
+
+export async function readOutreachSettings(): Promise<OutreachSettings> {
+  const doc = await AgencySettings.findOne({ key: "agency" }).select("outreach").lean();
+  const o = doc?.outreach as { optOutLine?: string; recentContactDays?: number } | undefined;
+  return {
+    optOutLine: typeof o?.optOutLine === "string" && o.optOutLine.trim() ? o.optOutLine.trim() : OUTREACH_DEFAULTS.optOutLine,
+    recentContactDays: typeof o?.recentContactDays === "number" ? o.recentContactDays : OUTREACH_DEFAULTS.recentContactDays,
+  };
+}
+
+export const saveOutreachSettings = (v: OutreachSettings) => AgencySettings.updateOne({ key: "agency" }, { $set: { outreach: v } }, { upsert: true });

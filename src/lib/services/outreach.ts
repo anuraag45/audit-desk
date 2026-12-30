@@ -9,8 +9,12 @@ import { scanText, type GuardContext } from "@/lib/outreach/guard";
 import { buildMailto } from "@/lib/outreach/mailto";
 import { buildOutreachPrompt } from "@/lib/outreach/prompt";
 import { buildTemplateDraft, greetingFor } from "@/lib/outreach/template-draft";
+import { buildFollowUpTemplateDraft, hasOutbound, summariseHistory, type FollowUpHistory } from "@/lib/outreach/follow-up";
+import { getAgencyTimeZone } from "@/lib/agency";
+import { Communication } from "@/models/Communication";
 import { validateModelOutput } from "@/lib/outreach/validate";
 import { rateLimit } from "@/lib/rate-limit";
+import { readOutreachSettings } from "@/lib/settings-store";
 import type { DraftSaveInput, GenerateInput } from "@/lib/schemas-outreach";
 import { isPubliclyVisible } from "@/lib/share";
 import { bulletList, renderTemplate } from "@/lib/templates/render";
@@ -51,7 +55,7 @@ export type DraftView = {
   model: string;
   guardFlags: string[];
   issueIds: string[];
-  settings: { tone: Tone; length: Length; service: ServiceFocus; cta: string; includeLink: boolean; neutral: boolean; templateId?: string };
+  settings: { tone: Tone; length: Length; service: ServiceFocus; cta: string; includeLink: boolean; neutral: boolean; kind?: "outreach" | "follow_up"; templateId?: string };
   status?: string;
   createdAt?: Date;
   /** Template variables that had no value (shown as [name missing] in the text). */
@@ -78,6 +82,39 @@ async function linkedExist(l: Linked): Promise<Fail | null> {
   return null;
 }
 
+/** What the owner recorded about a prospect or lead (and the prospect behind a lead): communications and notes. */
+export async function followUpHistory(l: Linked): Promise<FollowUpHistory> {
+  const prospects = new Set<string>();
+  const leads = new Set<string>();
+  const notes: string[] = [];
+  if (l.prospectId) prospects.add(l.prospectId);
+  if (l.leadId) {
+    leads.add(l.leadId);
+    const lead = await Lead.findById(l.leadId).select("prospectId notes").lean();
+    if (lead?.prospectId) prospects.add(String(lead.prospectId));
+    if (lead?.notes) notes.push(lead.notes as string);
+  }
+  if (prospects.size) for (const p of await Prospect.find({ _id: { $in: [...prospects] } }).select("notes").lean()) if (p.notes) notes.push(p.notes as string);
+  const or = [...(prospects.size ? [{ entityType: "prospect", entityId: { $in: [...prospects] } }] : []), ...(leads.size ? [{ entityType: "lead", entityId: { $in: [...leads] } }] : [])];
+  const rows = or.length ? await Communication.find({ $or: or }).sort({ at: -1, _id: -1 }).limit(6).select("at direction channel subject body").lean() : [];
+  return summariseHistory(rows as { at: Date; direction: string; channel: string; subject?: string; body?: string }[], notes.join(" | "));
+}
+
+/** The audit a follow-up draft refers to: the newest completed audit linked to the prospect, or to the lead or its prospect. */
+export async function latestAuditFor(l: Linked): Promise<string | null> {
+  const ids: unknown[] = [];
+  if (l.prospectId) ids.push(...(((await Prospect.findById(l.prospectId).select("auditIds").lean())?.auditIds as unknown[] | undefined) ?? []));
+  if (l.leadId) {
+    const lead = await Lead.findById(l.leadId).select("auditId linkedAuditIds prospectId").lean();
+    if (lead?.auditId) ids.push(lead.auditId);
+    ids.push(...((lead?.linkedAuditIds as unknown[] | undefined) ?? []));
+    if (lead?.prospectId) ids.push(...(((await Prospect.findById(lead.prospectId).select("auditIds").lean())?.auditIds as unknown[] | undefined) ?? []));
+  }
+  if (!ids.length) return null;
+  const a = await Audit.findOne({ _id: { $in: ids }, status: "complete" }).sort({ createdAt: -1 }).select("_id").lean();
+  return a ? String(a._id) : null;
+}
+
 export async function generateOutreach(input: GenerateInput, ctx: { origin: string; userId: string; geminiKey?: string; geminiModel?: string; now?: Date }): Promise<Result<{ draft: DraftView; warnings: { lastContactedAt: Date | null } }>> {
   const audit = await Audit.findById(input.auditId).select("businessName url slug status checks share").lean();
   if (!audit) return fail(404, "Audit not found");
@@ -94,12 +131,20 @@ export async function generateOutreach(input: GenerateInput, ctx: { origin: stri
   const missing = missingIdentity(senderName, agencyName, agency.address);
   if (missing.length) return fail(422, identityMessage(missing), { code: "missing_identity", reasons: missing });
 
-  const last = await recentContact({ prospectId: input.prospectId, leadId: input.leadId, email: input.recipientEmail }, ctx.now);
-  if (last && !input.continueAnyway) return fail(409, "This contact was emailed recently. Confirm to continue anyway.", { code: "recently_contacted", lastContactedAt: last });
+  const cfg = await readOutreachSettings();
+  const last = await recentContact({ prospectId: input.prospectId, leadId: input.leadId, email: input.recipientEmail }, ctx.now, cfg.recentContactDays);
+  const isFollowUp = input.kind === "follow_up";
+  if (last && !input.continueAnyway && !isFollowUp) return fail(409, "This contact was emailed recently. Confirm to continue anyway.", { code: "recently_contacted", lastContactedAt: last });
 
   const { findings } = verifiedFindings(audit.checks as { id: string; status: string; recommendation?: string; service?: string }[], input.service);
-  const neutral = input.neutral;
-  if (!findings.length && !neutral) {
+  let history: FollowUpHistory | undefined;
+  if (isFollowUp) {
+    if (!input.prospectId && !input.leadId) return fail(400, "A follow-up draft starts from a prospect or a lead.", { code: "follow_up_needs_record" });
+    history = await followUpHistory(input);
+    if (!hasOutbound(history)) return fail(409, "There is no recorded message to follow up on. Mark the first email as contacted, or log it on the record, then try again.", { code: "no_history" });
+  }
+  const neutral = input.neutral && !isFollowUp;
+  if (!findings.length && !neutral && !isFollowUp) {
     return fail(409, "This audit has no verified issues. Drafting is not available unless you choose a neutral introduction.", { code: "no_verified_issues" });
   }
   const used: Finding[] = neutral ? [] : findings;
@@ -108,8 +153,8 @@ export async function generateOutreach(input: GenerateInput, ctx: { origin: stri
   const reportUrl = wantsLink && publicNow ? `${ctx.origin}/r/${audit.slug}` : null;
   const linkOmitted = wantsLink && !publicNow;
   const signature = input.signature.trim() || defaultSignature(agency, senderName, agencyName);
-  const footer = buildFooter(senderName, agencyName, agency.address);
-  const settings = { tone: input.tone, length: input.length, service: input.service, cta: input.cta, includeLink: input.includeLink, neutral, ...(input.templateId ? { templateId: input.templateId } : {}) };
+  const footer = buildFooter(senderName, agencyName, agency.address, cfg.optOutLine);
+  const settings = { tone: input.tone, length: input.length, service: input.service, cta: input.cta, includeLink: input.includeLink, neutral, kind: input.kind, ...(input.templateId ? { templateId: input.templateId } : {}) };
   const base = { recipientName: input.recipientName, recipientEmail: input.recipientEmail, footer, settings, issueIds: used.map((f) => f.id), linkOmitted };
   const gctx = guardContext(agency, input.recipientEmail, reportUrl, used.map((f) => f.id), neutral);
   const warnings = { lastContactedAt: last };
@@ -146,7 +191,7 @@ export async function generateOutreach(input: GenerateInput, ctx: { origin: stri
       const wait = !hour.allowed ? hour.retryAfterSec : day.retryAfterSec;
       return fail(429, "Too many Gemini drafts. Try later or use a template draft.", { code: "rate_limited", retryAfterSec: wait, fallbackAvailable: true });
     }
-    const prompt = buildOutreachPrompt({ businessName: audit.businessName as string, recipientName: input.recipientName, tone: input.tone, length: input.length, serviceFocus: input.service, senderName, agencyName, reportUrl, cta: input.cta, findings: used, neutral });
+    const prompt = buildOutreachPrompt({ businessName: audit.businessName as string, recipientName: input.recipientName, tone: input.tone, length: input.length, serviceFocus: input.service, senderName, agencyName, reportUrl, cta: input.cta, findings: used, neutral, ...(history ? { followUp: history } : {}) });
     const res = await generateStructured({ apiKey: ctx.geminiKey, model: resolveModel(ctx.geminiModel), system: prompt.system, user: prompt.user });
     await recordApiEvent({ provider: "gemini", ok: res.state === "ok", reason: res.state === "ok" ? "" : res.state === "error" ? res.reason : res.state, httpStatus: res.state === "error" ? res.httpStatus : res.state === "quota" ? 429 : undefined, secrets: [ctx.geminiKey] });
     if (res.state === "quota") return fail(429, "The Gemini free quota is used up for now. Try later or use a template draft.", { code: "quota", fallbackAvailable: true });
@@ -173,6 +218,10 @@ export async function generateOutreach(input: GenerateInput, ctx: { origin: stri
   }
 
   // ---- built-in template draft (no AI, works without a key) ----
+  if (isFollowUp && history) {
+    const f = buildFollowUpTemplateDraft({ recipientName: input.recipientName, tone: input.tone, length: input.length, reportUrl, cta: input.cta, signature, findings: used, history, timeZone: await getAgencyTimeZone() });
+    return { ok: true, warnings, draft: { ...base, subject: f.subject, sections: f.sections, body: assembleBody(f.sections, footer), source: "template", model: "", guardFlags: scanText(scanned(f.sections, f.subject), gctx) } };
+  }
   const t = buildTemplateDraft({ businessName: audit.businessName as string, recipientName: input.recipientName, tone: input.tone, length: input.length, senderName, agencyName, reportUrl, cta: input.cta, signature, findings: used, neutral });
   return { ok: true, warnings, draft: { ...base, subject: t.subject, sections: t.sections, body: assembleBody(t.sections, footer), source: "template", model: "", guardFlags: scanText(scanned(t.sections, t.subject), gctx) } };
 }
@@ -193,7 +242,7 @@ const view = (d: Record<string, unknown>): DraftView & { id: string; status: str
     model: (d.model as string) ?? "",
     guardFlags: [...((d.guardFlags as string[]) ?? [])],
     issueIds: [...((d.issueIds as string[]) ?? [])],
-    settings: { tone: s.tone, length: s.length, service: s.service, cta: s.cta ?? "", includeLink: !!s.includeLink, neutral: !!s.neutral, ...(s.templateId ? { templateId: String(s.templateId) } : {}) },
+    settings: { tone: s.tone, length: s.length, service: s.service, cta: s.cta ?? "", includeLink: !!s.includeLink, neutral: !!s.neutral, kind: (s as { kind?: string }).kind === "follow_up" ? "follow_up" : "outreach", ...(s.templateId ? { templateId: String(s.templateId) } : {}) },
     status: d.status as string,
     createdAt: d.createdAt as Date,
   };
@@ -204,7 +253,8 @@ function finalBody(sections: Sections | null, body: string, footer: string): str
 }
 
 // The footer must carry the opt-out line and a sender line and address; a draft without them is refused.
-const footerOk = (footer: string) => footer.includes(OPT_OUT_LINE) && footer.split("\n").filter((l) => l.trim()).length >= 3;
+// Accepts the owner's current opt-out wording or the built-in one (a draft made before the wording was edited).
+const footerOk = (footer: string, line: string) => (footer.includes(line) || footer.includes(OPT_OUT_LINE)) && footer.split("\n").filter((l) => l.trim()).length >= 3;
 
 export async function saveDraft(input: DraftSaveInput): Promise<Result<{ draft: DraftView & { id: string } }>> {
   const audit = await Audit.findById(input.auditId).select("status").lean();
@@ -216,7 +266,7 @@ export async function saveDraft(input: DraftSaveInput): Promise<Result<{ draft: 
   if (block) return fail(block.code === "suppressed" ? 403 : 503, block.message, { code: block.code, reasons: block.reasons });
   const agency = await loadAgency();
   if (!agency.address.trim()) return fail(422, identityMessage(["postal address"]), { code: "missing_identity" });
-  if (!footerOk(input.footer)) return fail(422, "The footer with your name, postal address and opt-out line is required.", { code: "footer_missing" });
+  if (!footerOk(input.footer, (await readOutreachSettings()).optOutLine)) return fail(422, "The footer with your name, postal address and opt-out line is required.", { code: "footer_missing" });
   const body = finalBody(input.sections, input.body, input.footer);
   if (!input.sections && !body.includes(input.footer.trim())) return fail(422, "The footer with your name, postal address and opt-out line must stay at the end of the message.", { code: "footer_missing" });
   if (body.length > 5000) return fail(400, "The message is longer than 5000 characters.");
@@ -281,7 +331,7 @@ export async function approveDraft(id: string, acknowledgeFlags: boolean): Promi
   const block = await outreachBlock({ email, auditId: String(d.auditId), prospectId: d.prospectId ? String(d.prospectId) : undefined, leadId: d.leadId ? String(d.leadId) : undefined });
   if (block) return fail(block.code === "suppressed" ? 403 : 503, block.message, { code: block.code, reasons: block.reasons });
   const agency = await loadAgency();
-  if (!agency.address.trim() || !footerOk(d.footer as string) || !(d.body as string).includes((d.footer as string).trim())) {
+  if (!agency.address.trim() || !footerOk(d.footer as string, (await readOutreachSettings()).optOutLine) || !(d.body as string).includes((d.footer as string).trim())) {
     return fail(422, agency.address.trim() ? "The footer with your name, postal address and opt-out line is missing from this draft." : identityMessage(["postal address"]), { code: "missing_identity" });
   }
   const sections = (d.sections as Sections | null) ?? null;
@@ -371,7 +421,7 @@ export async function composerData(q: { auditId: string; prospectId?: string; le
   const senderName = agency.contactPerson;
   const [block, recent, drafts, templates] = await Promise.all([
     outreachBlock({ email: recipientEmail, auditId: q.auditId, prospectId: q.prospectId, leadId: q.leadId }),
-    recentContact({ prospectId: q.prospectId, leadId: q.leadId, email: recipientEmail }),
+    readOutreachSettings().then((c) => recentContact({ prospectId: q.prospectId, leadId: q.leadId, email: recipientEmail }, new Date(), c.recentContactDays)),
     listDrafts({ auditId: q.auditId }),
     listTemplates(),
   ]);

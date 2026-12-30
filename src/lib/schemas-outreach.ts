@@ -48,6 +48,8 @@ const settingsFields = {
   cta: text(300).default(""),
   includeLink: z.boolean().default(true),
   neutral: z.boolean().default(false),
+  // "follow_up" writes a follow-up from the recorded history of a prospect or lead.
+  kind: z.enum(["outreach", "follow_up"]).default("outreach"),
 };
 
 export const generateSchema = z
@@ -116,3 +118,11 @@ export const draftListQuery = z.object({
   prospectId: objectIdSchema.optional().catch(undefined),
   leadId: objectIdSchema.optional().catch(undefined),
 });
+
+// ---- outreach settings ----
+export const outreachSettingsSchema = z
+  .object({
+    optOutLine: text(300).min(10, "Write at least a short sentence").refine((v) => !/[\r\n]/.test(v), "Use one line"),
+    recentContactDays: z.number().int().min(1, "Use 1 to 90 days").max(90, "Use 1 to 90 days"),
+  })
+  .strict();
