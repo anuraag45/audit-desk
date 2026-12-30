@@ -9,7 +9,7 @@ import type { Category, RichCheck, Source } from "./types";
 import { sanitizeRichChecks } from "./types";
 import { severityFor } from "./severity";
 
-type LegacyCheck = { id: string; status: string; evidence?: string; recommendation?: string; service?: string };
+export type LegacyCheck = { id: string; status: string; evidence?: string; recommendation?: string; service?: string };
 export type LegacyAudit = { checks: LegacyCheck[]; createdAt: Date | string; psi?: { fetchedAt?: string } | null };
 
 const META: Record<string, { name: string; category: Category; source: Source; explanation: string; limitations: string[]; service: RichCheck["service"] }> = {

@@ -130,3 +130,52 @@ h3 {
     break-after: avoid;
   }
 }
+
+/* Phase 3 report additions (cover, summary, sections). Added after the original print rules, which are unchanged.
+   A4 with 12 mm margins. Findings, tables rows and figures never split, images are capped, controls are hidden. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  html {
+    font-size: 11pt;
+  }
+  .print-cover {
+    break-after: page;
+  }
+  .report-section,
+  figure,
+  tr,
+  li {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  img {
+    max-height: 90mm;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  table {
+    width: 100%;
+  }
+  a[href^="http"]:not(.keep-url)::after {
+    content: none;
+  }
+  /* One printed page: tighter spacing, nothing else changes. */
+  .summary-page {
+    font-size: 10pt;
+  }
+  .summary-page section {
+    margin-top: 5mm !important;
+  }
+  .summary-page h1 {
+    font-size: 20pt !important;
+  }
+  .summary-page h2 {
+    font-size: 13pt !important;
+  }
+}
