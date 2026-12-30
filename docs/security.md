@@ -1,4 +1,6 @@
-# Security (phase 1)
+# Security
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 ## Review checklist and result
 

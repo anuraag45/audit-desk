@@ -1,4 +1,6 @@
-# API (phase 1)
+# API
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 All routes are Next.js route handlers under `src/app/api`. Private routes need the `session` cookie (401 otherwise). State-changing private routes also need a same-origin request (403 otherwise). Errors are JSON `{ "error": "..." }` with no stack traces or secrets. These are internal routes for the dashboard, not a public API.
 
@@ -96,6 +98,7 @@ All need a session. Mutating routes also need a same-origin request. Bodies are 
 
 | Route | Purpose |
 |---|---|
+| `POST /api/audits/[id]/extended` | (part A) runs the extended checks on the audit's home page (at most 2 requests) and stores them in `extended[]` with the Audit Desk score. Returns `{extended, score, requests, legacy}`. 30 per hour per user |
 | `POST /api/audits/[id]/lighthouse` `{strategy}` | extra PageSpeed run (performance, accessibility, best-practices). Mobile fills `psiMetrics`, desktop `psiMetricsDesktop`. 502 with the reason when PSI fails, nothing stored. Shares the speed limit (30 per hour) |
 | `GET /api/audits/[id]/pages` | run state, pages, site results, duplicate groups |
 | `POST /api/audits/[id]/pages` `{mode, urls?, maxPages?, reset?}` | creates the run (no network access). 409 when a run exists and `reset` is not true. Answers `rejected` addresses |

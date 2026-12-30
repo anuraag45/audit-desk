@@ -1,4 +1,6 @@
-# Migration guide (phase 1)
+# Migration guide
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 Phase 1 changes are backward compatible. You can deploy first and migrate later, or the other way round.
 

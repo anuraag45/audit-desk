@@ -1,4 +1,6 @@
-# Free-tier use (phase 1)
+# Free-tier use
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 | Resource | Free limit | What phase 1 does |
 |---|---|---|
@@ -29,3 +31,10 @@ Bundle cost: the report page ships little JavaScript; Lighthouse results are in 
 - PageSpeed: scheduled runs stop at 80 percent of `PSI_DAILY_BUDGET` (default 100) of the app's own 24 hour count.
 - `ScheduledAudit` keeps 20 history entries per schedule. Analytics reads existing collections with indexed filters and compares at most 50 re-audit pairs.
 - Real PDF generation is not offered by the server: it would need a headless browser inside a Hobby function. Use "Print or save as PDF", or `npm run report:pdf` on your own machine.
+
+## Phase 3 close: crawl, extended checks, Lighthouse
+
+- Extended checks: at most 2 requests per run, 30 runs per hour per user, results capped at 80 per audit.
+- Crawl: at most 10 pages, depth 2, 2 at a time, in 35 s steps inside the 60 s route limit; one `AuditPage` row per page, no screenshots stored per page.
+- Lighthouse mobile and desktop runs use the same PageSpeed quota as the speed test; scheduled runs respect `PSI_DAILY_BUDGET`.
+- Competitors: at most 3 per audit, enforced by a unique index.

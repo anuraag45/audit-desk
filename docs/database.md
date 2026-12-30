@@ -1,4 +1,6 @@
-# Database (phase 1)
+# Database
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 MongoDB through Mongoose. All dates are stored in UTC. Every phase 1 change is additive: no field was renamed or removed, and legacy documents keep working without running the migration (missing `share` means public, missing `archivedAt` means active).
 
@@ -7,7 +9,7 @@ MongoDB through Mongoose. All dates are stored in UTC. Every phase 1 change is a
 | Collection | Purpose | Notable fields |
 |---|---|---|
 | `users` | The single admin | `email` (unique), `passwordHash`, `displayName`, `sessionVersion`, `passwordChangedAt` |
-| `audits` | One row per audit | `slug` (unique), `url`, `normalizedUrl`, `host`, `businessName`, `vertical`, `status`, `speedState`, `speedScore`, `passCount`, `failCount`, `unknownCount`, `checks[]`, `psi`, `share{enabled,revokedAt,expiresAt}`, `archivedAt`, `privateNotes`, `previousAuditId`, `rootAuditId`, `extended[]` (reserved for phase 3, capped at 80) |
+| `audits` | One row per audit | `slug` (unique), `url`, `normalizedUrl`, `host`, `businessName`, `vertical`, `status`, `speedState`, `speedScore`, `passCount`, `failCount`, `unknownCount`, `checks[]`, `psi`, `share{enabled,revokedAt,expiresAt}`, `archivedAt`, `privateNotes`, `previousAuditId`, `rootAuditId`, `extended[]` (phase 3 extended check results, capped at 80) |
 | `leads` | Enquiries, manual leads and converted prospects | `auditId` (required for enquiries only), `contactName`, `email`, `checkIds`, `status` (`new`, `contacted`, `replied`, `qualified`, `proposal_sent`, `negotiation`, `won`, `lost`), `notes`; phase 2: `source`, `businessName`, `phone`, `whatsapp`, `prospectId`, `linkedAuditIds[]` (max 20), `dealValue`, `currency`, `owner`, `followUpAt`, `lastContactedAt`, `archivedAt`, `mergedIntoId`, `statusHistory[]` (max 100) |
 | `prospects` | Businesses being researched | `businessName`, `website`, `domain`, contact fields typed by the owner, `status` (10 values), `priority`, `tags` (max 10), `notes`, `auditIds[]` (max 50), `lastContactedAt`, `nextFollowUpAt`, `estimatedValue`, `currency`, `archivedAt`, `leadId` |
 | `communications` | Contacts and notes the owner recorded | `entityType` (`prospect` or `lead`), `entityId`, `direction`, `channel`, `subject`, `body`, `at` |

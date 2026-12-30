@@ -1,4 +1,6 @@
-# Known limitations (phase 1)
+# Known limitations
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 ## Testing
 - **Firefox and WebKit were not run.** The suite is configured for Chromium, Firefox and WebKit (`tests/e2e/playwright.config.ts`), but both browsers fail to launch in the development sandbox (missing system libraries, and `npx playwright install-deps` needs `apt-get`, which does not exist there). Only Chromium results are recorded. Run `npm run test:e2e` on a machine where all three start.
@@ -8,7 +10,7 @@
 - `npm run qa:report` was run for Chromium only (`QA_ENGINES=chromium`).
 
 ## Product
-- Navigation shows Overview, Audits, Leads and Settings. Prospects, follow-ups, templates, analytics, outreach for any audit, CSV and scheduling are phase 2 or 3 and do not exist yet.
+- (Phase 1 note, now superseded: navigation then showed Overview, Audits, Leads and Settings. Phases 2 and 3 added the other pages.)
 - The audit URL cannot be edited, only name and type, so history links stay valid.
 - Without JavaScript the dashboard works but its layout is rough (content appears below the shell). Login, password change and the public report work without JavaScript.
 - Rows saved before `migrate-phase1` sort last when sorting by failed checks.
@@ -38,7 +40,7 @@
 - Saved outreach drafts and communications have no automatic expiry.
 - Fonts now use `display: "optional"`: on a slow first load a page can stay in the fallback font for that view (see [lighthouse.md](lighthouse.md)).
 - Per-section regenerate in the composer, bulk lead routes and an import override for suppressed rows were not built.
-- Phase 3 (scheduling, comparison, new checks) does not exist.
+- (Phase 2 note, superseded: phase 3 is now built on its own branch.)
 - Compliance: see the question list in [outreach.md](outreach.md). Nothing here is legal advice.
 
 ## Phase 3 part C
@@ -50,3 +52,13 @@
 - Cron: not exercised on Vercel from here (see `docs/scheduling.md`). Schedules re-audit the homepage only. The "Scheduled re-audit failed" notice uses the existing "Audit failed" notification type so existing preference lists do not change.
 - Analytics: the date range is applied to when each record was created ("cohort"), not to when a status changed. Response rate counts replies logged inside the range only. Records with no currency stay in their own "Not set" group. Industry for audits is the audit type (dental or other), because audits have no industry field.
 - Competitor cap: competitors added before the slot index existed are counted by the pre-flight check only.
+
+## Phase 3 close
+
+- **Firefox and WebKit were never run** for any phase. They cannot launch in the development sandbox (Firefox needs NSS 3.126 or newer, the system has 3.124; WebKit needs a newer glibc than 2.34; system packages cannot be installed). Details in [testing.md](testing.md). Run `npm run test:e2e` on a Debian or Ubuntu machine before relying on them.
+- **No real PageSpeed or Lighthouse run** was made in phase 3: there is no `PAGESPEED_API_KEY` here. Mobile and desktop Lighthouse, accessibility, contrast, tap targets and every `perf.*` check are verified with labelled fixtures only, and are `unknown` in the real-site regression run.
+- Real-site regression covered the home page of three clinics, one sample each, plus one 3-page crawl of one site. Comparison, competitors and the before and after page were verified only with fixtures, not on real sites.
+- The daily cron has not run on Vercel. Locally it is tested with the bearer secret against the production build.
+- The Audit Desk score is not comparable between audits with different coverage (for example when one has PageSpeed results and the other does not). The comparison page compares checks and metrics, not this score.
+- Audit Desk score, extended checks and crawl read server HTML only; content added by scripts may be missed and is reported as unknown, not absent.
+- Screen reader and real device testing were not done. WebKit is not Safari and emulation is not a real device.

@@ -123,7 +123,7 @@ An extended run makes at most two requests: the home page and the `http://` form
 
 - Lighthouse accessibility, contrast and tap-target results stay `unknown` until a PageSpeed run includes those categories. The speed route still requests performance only; the extra run `POST /api/audits/[id]/lighthouse` (button "Run mobile PageSpeed with accessibility") requests performance, accessibility and best-practices, and the next extended run reads them.
 - Existing audits have no `psiMetrics`; re-run the speed test to record them.
-- Schedules and report variants are later phase 3 tasks. Desktop PageSpeed, multi-page, comparison and competitors are described below.
+- Schedules are described in [scheduling.md](scheduling.md); report variants in [user-guide.md](user-guide.md). Desktop PageSpeed, multi-page, comparison and competitors are described below.
 - Static HTML only: scripts are not run, so many business and technology indicators can be missed.
 
 ## Multi-page audits (crawler)
