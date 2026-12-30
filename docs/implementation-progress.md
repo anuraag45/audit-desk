@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 2026-12-30 (phase 3 close). Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
+Last updated: 2026-12-31 (review fixes after phase 3). Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
 
 ## Baseline (before any change)
 
@@ -362,3 +362,14 @@ Merge order and retargeting: see [deployment.md](deployment.md). Nothing was pus
 5. Live Gemini call (no key); a fake Gemini server cannot be attached to the production build the e2e suite runs (task 2.19).
 6. Screen reader and real device testing.
 
+
+## Review fixes after phase 3 (2026-12-31)
+
+Changes from the review of phases 1 to 3, one commit each:
+- Revoking an audit's report link (`revokeShare`, or archiving with "also revoke") now also revokes every before/after link that shows that audit. Regenerating the report link does not bring them back; each is regenerated on its own.
+- `deleteAudit` is refused while a lead holds the audit in `auditId` or `linkedAuditIds`, and while a follow-up links to nothing but this audit. Otherwise it removes the audit's competitor audits, schedule, pages, crawl run, report views, outreach drafts and before/after links, takes the id out of `Prospect.auditIds` and clears it on follow-ups that also link to a prospect or lead. The activity log lists what was removed. The audit document is deleted last.
+- A schedule whose audit is already gone (left by older versions) is cancelled on its next run with the reason in its history. It no longer retries or notifies.
+- The speed route and the scheduled re-audit share `src/lib/services/speed.ts`. The scheduled path now also raises the `speed_failed` notification, as the route does.
+- New tests: cross-origin 403 on `leads/[id]/erase`, `prospects/[id]/erase` and `schedules/[id]/run`; the `privateNotes` projection of the public report page. Each fails when its fix is reverted (checked by mutation).
+
+Results on this branch: typecheck clean, lint clean, `vitest run` 94 files, 1085 passed and 1 skipped before the last test-only edits (the two edited files re-run: 6 passed), `next build` succeeds. Playwright, Lighthouse and the Firefox and WebKit runs were not repeated.
