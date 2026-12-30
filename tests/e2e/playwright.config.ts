@@ -16,6 +16,8 @@ const wanted = (process.env.E2E_BROWSERS ?? "chromium,firefox,webkit").split(","
 const browsers = wanted.filter((n) => n in ALL);
 if (browsers.length === 0) throw new Error(`E2E_BROWSERS must list chromium, firefox or webkit (got "${process.env.E2E_BROWSERS}")`);
 
+const origin = (name: Name) => `${name === "webkit" ? "https" : "http"}://127.0.0.1:${ALL[name].port}`;
+
 export default defineConfig({
   testDir: ".",
   outputDir: "../../test-results",
@@ -28,16 +30,17 @@ export default defineConfig({
   reporter: [["list"], ["html", { outputFolder: "../../playwright-report", open: "never" }]],
   use: { trace: "retain-on-failure", screenshot: "only-on-failure" },
   webServer: browsers.map((n) => ({
-    command: `npx tsx scripts/e2e-server.ts ${ALL[n].port} ${ALL[n].mongo}`,
+    command: `npx tsx scripts/e2e-server.ts ${ALL[n].port} ${ALL[n].mongo}${n === "webkit" ? " --https" : ""}`,
     cwd: "../..",
-    url: `http://127.0.0.1:${ALL[n].port}/login`,
+    url: `${origin(n)}/login`,
+    ignoreHTTPSErrors: n === "webkit",
     reuseExistingServer: false,
     timeout: 180_000,
     stdout: "ignore",
     stderr: "pipe",
   })),
   projects: browsers.flatMap((n) => {
-    const base = { ...ALL[n].device, baseURL: `http://127.0.0.1:${ALL[n].port}` };
+    const base = { ...ALL[n].device, baseURL: origin(n), ignoreHTTPSErrors: n === "webkit" };
     return [
       { name: `${n}-setup`, testMatch: /auth\.setup\.ts/, use: base },
       { name: n, testMatch: /\.spec\.ts/, dependencies: [`${n}-setup`], use: { ...base, storageState: `.e2e/state-${n}.json` } },

@@ -1,6 +1,8 @@
 // Starts what the Playwright suite runs against: an in-memory MongoDB, the FIXTURE data, then `next start`
 // (production build). Usage: tsx scripts/e2e-server.ts <port> <mongo-port>. Run `npm run build` first.
 import { spawn } from "node:child_process";
+import http from "node:http";
+import https from "node:https";
 import fs from "node:fs";
 import path from "node:path";
 import mongoose from "mongoose";
@@ -26,7 +28,30 @@ async function main() {
   // Empty values stop Next.js from filling these in from .env.local (it only sets variables that are undefined).
   // The app then sees them as not configured, so the suite never spends a real API key.
   for (const key of ["PAGESPEED_API_KEY", "GEMINI_API_KEY", "ADMIN_EMAIL", "ADMIN_PASSWORD"]) env[key] = "";
-  const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port), "-H", "127.0.0.1"], { env, stdio: "inherit" });
+  // WebKit needs HTTPS for the production Secure cookie on loopback.
+  const tls = process.argv[4] === "--https";
+  const upstream = tls ? port + 1000 : port;
+  const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(upstream), "-H", "127.0.0.1"], { env, stdio: "inherit" });
+  if (tls) {
+    const pfx = fs.readFileSync("tests/fetcher/fixtures/t.p12");
+    https.createServer({ pfx, passphrase: "testpass" }, (req, res) => {
+      const proxy = http.request({
+        host: "127.0.0.1",
+        port: upstream,
+        method: req.method,
+        path: req.url,
+        headers: { ...req.headers, "x-forwarded-proto": "https" },
+      }, (response) => {
+        res.writeHead(response.statusCode ?? 502, response.headers);
+        response.pipe(res);
+      });
+      proxy.on("error", () => {
+        res.writeHead(503);
+        res.end();
+      });
+      req.pipe(proxy);
+    }).listen(port, "127.0.0.1");
+  }
   const stop = async () => {
     next.kill("SIGTERM");
     await mongo.stop();
