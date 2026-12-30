@@ -222,7 +222,16 @@ export async function runSchedule(id: string, opts: { trigger: "cron" | "manual"
     let note = existing ? "This slot already had an audit; none was created." : "";
     if (!existing) {
       const root = await Audit.findById(claimed.auditId).select("url businessName vertical").lean<{ url: string; businessName: string; vertical: string } | null>();
-      if (!root) throw new Error("The scheduled audit no longer exists.");
+      if (!root) {
+        // The audit was deleted (older versions left the schedule behind). Retrying cannot help and a notification
+        // every period would only be noise, so the schedule is cancelled and the reason stays in its history.
+        const gone = "The scheduled audit no longer exists. The schedule was cancelled.";
+        await ScheduledAudit.updateOne(
+          { _id: id },
+          { $set: { state: "cancelled", lastRunAt: now, lastStatus: "failed", lastError: gone, runningUntil: null }, $unset: { liveFor: 1 }, $push: { history: { $each: [{ scheduledFor: slot, at: now, status: "failed", note: gone, trigger: opts.trigger }], $slice: -MAX_SCHEDULE_HISTORY } } },
+        );
+        return { scheduleId: id, outcome: "failed", note: gone };
+      }
       const result = await deps.audit(root.url);
       const lineage = await lineageFor(root.url);
       try {
