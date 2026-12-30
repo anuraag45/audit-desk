@@ -92,6 +92,7 @@ test("add a manual lead with validation, then merge it into another lead safely"
   await merge.getByLabel(/Keep the deal value from/).selectOption("target");
   await merge.getByRole("button", { name: "Merge leads" }).click();
   await expect(page.getByText(/Leads merged/).first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
   await page.goto(targetUrl);
   await expect(page.getByLabel("Notes", { exact: true })).toHaveValue(/Second note/);
   await expect(page.getByLabel("Email")).toHaveValue("dup@fixture.example.test");
