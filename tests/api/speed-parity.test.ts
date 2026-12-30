@@ -76,7 +76,7 @@ describe("speed route and scheduled run share one implementation", () => {
         expect(a.psiMetrics).toBeTruthy();
         expect(a.psi).toBeTruthy();
       }
-      expect(a.passCount! + (a.failCount as number) + (a.unknownCount as number)).toBe(3);
+      expect((a.passCount as number) + (a.failCount as number) + (a.unknownCount as number)).toBe(3);
     });
   }
 });
