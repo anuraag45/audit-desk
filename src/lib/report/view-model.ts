@@ -115,7 +115,7 @@ export function buildReportModel(input: ReportInput, variant: Variant, internal?
   if (ag) {
     const x = ag.agency;
     if (x.contactPerson) lines.push({ label: "Contact", value: x.contactPerson });
-    if (x.email) lines.push({ label: "Email", value: x.email, href: `mailto:${x.email}` });
+    if (x.email) lines.push({ label: "Email", value: x.email });
     if (x.phone) lines.push({ label: "Phone", value: x.phone, href: `tel:${x.phone.replace(/[^\d+]/g, "")}` });
     if (x.whatsapp) lines.push({ label: "WhatsApp", value: x.whatsapp });
     if (x.website && httpUrl(x.website)) lines.push({ label: "Website", value: x.website, href: x.website });

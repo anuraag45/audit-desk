@@ -8,6 +8,8 @@ import NotesEditor from "@/components/audits/notes-editor";
 import { StatusPill } from "@/components/audits/status-pill";
 import { StatusChip } from "@/components/report/status-chip";
 import ExtendedResults from "@/components/audits/extended-results";
+import { CreateSchedule } from "@/components/schedules/schedule-actions";
+import { ScheduledAudit } from "@/models/ScheduledAudit";
 import ReportAnalytics from "@/components/audits/report-analytics";
 import { auditAnalytics } from "@/lib/analytics/queries";
 import { getAgencyTimeZone } from "@/lib/agency";
@@ -38,6 +40,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   // Phase 3 extended results live beside the legacy checks and are read separately (the detail query drops them).
   const ext = await Audit.findById(id.data).select("extended extendedAt scoreVersion auditScore coverage psiMetrics psiMetricsDesktop checks createdAt psi.fetchedAt").lean<{ extended?: unknown; extendedAt?: Date; scoreVersion?: string; auditScore?: number; coverage?: number; psiMetrics?: unknown; psiMetricsDesktop?: unknown; checks: never[]; createdAt: Date; psi?: { fetchedAt?: string } | null } | null>();
 
+  const hasSchedule = !!(await ScheduledAudit.exists({ auditId: id.data, liveFor: { $exists: true } }));
+  const isCompetitor = !!(await Audit.exists({ _id: id.data, competitorOf: { $exists: true } }));
   const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(d);
   const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: tz }).format(d);
   const phase = speedPhase(a.speedState, a.ageMs);
@@ -142,6 +146,21 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           }}
         />
       )}
+
+      <section aria-labelledby="sched-h">
+        <h2 id="sched-h" className={h2}>
+          Scheduled re-audits
+        </h2>
+        {hasSchedule ? (
+          <p className="mt-2">
+            This audit has a schedule. <Link href="/dashboard/schedules" className="font-semibold underline underline-offset-4">Open schedules</Link> to pause, run or cancel it.
+          </p>
+        ) : a.status === "complete" && !isCompetitor && !a.archivedAt ? (
+          <CreateSchedule auditId={a.id} timeZone={tz} />
+        ) : (
+          <p className="mt-2 text-ink-soft">Only finished, active audits of your own prospects can be scheduled.</p>
+        )}
+      </section>
 
       <section aria-labelledby="speed-h">
         <h2 id="speed-h" className={h2}>

@@ -3,6 +3,7 @@ import { Audit } from "@/models/Audit";
 import { AuditPage } from "@/models/AuditPage";
 import { AuditRun } from "@/models/AuditRun";
 import { BeforeAfterShare } from "@/models/BeforeAfterShare";
+import { ScheduledAudit } from "@/models/ScheduledAudit";
 
 // Phase 3 changes are additive: new optional fields on Audit (read as absent on old audits) and new
 // collections. The only thing to do on an existing database is create the new indexes. No document is
@@ -14,7 +15,7 @@ export type Phase3Report = { applied: boolean; models: IndexReport[]; missingTot
 const indexName = (keys: Record<string, unknown>) => Object.entries(keys).map(([k, v]) => `${k}_${v}`).join("_");
 
 // Models are passed in so a later feature can add its own without editing this function.
-export const PHASE3_MODELS: Model<unknown>[] = [Audit, AuditRun, AuditPage, BeforeAfterShare] as unknown as Model<unknown>[];
+export const PHASE3_MODELS: Model<unknown>[] = [Audit, AuditRun, AuditPage, BeforeAfterShare, ScheduledAudit] as unknown as Model<unknown>[];
 
 export async function migratePhase3({ apply, models = PHASE3_MODELS }: { apply: boolean; models?: Model<unknown>[] }): Promise<Phase3Report> {
   const out: IndexReport[] = [];
