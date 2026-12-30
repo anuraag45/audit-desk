@@ -17,7 +17,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const cid = objectIdSchema.safeParse(p.cid);
   if (!id.success || !cid.success) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
   await connectDb();
-  const r = await Audit.updateOne({ _id: cid.data, competitorOf: id.data, archivedAt: null }, { $set: { archivedAt: new Date() } });
+  const r = await Audit.updateOne({ _id: cid.data, competitorOf: id.data, archivedAt: null }, { $set: { archivedAt: new Date() }, $unset: { competitorSlot: 1 } });
   if (r.matchedCount === 0) return NextResponse.json({ error: "Not found" }, { status: 404 });
   await logActivity({ action: "competitor.removed", targetType: "audit", targetId: id.data, summary: "Removed a competitor from the table (archived its audit)" });
   return NextResponse.json({ ok: true });
