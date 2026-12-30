@@ -80,6 +80,7 @@ export default function OutreachComposer(p: ComposerProps) {
   const [saved, setSaved] = useState("");
   const [busy, setBusy] = useState<"" | "generate" | "save" | "approve" | "contacted">("");
   const [error, setError] = useState<{ message: string; reasons?: string[]; fallback?: boolean } | null>(null);
+  const [section, setSection] = useState<keyof Sections | "subject">("subject");
   const [reviewed, setReviewed] = useState(false);
   const [ackFlags, setAckFlags] = useState(false);
   const [flagsNeedAck, setFlagsNeedAck] = useState(false);
@@ -111,7 +112,7 @@ export default function OutreachComposer(p: ComposerProps) {
   const edit = (patch: Partial<ComposerDraft>) => setDraft((d) => (d ? { ...d, ...patch, status: d.status === "contacted" ? d.status : d.id ? "draft" : d.status } : d));
   const editSection = (patch: Partial<Sections>) => setDraft((d) => (d && d.sections ? { ...d, sections: { ...d.sections, ...patch }, status: d.id ? "draft" : d.status } : d));
 
-  async function generate(modeOverride?: "template") {
+  async function generate(modeOverride?: "template", part?: keyof Sections | "subject") {
     setBusy("generate");
     setError(null);
     setNote("");
@@ -141,7 +142,22 @@ export default function OutreachComposer(p: ComposerProps) {
     });
     setBusy("");
     if (!res.ok || !res.data?.draft) {
-      setError({ message: res.error, reasons: res.data?.reasons, fallback: res.data?.fallbackAvailable });
+      setError({ message: res.error, reasons: res.data?.reasons, fallback: !part && res.data?.fallbackAvailable });
+      return;
+    }
+    if (part) {
+      const fresh = res.data.draft;
+      if (part === "subject") edit({ subject: fresh.subject });
+      else if (fresh.sections) editSection({ [part]: fresh.sections[part] });
+      else {
+        setError({ message: "This template only provides a full message. Choose a structured template." });
+        return;
+      }
+      setReviewed(false);
+      setAckFlags(false);
+      setSent(false);
+      setMailto(null);
+      setNote("Section regenerated. Review the message before approval.");
       return;
     }
     load(res.data.draft);
@@ -399,6 +415,26 @@ export default function OutreachComposer(p: ComposerProps) {
           )}
 
           <div className="max-w-3xl space-y-3">
+            {draft.sections && !contactedDone && (
+              <div className="flex flex-wrap items-end gap-2">
+                <Field id="dr-part" label="Section to regenerate">
+                  <select id="dr-part" className={FIELD} value={section} onChange={(e) => setSection(e.target.value as typeof section)}>
+                    <option value="subject">Subject</option>
+                    <option value="greeting">Greeting</option>
+                    <option value="introduction">Introduction</option>
+                    <option value="issues">Verified issues</option>
+                    <option value="impact">Practical impact</option>
+                    <option value="improvements">Improvements</option>
+                    <option value="reportLink">Report link</option>
+                    <option value="cta">Call to action</option>
+                    <option value="signature">Signature</option>
+                  </select>
+                </Field>
+                <button type="button" className={BTN} disabled={busy !== "" || identityBlocked || (noIssues && !form.neutral)} onClick={() => void generate(undefined, section)}>
+                  Regenerate section
+                </button>
+              </div>
+            )}
             <Field id="dr-subject" label="Subject"><input id="dr-subject" className={FIELD} maxLength={200} value={draft.subject} onChange={(e) => edit({ subject: e.target.value })} /></Field>
             {draft.sections ? (
               <>

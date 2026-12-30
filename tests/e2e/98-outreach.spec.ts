@@ -66,6 +66,10 @@ test("template draft: generate, edit, save, copy, approve, mark contacted", asyn
   await expect(full).not.toContainText("Could not tell");
 
   await page.getByLabel("Introduction", { exact: true }).fill("I looked at the public pages of your website with an automated check.");
+  await page.locator("#dr-greeting").fill("Edited greeting");
+  await page.locator("#dr-part").selectOption("greeting");
+  await page.getByRole("button", { name: "Regenerate section" }).click();
+  await expect(page.locator("#dr-greeting")).toHaveValue("Hello Dana,");
   await expect(full).toContainText("I looked at the public pages of your website");
   await expectNoAxeViolations(page);
 
