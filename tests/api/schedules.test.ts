@@ -1,3 +1,5 @@
+import { createRun } from "@/lib/audit-v2/crawl";
+import { AuditRun } from "@/models/AuditRun";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startDb, stopDb, syncAllIndexes, clearAll } from "../db-helper";
 import { authedAs, goodSite, listen, siteHandler, state } from "./harness";
@@ -157,6 +159,19 @@ describe("running due schedules", () => {
     void s;
   });
 
+  it("copies selected pages even when PSI is exhausted", async () => {
+    const s = await dueSchedule(9);
+    const rootUrl = "http://s9.example.test/";
+    await createRun({ auditId: s.auditId, rootUrl, mode: "selected", urls: [rootUrl + "about"] });
+    const processPages = vi.fn(async () => ({ locked: false, done: false, remaining: 2, processed: 0 }));
+    const d = deps({ psiUsed: async () => 80, processPages });
+    await runDue(d);
+    const audit = await Audit.findOne({ scheduleId: s.id }).orFail();
+    const copied = await AuditRun.findOne({ auditId: audit._id }).orFail();
+    expect(copied.queue).toMatchObject([{ url: rootUrl }, { url: rootUrl + "about" }]);
+    expect(processPages).toHaveBeenCalledWith(String(audit._id));
+    expect(d.calls.speed).toBe(0);
+  });
   it("PageSpeed quota guard: at 80 percent of the budget PageSpeed is skipped, the audit still runs and says why", async () => {
     const s = await dueSchedule(1);
     const d = deps({ psiUsed: async () => 80 });

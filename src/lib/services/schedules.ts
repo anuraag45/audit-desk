@@ -1,3 +1,6 @@
+import { createRun, processRun, MAX_PAGES } from "@/lib/audit-v2/crawl";
+import { AuditRun } from "@/models/AuditRun";
+import { AuditPage } from "@/models/AuditPage";
 import { Types } from "mongoose";
 import { logActivity } from "@/lib/activity";
 import { redact } from "@/lib/api-events";
@@ -152,6 +155,7 @@ export type Deps = {
   /** PageSpeed calls recorded by this app in the last 24 hours. */
   psiUsed: (now: Date) => Promise<number>;
   psiBudget: () => number;
+  processPages?: typeof processRun;
 };
 
 async function runSpeed(auditId: string): Promise<void> {
@@ -224,6 +228,21 @@ export async function runSchedule(id: string, opts: { trigger: "cron" | "manual"
         else {
           note = `PageSpeed skipped by the quota guard (${used} calls recorded in 24 hours, limit ${guard.limit}).`;
           await storeSpeedResult(auditId, { id: "speed", status: "unknown", evidence: `Not run by the schedule: this app's PageSpeed guard stopped at ${guard.limit} calls in 24 hours. Run the speed test from the audit page.`, recommendation: "", service: "Web development" } as never, "failed", {});
+        }
+        try {
+          const selection = await AuditRun.findOne({ auditId: claimed.auditId, mode: "selected" })
+            .select("queue").lean<{ queue: { url: string }[] }>();
+          if (selection) {
+            const pages = await AuditPage.find({ auditId: claimed.auditId, depth: 1 })
+              .sort({ _id: 1 }).limit(MAX_PAGES).select("url").lean<{ url: string }[]>();
+            const urls = [...pages, ...selection.queue].map((page) => page.url);
+            const run = await createRun({ auditId, rootUrl: root.url, mode: "selected", urls });
+            if (!run.ok) throw new Error("Selection unavailable");
+            const progress = await (deps.processPages ?? processRun)(auditId);
+            if (!progress.done || run.rejected.length) note += " Selected pages incomplete. Review the page list and resume pending checks.";
+          }
+        } catch {
+          note += " Selected pages could not be verified. Review the new audit.";
         }
         await createNotification({ type: "audit_complete", title: `Scheduled audit completed: ${root.businessName}`, href: `/dashboard/audits/${auditId}`, dedupeKey: `audit_complete:${auditId}` });
       }
