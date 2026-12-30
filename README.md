@@ -12,15 +12,27 @@ Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSl
 
 [Desktop screenshot](docs/screenshots/woodland-live-1280.png) · [Mobile screenshot](docs/screenshots/woodland-live-360.png) · [Mobile without JavaScript](docs/screenshots/woodland-live-360-nojs.png)
 
-## How it works
+## Features
 
-| Step | What happens |
-|---|---|
-| **Run an audit** | Enter the website and business name in the private dashboard. Results stream in as the checks finish. The report is saved while Google PageSpeed measures mobile performance. |
-| **Review the evidence** | Five checks cover page title and description, crawlability, structured data, mobile speed and contact options. The report also shows which AI crawlers the home page allows. |
-| **Share the report** | A public link groups findings into four stages of a patient’s visit. The report is readable without JavaScript and includes a print layout for saving as PDF. |
-| **Collect an enquiry** | A practice selects fixes and submits its name and email. The agency can add notes, update lead status and filter the pipeline. |
-| **Draft a reply** | On a lead, choose **Draft outreach**. Gemini uses failed checks to suggest a message. Edit it, then copy it or open it in your mail app. Sending stays in your hands. |
+### Audit management
+
+- Sign in to a private dashboard and start a scan with the website URL, business name and business type.
+- Watch results arrive as each check finishes. Track the mobile speed test separately while the saved report is available.
+- Reopen any of the 20 most recent audits from the dashboard and share its public link.
+
+### Client enquiries and follow-up
+
+- Let visitors select recommendations and submit an enquiry from the report.
+- Review the selected fixes, contact details and linked report together. Add private notes and filter leads by New, Contacted, Replied, Won or Lost.
+- Generate a Gemini draft for an existing lead using failed checks from its audit. Edit the message, then approve it for copying or opening in a mail app.
+
+### Website analysis and reporting
+
+- Inspect homepage metadata, robots.txt, sitemap availability, structured data and contact options. Review AI crawler permissions separately.
+- Check mobile performance and Largest Contentful Paint with Google PageSpeed Insights. Unavailable measurements stay unverified.
+- Explore **Search**, **Land**, **Trust** and **Book** to see how findings relate to a patient’s visit. When PageSpeed supplies a full screenshot and element coordinates, X-ray pins connect findings to the page.
+- Read reports without JavaScript or use the browser’s print dialog to save a PDF with findings and recommended fixes.
+
 
 ## Three reports from real practices
 
@@ -35,14 +47,6 @@ Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSl
 ## Release verification
 
 At [f1c250c](https://github.com/anuraag45/audit-desk/commit/f1c250c), typecheck, lint, **388 tests across 29 files** and the production build passed. The [Woodland report page](docs/lighthouse.md) scored **98 mobile and 100 desktop** for Lighthouse performance, with **100 accessibility** on both. These scores measure Audit Desk’s report page. The clinic speed results above measure the practices’ websites.
-
-## Roadmap
-
-| Phase | Planned additions |
-|---|---|
-| 1 · Audit management | Searchable history, re-audits, duplicate detection, dashboard metrics, agency branding, account settings, notifications and report access controls |
-| 2 · Client acquisition | Drafts directly from audits, prospect tracking, manual lead entry, follow-ups, templates, report analytics and CSV tools |
-| 3 · Advanced auditing | Additional checks, multi-page scans, historical and competitor comparisons, scheduled re-audits, expanded PDF reports and business analytics |
 
 ## Technology
 
