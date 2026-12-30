@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { logActivity } from "@/lib/activity";
 import { shareLabel, type ShareLabel } from "@/lib/share";
+import { revokeComparisonsForAudits } from "@/lib/services/comparison-share";
 import { Audit } from "@/models/Audit";
 
 export type ShareView = { slug: string; label: ShareLabel; enabled: boolean; expiresAt: string | null; revokedAt: string | null; regeneratedAt: string | null };
@@ -64,6 +65,7 @@ export async function revokeShare(id: string, now = new Date()): Promise<ShareOu
   const audit = await load(id);
   if (!audit) return { ok: false, status: 404, error: "Not found" };
   await Audit.updateOne({ _id: id }, { $set: { "share.enabled": false, "share.revokedAt": now } });
-  await logActivity({ action: "share.revoked", targetType: "audit", targetId: id, summary: `Revoked the public link for ${audit.businessName}` });
+  await revokeComparisonsForAudits([id], now);
+  await logActivity({ action: "share.revoked", targetType: "audit", targetId: id, summary: `Revoked the public link for ${audit.businessName}. Before/after links that show it are revoked too.` });
   return { ok: true, share: toShareView((await load(id))!, now) };
 }

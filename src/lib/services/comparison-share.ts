@@ -76,6 +76,18 @@ export async function revokeComparisonShare(id: string, now = new Date()): Promi
   return { ok: true, share: toView((await load(id))!, now) };
 }
 
+/**
+ * Revoking an audit's report link also revokes every live before/after link that shows that audit, because
+ * those pages serve the same findings and screenshot. Returns how many links were revoked. Regenerating the
+ * audit link does not bring them back: each is regenerated on its own.
+ */
+export async function revokeComparisonsForAudits(auditIds: string[], now = new Date()): Promise<number> {
+  if (auditIds.length === 0) return 0;
+  const res = await BeforeAfterShare.updateMany({ $or: [{ fromAuditId: { $in: auditIds } }, { toAuditId: { $in: auditIds } }], revokedAt: { $exists: false } }, { $set: { enabled: false, revokedAt: now } });
+  if (res.modifiedCount > 0) await logActivity({ action: "comparison.share.revoked", targetType: "audit", targetId: auditIds.length === 1 ? auditIds[0] : "", summary: `Revoked ${res.modifiedCount} before/after link${res.modifiedCount === 1 ? "" : "s"} together with the report link` });
+  return res.modifiedCount;
+}
+
 export const getComparisonShare = async (id: string) => {
   const d = await load(id);
   return d ? toView(d) : null;

@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { logActivity } from "@/lib/activity";
 import { normaliseUrl } from "@/lib/url-normalise";
+import { revokeComparisonsForAudits } from "@/lib/services/comparison-share";
 import { Audit } from "@/models/Audit";
 import { Lead } from "@/models/Lead";
 
@@ -58,6 +59,7 @@ export async function setArchived(ids: string[], archived: boolean, alsoRevoke =
   const filter = { _id: { $in: ids }, archivedAt: archived ? null : { $ne: null } };
   const res = await Audit.updateMany(filter, { $set: set });
   const count = res.modifiedCount;
+  if (count > 0 && archived && alsoRevoke) await revokeComparisonsForAudits(ids, now);
   if (count > 0)
     await logActivity({
       action: archived ? "audit.archived" : "audit.restored",
