@@ -4,14 +4,9 @@ import { redact } from "@/lib/api-events";
 import { getAgencyTimeZone, isValidTimeZone } from "@/lib/agency";
 import { afterFailure, firstSlot, missedPeriods, nextSlot, psiGuard, transition, type Action, type Frequency, type Rule } from "@/lib/audit-v2/schedule";
 import { runAuditWithEvents } from "@/lib/audit-runner";
-import { checkSpeed } from "@/lib/checks/speed";
-import { getEnv } from "@/lib/env";
 import { createNotification } from "@/lib/notifications";
-import { extractPsiMetrics } from "@/lib/audit-v2/psi-metrics";
-import { extractStoredPsi, fetchPsi } from "@/lib/psi";
-import { recordApiEvent } from "@/lib/api-events";
 import { lineageFor } from "@/lib/services/audits";
-import { performanceScore } from "@/lib/speed-score";
+import { runPageSpeed, storeSpeedResult } from "@/lib/services/speed";
 import { localDateParts } from "@/lib/time-zone";
 import { ApiEvent } from "@/models/ApiEvent";
 import { Audit } from "@/models/Audit";
@@ -160,29 +155,8 @@ export type Deps = {
 };
 
 async function runSpeed(auditId: string): Promise<void> {
-  const audit = await Audit.findById(auditId);
-  if (!audit) return;
-  const apiKey = getEnv().PAGESPEED_API_KEY;
-  const psi = await fetchPsi(audit.finalUrl || audit.url, { apiKey });
-  const check = checkSpeed(psi);
-  const stored = psi.ok ? extractStoredPsi(psi.json) : null;
-  const metrics = psi.ok ? extractPsiMetrics(psi.json, "mobile") : null;
-  const speedState = psi.ok && check.status !== "unknown" ? "done" : "failed";
-  const speedScore = psi.ok ? performanceScore(psi.json) : undefined;
-  await recordApiEvent({ provider: "pagespeed", ok: speedState === "done", reason: speedState === "done" ? "" : psi.ok ? "unreadable result" : psi.reason, secrets: [apiKey] });
-  await applySpeed(auditId, check, speedState, { speedScore, stored, metrics });
-}
-
-async function applySpeed(auditId: string, check: { id: string; status: string }, speedState: string, extra: { speedScore?: number; stored?: unknown; metrics?: unknown }) {
-  const audit = await Audit.findById(auditId).select("checks").lean<{ checks: { id: string; status: string }[] } | null>();
-  if (!audit) return;
-  const checksNow = audit.checks.map((c) => (c.id === "speed" ? check : c));
-  const count = (st: string) => checksNow.filter((c) => c.status === st).length;
-  await Audit.updateOne(
-    { _id: auditId },
-    { $set: { "checks.$[c]": check, speedState, passCount: count("pass"), failCount: count("fail"), unknownCount: count("unknown"), ...(extra.speedScore !== undefined ? { speedScore: extra.speedScore } : {}), ...(extra.stored ? { psi: extra.stored } : {}), ...(extra.metrics ? { psiMetrics: extra.metrics } : {}) } },
-    { arrayFilters: [{ "c.id": "speed" }] },
-  );
+  const audit = await Audit.findById(auditId).select("url finalUrl businessName").lean<{ _id: unknown; url: string; finalUrl?: string; businessName: string } | null>();
+  if (audit) await runPageSpeed(audit);
 }
 
 export const realDeps: Deps = {
@@ -249,7 +223,7 @@ export async function runSchedule(id: string, opts: { trigger: "cron" | "manual"
         if (guard.allowed) await deps.speed(auditId);
         else {
           note = `PageSpeed skipped by the quota guard (${used} calls recorded in 24 hours, limit ${guard.limit}).`;
-          await applySpeed(auditId, { id: "speed", status: "unknown", evidence: `Not run by the schedule: this app's PageSpeed guard stopped at ${guard.limit} calls in 24 hours. Run the speed test from the audit page.`, recommendation: "", service: "Web development" } as never, "failed", {});
+          await storeSpeedResult(auditId, { id: "speed", status: "unknown", evidence: `Not run by the schedule: this app's PageSpeed guard stopped at ${guard.limit} calls in 24 hours. Run the speed test from the audit page.`, recommendation: "", service: "Web development" } as never, "failed", {});
         }
         await createNotification({ type: "audit_complete", title: `Scheduled audit completed: ${root.businessName}`, href: `/dashboard/audits/${auditId}`, dedupeKey: `audit_complete:${auditId}` });
       }
