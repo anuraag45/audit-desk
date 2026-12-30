@@ -1,12 +1,55 @@
-# audit-desk
+# Audit Desk
 
-[Live app](https://audit-desk-ecru.vercel.app/login) · [Public Woodland report](https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ) · [Clinic evidence](docs/real-site-runs.md)
+**Website audits for dental practices, with a visual report clinic teams can read and act on.**
 
-Internal tool for a small web-services business. Staff enter a dental clinic's website, the app runs five checks, saves the audit and produces a public, unguessable, print-friendly report link. The clinic can send an enquiry. Staff manage leads and can generate an outreach **draft** (never sent automatically).
+[Explore a live report](https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ) · [Admin sign-in](https://audit-desk-ecru.vercel.app/login) · [Production results](#verification) · [Local setup](#setup-local)
 
-Stack: Next.js 16 (App Router, request-time report rendering), React 19, TypeScript strict, Mongoose 9 / MongoDB, Zod 4, jose (JWT), bcryptjs, parse5, Tailwind 4, Vitest.
+Audit Desk helps a web agency show a practice where its website may be losing visitors. Run a scan, share the findings, then let the practice choose which fixes it wants help with. Each enquiry appears in the private leads dashboard with the selected fixes attached.
 
-> Next.js 16 differs from older versions. See `AGENTS.md` and `node_modules/next/dist/docs/` before changing framework code.
+## Try the report
+
+Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ) without signing in. Drag the **X-ray divider** over the mobile screenshot or use the arrow keys. Select a pin to see the finding it illustrates, then open **Land** to review the mobile speed measurement. Scroll to **Your fix plan** to try selecting a recommendation. Submitting the form creates a real enquiry.
+
+[Desktop screenshot](docs/screenshots/woodland-live-1280.png) · [Mobile screenshot](docs/screenshots/woodland-live-360.png) · [Mobile without JavaScript](docs/screenshots/woodland-live-360-nojs.png)
+
+## How it works
+
+| Step | What happens |
+|---|---|
+| **Run an audit** | Enter the website and business name in the private dashboard. Results stream in as the checks finish. The report is saved while Google PageSpeed measures mobile performance. |
+| **Review the evidence** | Five checks cover page title and description, crawlability, structured data, mobile speed and contact options. The report also shows which AI crawlers the home page allows. |
+| **Share the report** | A public link groups findings into four stages of a patient’s visit. The report is readable without JavaScript and includes a print layout for saving as PDF. |
+| **Collect an enquiry** | A practice selects fixes and submits its name and email. The agency can add notes, update lead status and filter the pipeline. |
+| **Draft a reply** | On a lead, choose **Draft outreach**. Gemini uses failed checks to suggest a message. Edit it, then copy it or open it in your mail app. Sending stays in your hands. |
+
+## Three reports from real practices
+
+| Practice | What to look for |
+|---|---|
+| [Woodland Dental Care](https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ) | **Search** flags a 39-character description. The title was within the suggested range. |
+| [DeLand Smiles](https://audit-desk-ecru.vercel.app/r/IhmwXQpMlDEJZRykzIOrNg) | **Land** shows a 5.9-second Largest Contentful Paint in the recorded mobile test. |
+| [Batten Dental](https://audit-desk-ecru.vercel.app/r/79rK2wlSLO4B45vsZGSwFw) | **Book** illustrates why link destinations matter. The appointment link leads to a contact form. |
+
+[Review all five checks for each practice](docs/real-site-runs.md) · [See the booking-label findings](#false-positive-review)
+
+## Release verification
+
+At [f1c250c](https://github.com/anuraag45/audit-desk/commit/f1c250c), typecheck, lint, **388 tests across 29 files** and the production build passed. The [Woodland report page](docs/lighthouse.md) scored **98 mobile and 100 desktop** for Lighthouse performance, with **100 accessibility** on both. These scores measure Audit Desk’s report page. The clinic speed results above measure the practices’ websites.
+
+## Roadmap
+
+| Phase | Planned additions |
+|---|---|
+| 1 · Audit management | Searchable history, re-audits, duplicate detection, dashboard metrics, agency branding, account settings, notifications and report access controls |
+| 2 · Client acquisition | Drafts directly from audits, prospect tracking, manual lead entry, follow-ups, templates, report analytics and CSV tools |
+| 3 · Advanced auditing | Additional checks, multi-page scans, historical and competitor comparisons, scheduled re-audits, expanded PDF reports and business analytics |
+
+## Technology
+
+Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 4, MongoDB with Mongoose 9, Zod 4, jose, bcryptjs and parse5. Verification uses Vitest, Playwright, axe and Lighthouse.
+
+> See [AGENTS.md](AGENTS.md) and the installed Next.js documentation before changing framework code.
+
 
 ## Setup (local)
 
@@ -176,7 +219,7 @@ On December 30, 2026 the production app used Vercel Hobby, MongoDB Atlas Free an
 
 The first mobile capture left a single word on the final headline line. The revised headline balances the lines and the summary names the checks to review. The desktop view keeps the screenshot next to the journey. Woodland’s hero previously hid pin 1 behind a duplicate marker. One pin now carries both labels. The printed report uses detail strips, reducing Woodland from 19 pages in the original automated PDF to four in Chrome’s print dialog.
 
-### Reproduce### Reproduce the browser checks
+### Reproduce the browser checks
 
 Install Node 24, run `npm ci`, then `npx playwright install chromium firefox webkit`. Start a built app with `npm start` or use a deployment. Replace the URL arguments below with your trusted app origin and a saved report URL.
 
