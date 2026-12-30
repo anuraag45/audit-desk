@@ -15,5 +15,7 @@ export type Env = z.infer<typeof schema>;
 
 // Lazy (not at import time) so `next build` works without secrets present.
 export function getEnv(): Env {
-  return schema.parse(process.env);
+  // An empty variable (for example `ADMIN_PASSWORD=` copied from .env.example) means "not set".
+  const set = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
+  return schema.parse(set);
 }

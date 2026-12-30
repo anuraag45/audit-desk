@@ -42,3 +42,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /qa-results/
+/.e2e/
+/test-results/
+/playwright-report/
