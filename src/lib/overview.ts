@@ -114,8 +114,11 @@ export const METRIC_DEFINITIONS = {
   dueToday: "Open follow-ups due later today in the agency time zone. It ignores the date range.",
 } as const;
 
+// Competitor audits (phase 3) belong to another audit's competitor table and are not counted as the owner's audits.
+const OWN_AUDITS = { competitorOf: { $exists: false } };
+
 export async function getAuditMetrics(range: OverviewRange, includeArchived: boolean, timeZone: string, now = new Date()): Promise<AuditMetrics> {
-  const live = includeArchived ? {} : { archivedAt: null };
+  const live = { ...OWN_AUDITS, ...(includeArchived ? {} : { archivedAt: null }) };
   const [byStatus, thisMonth] = await Promise.all([
     Audit.aggregate<{ _id: string; n: number }>([{ $match: { ...live, ...createdIn(range) } }, { $group: { _id: "$status", n: { $sum: 1 } } }]),
     Audit.countDocuments({ ...live, createdAt: { $gte: startOfLocalMonth(now, timeZone) } }),
@@ -173,7 +176,7 @@ export type Bucket = { key: string; label: string; count: number };
 
 // Audits per local day (up to 92 days) or per month, with empty buckets filled so gaps are visible.
 export async function getAuditActivity(range: OverviewRange, includeArchived: boolean, timeZone: string, now = new Date()): Promise<{ unit: "day" | "month"; buckets: Bucket[] }> {
-  const live = includeArchived ? {} : { archivedAt: null };
+  const live = { ...OWN_AUDITS, ...(includeArchived ? {} : { archivedAt: null }) };
   let from = range.from;
   const to = range.to ?? new Date(startOfLocalDay(addDays(localDateParts(now, timeZone), 1), timeZone));
   if (!from) {
@@ -212,7 +215,7 @@ export async function getAuditActivity(range: OverviewRange, includeArchived: bo
 // ---- Recent items ----
 
 export async function getRecentAudits(includeArchived: boolean) {
-  return Audit.find(includeArchived ? {} : { archivedAt: null })
+  return Audit.find({ ...OWN_AUDITS, ...(includeArchived ? {} : { archivedAt: null }) })
     .sort({ createdAt: -1 })
     .limit(5)
     .select("slug businessName url status speedState createdAt")

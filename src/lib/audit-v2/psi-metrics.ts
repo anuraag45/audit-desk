@@ -112,3 +112,14 @@ export function extractPsiMetrics(json: unknown, strategy: "mobile" | "desktop" 
 }
 
 export type { Category };
+
+/**
+ * Mongoose drops empty objects and arrays when a document is saved with the default `minimize` option, so a stored
+ * PsiMetrics can lack `audits`, `opportunities`, `lab` or `scores` that the extractor had set to empty. Readers call
+ * this to get the full shape back. It adds nothing that was measured.
+ */
+export function withPsiDefaults(m: unknown): PsiMetrics | null {
+  const r = rec(m);
+  if (!r) return null;
+  return { scores: {}, lab: {}, field: { present: false }, audits: {}, opportunities: [], ...(r as object) } as unknown as PsiMetrics;
+}

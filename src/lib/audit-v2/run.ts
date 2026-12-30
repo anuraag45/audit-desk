@@ -12,7 +12,7 @@ import { mobileHtmlChecks, tapTargetsOutcome } from "./checks/mobile";
 import { fieldOutcome, labOutcomes } from "./checks/performance";
 import { seoChecks } from "./checks/seo";
 import { technologyChecks } from "./checks/technology";
-import type { PsiMetrics } from "./psi-metrics";
+import { withPsiDefaults, type PsiMetrics } from "./psi-metrics";
 import { computeScore, type ScoreResult } from "./score";
 import { sanitizeRichChecks, type RichCheck } from "./types";
 import { toRichChecks, type LegacyAudit } from "./adapter";
@@ -42,7 +42,7 @@ export type ExtendedRun = { checks: RichCheck[]; fetchedOk: boolean; requests: n
 export async function runExtendedChecks(input: ExtendedInput): Promise<ExtendedRun> {
   const fetchFn = input.fetchFn ?? fetchSafe;
   const ctx: Ctx = { now: input.now ?? new Date() };
-  const m = input.psiMetrics ?? undefined;
+  const m = withPsiDefaults(input.psiMetrics) ?? undefined;
 
   const main = await probe(fetchFn, input.url);
   let requests = 1;

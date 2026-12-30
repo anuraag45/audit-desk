@@ -17,6 +17,7 @@ import { checkView, speedPhase } from "@/lib/report/journey";
 import { getAuditDetail } from "@/lib/queries/audit-detail";
 import { objectIdSchema } from "@/lib/schemas";
 import { toRichChecks } from "@/lib/audit-v2/adapter";
+import { withPsiDefaults } from "@/lib/audit-v2/psi-metrics";
 import { readExtended } from "@/lib/audit-v2/types";
 import { Audit } from "@/models/Audit";
 
@@ -132,8 +133,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             legacy: toRichChecks({ checks: ext.checks, createdAt: ext.createdAt, psi: ext.psi }),
             extendedAt: ext.extendedAt ? ext.extendedAt.toISOString() : null,
             score: { value: typeof ext.auditScore === "number" ? ext.auditScore : null, coverage: typeof ext.coverage === "number" ? ext.coverage : null, version: ext.scoreVersion ?? null },
-            psiMetrics: (ext.psiMetrics as import("@/lib/audit-v2/psi-metrics").PsiMetrics | undefined) ?? null,
-            psiDesktop: (ext.psiMetricsDesktop as import("@/lib/audit-v2/psi-metrics").PsiMetrics | undefined) ?? null,
+            psiMetrics: withPsiDefaults(ext.psiMetrics),
+            psiDesktop: withPsiDefaults(ext.psiMetricsDesktop),
             when: (iso) => when(new Date(iso)),
           }}
         />
@@ -195,7 +196,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 </span>
                 <span>Speed score: {h.speedScore === null ? "Not recorded" : h.speedScore}</span>
                 {h.archived && <span className="border border-ink px-1">Archived</span>}
-                {h.id !== a.id && h.status === "complete" && a.status === "complete" && (
+                {h.id !== a.id && h.status !== "failed" && a.status !== "failed" && (
                   <Link href={`/dashboard/audits/compare?a=${h.id}&b=${a.id}`} className="underline underline-offset-2">
                     Compare with this audit
                   </Link>

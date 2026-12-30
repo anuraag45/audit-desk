@@ -75,36 +75,38 @@ export default function HistoryChart({ points, fmt }: { points: HistoryPoint[]; 
         ))}
       </ul>
       <p className="mt-1 text-sm text-ink-soft">Lab scores come from one simulated test and move a few points between identical runs. A gap means that audit has no such measurement.</p>
-      <table className="mt-3 w-full border-2 border-ink text-left text-sm">
-        <caption className="sr-only">Score history as a table</caption>
-        <thead>
-          <tr className="border-b-2 border-ink">
-            <th scope="col" className="p-2">
-              Audit date
-            </th>
-            {used.map((s) => (
-              <th key={s.key} scope="col" className="p-2">
-                {s.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((p) => (
-            <tr key={p.id} className="border-t border-ink/30">
-              <th scope="row" className="p-2 font-semibold">
-                {fmt(p.createdAt)}
+      <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Score history table, scrolls sideways on small screens">
+        <table className="w-full min-w-[28rem] border-2 border-ink text-left text-sm">
+          <caption className="sr-only">Score history as a table</caption>
+          <thead>
+            <tr className="border-b-2 border-ink">
+              <th scope="col" className="p-2">
+                Audit date
               </th>
               {used.map((s) => (
-                <td key={s.key} className="p-2">
-                  {p[s.key] === null ? "Not measured" : p[s.key]}
-                  {s.key === "auditScore" && p.scoreVersion ? ` (v${p.scoreVersion})` : ""}
-                </td>
+                <th key={s.key} scope="col" className="p-2">
+                  {s.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((p) => (
+              <tr key={p.id} className="border-t border-ink/30">
+                <th scope="row" className="p-2 font-semibold">
+                  {fmt(p.createdAt)}
+                </th>
+                {used.map((s) => (
+                  <td key={s.key} className="p-2">
+                    {p[s.key] === null ? "Not measured" : p[s.key]}
+                    {s.key === "auditScore" && p.scoreVersion ? ` (v${p.scoreVersion})` : ""}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

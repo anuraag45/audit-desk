@@ -17,6 +17,7 @@ import { GET as getCompetitors, POST as addCompetitor } from "@/app/api/audits/[
 import { DELETE as removeCompetitor } from "@/app/api/audits/[id]/competitors/[cid]/route";
 import { POST as runExtended } from "@/app/api/audits/[id]/extended/route";
 import { signSession } from "@/lib/auth";
+import { getAuditMetrics, parseRange } from "@/lib/overview";
 import { Audit } from "@/models/Audit";
 
 let site: Awaited<ReturnType<typeof listen>>;
@@ -107,6 +108,11 @@ describe("same pipeline, listing and table", () => {
     expect(v.findings[0].competitor).toBe("Rival 1");
     const speed = v.table.rows.find((r: { id: string }) => r.id === "speed_mobile");
     expect(speed.cells.every((c: { value: number | null }) => c.value === null)).toBe(true); // no PageSpeed run yet: not measured
+  });
+  it("Overview counts do not include competitor audits", async () => {
+    const id = await mine();
+    await add(id, 1);
+    expect((await getAuditMetrics(parseRange({ range: "all" }, "UTC"), true, "UTC")).total).toBe(1);
   });
   it("a duplicate check for a new audit of the same site ignores competitor audits", async () => {
     const id = await mine();

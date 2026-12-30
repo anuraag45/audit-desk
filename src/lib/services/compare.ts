@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { toRichChecks } from "@/lib/audit-v2/adapter";
 import { compare, historyPoints, sameBusiness, type CompareSide, type Comparison, type HistoryPoint } from "@/lib/audit-v2/compare";
-import type { PsiMetrics } from "@/lib/audit-v2/psi-metrics";
+import { withPsiDefaults, type PsiMetrics } from "@/lib/audit-v2/psi-metrics";
 import { readExtended } from "@/lib/audit-v2/types";
 import { shareLabel, type ShareLabel } from "@/lib/share";
 import { Audit } from "@/models/Audit";
@@ -47,8 +47,8 @@ export const toSide = (d: Doc): CompareSide => ({
   hasExtended: !!d.extendedAt,
   scoreVersion: d.scoreVersion ?? null,
   auditScore: typeof d.auditScore === "number" ? d.auditScore : null,
-  psiMobile: d.psiMetrics ?? null,
-  psiDesktop: d.psiMetricsDesktop ?? null,
+  psiMobile: withPsiDefaults(d.psiMetrics),
+  psiDesktop: withPsiDefaults(d.psiMetricsDesktop),
   speedScore: typeof d.speedScore === "number" ? d.speedScore : null,
 });
 

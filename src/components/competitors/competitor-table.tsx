@@ -36,7 +36,7 @@ function CellView({ cell }: { cell: Cell }) {
 
 export default function CompetitorTable({ table, hrefFor }: { table: Table; hrefFor?: (auditId: string) => string }) {
   return (
-    <div className="overflow-x-auto" data-testid="competitor-table">
+    <div className="overflow-x-auto" data-testid="competitor-table" tabIndex={0} role="region" aria-label="Competitor comparison table, scrolls sideways on small screens">
       <table className="w-full min-w-[40rem] border-2 border-ink text-left">
         <caption className="sr-only">Measured results for the audited business and its competitors</caption>
         <thead>

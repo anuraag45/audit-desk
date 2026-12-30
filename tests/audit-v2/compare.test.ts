@@ -142,3 +142,16 @@ describe("historyPoints", () => {
     expect(pts[1]).toMatchObject({ mobile: 80, desktop: null, accessibility: null, auditScore: 70 });
   });
 });
+
+describe("withPsiDefaults", () => {
+  it("restores the empty parts that a database save drops, and never invents values", async () => {
+    const { withPsiDefaults } = await import("@/lib/audit-v2/psi-metrics");
+    const m = withPsiDefaults({ strategy: "mobile", fetchedAt: "x", scores: { performance: 50 } })!;
+    expect(m.audits).toEqual({});
+    expect(m.opportunities).toEqual([]);
+    expect(m.lab).toEqual({});
+    expect(m.field).toEqual({ present: false });
+    expect(m.scores.performance).toBe(50);
+    expect(withPsiDefaults(undefined)).toBeNull();
+  });
+});

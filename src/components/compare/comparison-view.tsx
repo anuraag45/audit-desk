@@ -93,7 +93,7 @@ export default function ComparisonView({ c, fmt }: { c: Comparison; fmt: (iso: s
         <h2 id="cmp-met" className="text-lg font-extrabold">
           Measurements
         </h2>
-        <div className="mt-2 overflow-x-auto">
+        <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Measurements table, scrolls sideways on small screens">
           <table className="w-full min-w-[34rem] border-2 border-ink text-left text-sm">
             <caption className="sr-only">Measurements in the earlier and later audit</caption>
             <thead>

@@ -64,7 +64,7 @@ export default function SharePanel(p: ShareProps) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(url());
-      toast.success("Link copied.");
+      toast.success(`${noun[0].toUpperCase()}${noun.slice(1)} link copied.`);
     } catch {
       toast.error("Could not copy. Select the link in the field and copy it by hand.");
     }
