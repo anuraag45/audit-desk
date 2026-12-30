@@ -1,8 +1,33 @@
-import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
+import { chromium, expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import { expectNoAxeViolations, expectNoHorizontalOverflow } from "./helpers";
 
 // Phase 3 part C: report variants and A4 print, scheduled re-audits, analytics. FIXTURE data from scripts/e2e-seed.ts.
-// PDFs come from Chromium's own page.pdf() at A4, so this spec only runs meaningfully in Chromium.
+// Each engine checks the print stylesheet. Playwright exposes PDF output only in Chromium.
+let printer: Browser | undefined;
+test.afterAll(async () => {
+  await printer?.close();
+  printer = undefined;
+});
+
+async function renderPdf(page: Page, options: Parameters<Page["pdf"]>[0]) {
+  if (page.context().browser()?.browserType().name() === "chromium") return page.pdf(options);
+  printer ??= await chromium.launch();
+  const printPage = await printer.newPage({
+    storageState: await page.context().storageState(),
+    ignoreHTTPSErrors: page.url().startsWith("https://127.0.0.1:"),
+  });
+  try {
+    if (page.url() === "about:blank") await printPage.setContent(await page.content());
+    else {
+      await printPage.goto(page.url(), { waitUntil: "networkidle" });
+      expect(printPage.url()).toBe(page.url());
+    }
+    await printPage.emulateMedia({ media: "print" });
+    return await printPage.pdf(options);
+  } finally {
+    await printPage.close();
+  }
+}
 test.describe.configure({ mode: "serial" });
 
 const WIDTHS = [360, 768, 1280] as const;
@@ -22,14 +47,15 @@ async function printPdf(page: Page, path: string, ranges?: string) {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
   await page.emulateMedia({ media: "print" });
-  return page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true, ...(ranges ? { pageRanges: ranges } : {}) });
+  return renderPdf(page, { format: "A4", printBackground: true, preferCSSPageSize: true, ...(ranges ? { pageRanges: ranges } : {}) });
 }
 
 /** Heuristic for a blank page: a one-page PDF with real content is clearly bigger than the same PDF of an empty page. */
 async function blankSize(page: Page) {
+  await page.goto("about:blank");
   await page.setContent("<html><body></body></html>");
   await page.emulateMedia({ media: "print" });
-  return (await page.pdf({ format: "A4" })).length;
+  return (await renderPdf(page, { format: "A4" })).length;
 }
 
 async function noBlankPages(page: Page, path: string, count: number, floor: number) {

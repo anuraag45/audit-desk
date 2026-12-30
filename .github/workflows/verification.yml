@@ -28,6 +28,6 @@ jobs:
       - run: npm run build
       - name: Install Linux browser dependencies
         timeout-minutes: 6
-        run: npx playwright install-deps "${{ matrix.browser }}"
-      - run: npx playwright install "${{ matrix.browser }}"
+        run: npx playwright install-deps chromium "${{ matrix.browser }}"
+      - run: npx playwright install chromium "${{ matrix.browser }}"
       - run: npm run test:e2e
