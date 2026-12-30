@@ -229,7 +229,7 @@ Built: Overview "Public report views (estimates)" group; follow-ups sidebar badg
 
 Results: typecheck and lint clean; `npm test` 66 files, 855 passed, 1 skipped; build compiled; Chromium e2e 109 passed, 1 flaky failure (fixed, rerun of that file 9 passed twice), 4 skipped by design; Firefox and WebKit not run (cannot launch); `qa:report` Chromium OK; Lighthouse mobile and desktop 100 / 100 on 9 fresh-Chrome runs after the font change (details in `docs/lighthouse.md`).
 
-Tasks 2.13, 2.16, 2.17 and 2.20 ticked. **2.19 stays open** (Firefox, WebKit, fake Gemini in e2e). Phase 2 content head commit: PHASE2_HEAD_PLACEHOLDER.
+Tasks 2.13, 2.16, 2.17 and 2.20 ticked. **2.19 stays open** (Firefox, WebKit, fake Gemini in e2e). Phase 2 content head commit: `0da99a9` (the commit before this tracker edit; the branch head is the next commit).
 
 Remaining gaps: Firefox and WebKit runs, live Gemini call, per-section regenerate, lead bulk routes, import override for suppressed rows, real devices and screen readers, Vercel (not localhost) Lighthouse numbers.
 
