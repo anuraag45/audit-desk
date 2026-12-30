@@ -16,6 +16,16 @@ export const LeadsIcon = () => (
     <path d="M4 5h16v14H4zM4 9h16M8 14h5" />
   </svg>
 );
+export const ProspectsIcon = () => (
+  <svg {...base}>
+    <path d="M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-2a5 5 0 015-5h6a5 5 0 015 5v2" />
+  </svg>
+);
+export const FollowUpsIcon = () => (
+  <svg {...base}>
+    <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3" />
+  </svg>
+);
 export const MenuIcon = () => (
   <svg {...base}>
     <path d="M4 6h16M4 12h16M4 18h16" />
