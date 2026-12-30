@@ -118,7 +118,10 @@ test("template draft: generate, edit, save, copy, approve, mark contacted", asyn
   // mark contacted: needs the "I sent this myself" box, then lands on the prospect with the timeline entry
   const mark = page.getByRole("button", { name: "Mark contacted" });
   await expect(mark).toBeDisabled();
-  await page.getByLabel("I sent this message myself").check();
+  const sent = page.getByLabel("I sent this message myself");
+  await sent.press("Space");
+  await expect(sent).toBeChecked();
+  await expect(mark).toBeEnabled();
   await mark.click();
   await page.waitForURL(/\/dashboard\/prospects\/[a-f0-9]{24}$/);
   await expect(page.getByRole("heading", { name: "FIXTURE Clinic 21" })).toBeVisible();
