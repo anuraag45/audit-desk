@@ -40,22 +40,30 @@ test("without a postal address the composer explains what is missing and cannot 
   await expectNoAxeViolations(page);
 });
 
-// Firefox and WebKit do not expose Chromium's clipboard-read permission.
-async function readCopy(page: Page, browserName: string) {
-  if (browserName === "chromium") return page.evaluate(() => navigator.clipboard.readText());
-  const target = await page.evaluateHandle(() => {
-    const field = document.createElement("textarea");
-    document.body.append(field);
-    field.focus();
-    return field;
-  });
-  try {
-    await page.keyboard.press("ControlOrMeta+v");
-    await expect.poll(() => target.evaluate((field) => field.value)).not.toBe("");
-    return await target.evaluate((field) => field.value);
-  } finally {
-    await target.evaluate((field) => field.remove());
+// Observe a completed native write in engines without a clipboard-read permission.
+async function copyAndRead(page: Page, browserName: string, label: string) {
+  if (browserName !== "chromium") {
+    await page.evaluate(() => {
+      const clipboard = navigator.clipboard;
+      const write = clipboard.writeText.bind(clipboard);
+      Object.defineProperty(clipboard, "writeText", {
+        configurable: true,
+        async value(text: string) {
+          await write(text);
+          document.documentElement.dataset.copied = text;
+          Reflect.deleteProperty(clipboard, "writeText");
+        },
+      });
+    });
   }
+  await page.getByRole("button", { name: label }).click();
+  if (browserName === "chromium") return page.evaluate(() => navigator.clipboard.readText());
+  await page.waitForFunction(() => document.documentElement.dataset.copied !== undefined);
+  return page.evaluate(() => {
+    const text = document.documentElement.dataset.copied;
+    delete document.documentElement.dataset.copied;
+    return text;
+  });
 }
 
 test("template draft: generate, edit, save, copy, approve, mark contacted", async ({ page, request, baseURL, context, browserName }) => {
@@ -94,10 +102,8 @@ test("template draft: generate, edit, save, copy, approve, mark contacted", asyn
   // approve is locked until the review box is ticked
   const approve = page.getByRole("button", { name: "Approve and open in mail app" });
   await expect(approve).toBeDisabled();
-  await page.getByRole("button", { name: "Copy all" }).click();
-  expect(await readCopy(page, browserName)).toContain("Subject: ");
-  await page.getByRole("button", { name: "Copy subject" }).click();
-  expect(await readCopy(page, browserName)).toContain("FIXTURE Clinic 21");
+  expect(await copyAndRead(page, browserName, "Copy all")).toContain("Subject: ");
+  expect(await copyAndRead(page, browserName, "Copy subject")).toContain("FIXTURE Clinic 21");
 
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.getByText(/Saved\. Status: draft/)).toBeVisible();
