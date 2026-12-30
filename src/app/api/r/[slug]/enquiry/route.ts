@@ -4,6 +4,7 @@ import { connectDb } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { enquirySchema, slugSchema } from "@/lib/schemas";
 import { logActivity } from "@/lib/activity";
+import { isPubliclyVisible } from "@/lib/share";
 import { Audit } from "@/models/Audit";
 import { Lead } from "@/models/Lead";
 
@@ -22,8 +23,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   ]);
   if (!byIp.allowed || !bySlug.allowed) return tooMany(Math.max(byIp.retryAfterSec, bySlug.retryAfterSec));
 
-  const audit = await Audit.findOne({ slug: slug.data }).select("_id").lean();
-  if (!audit) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const audit = await Audit.findOne({ slug: slug.data }).select("_id share").lean();
+  if (!audit || !isPubliclyVisible(audit.share)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const lead = await Lead.create({ auditId: audit._id, contactName: body.data.contactName, email: body.data.email, checkIds: body.data.checkIds });
   await logActivity({ action: "lead.created", targetType: "lead", targetId: String(lead._id), summary: "New enquiry from a public report" });

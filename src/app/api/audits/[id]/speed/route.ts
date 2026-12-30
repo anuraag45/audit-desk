@@ -3,7 +3,9 @@ import { requireSession, tooMany } from "@/lib/api";
 import { checkSpeed } from "@/lib/checks/speed";
 import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
+import { recordApiEvent } from "@/lib/api-events";
 import { fetchPsi, extractStoredPsi } from "@/lib/psi";
+import { performanceScore } from "@/lib/speed-score";
 import { rateLimit } from "@/lib/rate-limit";
 import { objectIdSchema } from "@/lib/schemas";
 import { Audit } from "@/models/Audit";
@@ -34,9 +36,26 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const stored = psi.ok ? extractStoredPsi(psi.json) : null;
   const speedState = psi.ok && check.status !== "unknown" ? "done" : "failed";
 
+  const speedScore = psi.ok ? performanceScore(psi.json) : undefined;
+  const apiKey = getEnv().PAGESPEED_API_KEY;
+  await recordApiEvent({ provider: "pagespeed", ok: speedState === "done", reason: speedState === "done" ? "" : psi.ok ? "unreadable result" : psi.reason, secrets: [apiKey] });
+
+  // Counts are recomputed here because updateOne skips the model's save hook.
+  const checksNow = audit.checks.map((c: { id: string; status: string }) => (c.id === "speed" ? check : c));
+  const count = (st: string) => checksNow.filter((c: { status: string }) => c.status === st).length;
   await Audit.updateOne(
     { _id: audit._id },
-    { $set: { "checks.$[c]": check, speedState, ...(stored ? { psi: stored } : {}) } },
+    {
+      $set: {
+        "checks.$[c]": check,
+        speedState,
+        passCount: count("pass"),
+        failCount: count("fail"),
+        unknownCount: count("unknown"),
+        ...(speedScore !== undefined ? { speedScore } : {}),
+        ...(stored ? { psi: stored } : {}),
+      },
+    },
     { arrayFilters: [{ "c.id": "speed" }] },
   );
   return NextResponse.json({ speedState, check });

@@ -3,6 +3,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { connectDb } from "@/lib/db";
 import { parseImageDataUrl } from "@/lib/report/xray";
 import { slugSchema } from "@/lib/schemas";
+import { isPubliclyVisible } from "@/lib/share";
 import { Audit } from "@/models/Audit";
 
 // GET /r/[slug]/screenshot?kind=full|final
@@ -20,9 +21,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const limit = await rateLimit(`screenshot:ip:${clientIp(req)}`, 30, 60);
   if (!limit.allowed) return tooMany(limit.retryAfterSec);
   const field = kind === "final" ? "psi.finalScreenshot" : "psi.fullPageScreenshot.screenshot.data";
-  const audit = (await Audit.findOne({ slug: slug.data }).select(field).lean()) as {
+  const audit = (await Audit.findOne({ slug: slug.data }).select(`${field} share`).lean()) as {
+    share?: Parameters<typeof isPubliclyVisible>[0];
     psi?: { finalScreenshot?: unknown; fullPageScreenshot?: { screenshot?: { data?: unknown } } } | null;
   } | null;
+  if (audit && !isPubliclyVisible(audit.share)) return notFound();
   const data = kind === "final" ? audit?.psi?.finalScreenshot : audit?.psi?.fullPageScreenshot?.screenshot?.data;
   const image = parseImageDataUrl(data);
   if (!image) return notFound();

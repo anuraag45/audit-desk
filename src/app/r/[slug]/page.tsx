@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDb } from "@/lib/db";
 import { slugSchema } from "@/lib/schemas";
 import { JS_CAVEAT } from "@/lib/checks/types";
+import { isPubliclyVisible } from "@/lib/share";
 import { Audit } from "@/models/Audit";
 import JourneyPath from "@/components/report/journey-path";
 import XrayViewer, { type ListItem } from "@/components/report/xray-viewer";
@@ -42,9 +43,9 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
     { $match: { slug: slug.data } },
     { $limit: 1 },
     { $addFields: { hasFullShot: isImage("$psi.fullPageScreenshot.screenshot.data"), hasFinalShot: isImage("$psi.finalScreenshot") } },
-    { $project: { "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0 } },
+    { $project: { privateNotes: 0, "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0 } },
   ]);
-  if (!audit) notFound();
+  if (!audit || !isPubliclyVisible(audit.share)) notFound(); // disabled, revoked and expired look like an unknown link
 
   const checks = (audit.checks ?? []) as Check[];
   const ai = audit.aiCrawlers as AiInfo;

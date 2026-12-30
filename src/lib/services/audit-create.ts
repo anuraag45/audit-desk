@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { tooMany } from "@/lib/api";
+import { logActivity } from "@/lib/activity";
+import { runAuditWithEvents, type AuditEvent } from "@/lib/audit-runner";
+import { rateLimit } from "@/lib/rate-limit";
+import { Audit } from "@/models/Audit";
+
+type Input = { url: string; businessName: string; vertical: string };
+type Lineage = { previousAuditId?: unknown; rootAuditId?: unknown };
+
+// Shared by create and re-run: rate limit, run the real checks, save, answer as JSON (201) or as an
+// NDJSON stream when the client asks for it. The stream's `done` event is unchanged.
+export async function createAuditResponse(req: Request, userId: string, input: Input, lineage: Lineage): Promise<Response> {
+  // Each audit makes 3 outbound requests, so cap per user: 20 per hour.
+  const limit = await rateLimit(`audit:user:${userId}`, 20, 3600);
+  if (!limit.allowed) return tooMany(limit.retryAfterSec);
+
+  const save = async (emit: (e: AuditEvent) => void) => {
+    const result = await runAuditWithEvents(input.url, emit);
+    const created = await Audit.create({
+      ...input,
+      ...lineage,
+      finalUrl: result.finalUrl,
+      checks: result.checks,
+      aiCrawlers: result.aiCrawlers,
+      speedState: "pending",
+      status: "complete",
+    });
+    await logActivity({ action: "audit.created", targetType: "audit", targetId: String(created._id), summary: `Audit created for ${created.businessName}` });
+    return created;
+  };
+
+  // Streaming mode: one JSON event per line, written as each real fetch/check starts and ends.
+  if (req.headers.get("accept")?.includes("application/x-ndjson")) {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        let open = true;
+        const send = (e: object) => {
+          if (!open) return;
+          try {
+            controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
+          } catch {
+            open = false; // client went away; the audit is still saved
+          }
+        };
+        try {
+          const audit = await save(send);
+          send({ type: "done", id: String(audit._id), slug: audit.slug });
+        } catch (err) {
+          console.error("POST /api/audits (stream) failed", err);
+          send({ type: "error", message: "Could not create the audit." });
+        }
+        if (open) controller.close();
+      },
+    });
+    return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store, no-transform" } });
+  }
+
+  const audit = await save(() => {});
+  return NextResponse.json({ id: String(audit._id), slug: audit.slug }, { status: 201 });
+}

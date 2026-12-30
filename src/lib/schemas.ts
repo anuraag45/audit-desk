@@ -18,6 +18,8 @@ export const createAuditSchema = z.object({
   url: urlSchema,
   businessName: z.string().trim().min(1).max(120),
   vertical: z.enum(VERTICALS).default("dental"),
+  // Owner confirmed "Audit anyway" after a duplicate warning.
+  allowDuplicate: z.boolean().optional(),
 });
 
 // Mongo ObjectId as 24 hex chars. mongoose.isValidObjectId also accepts any 12-char string, so use a regex.
@@ -52,3 +54,43 @@ export const leadPatchSchema = z
   })
   .strict()
   .refine((v) => v.status !== undefined || v.notes !== undefined, { message: "Nothing to update" });
+
+// ---- audits list and actions (phase 1) ----
+const oneOf = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values).optional().catch(undefined);
+
+// Invalid filter values fall back to "not set" so a stale bookmark never produces an error page.
+export const AUDIT_SORTS = ["createdAt", "businessName", "speedScore", "failCount"] as const;
+export const auditListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(10000).catch(1).default(1),
+  pageSize: z.coerce.number().int().catch(20).transform((n) => ([10, 20, 50].includes(n) ? n : 20)).default(20),
+  q: z.string().trim().max(100).catch("").default(""),
+  status: oneOf(["pending", "complete", "failed"] as const),
+  speed: oneOf(["pending", "done", "failed"] as const),
+  type: oneOf(VERTICALS),
+  from: z.string().max(10).optional(),
+  to: z.string().max(10).optional(),
+  sort: z.enum(AUDIT_SORTS).catch("createdAt").default("createdAt"),
+  order: z.enum(["asc", "desc"]).catch("desc").default("desc"),
+  archived: z.enum(["active", "archived", "all"]).catch("active").default("active"),
+});
+export type AuditListQuery = z.infer<typeof auditListQuerySchema>;
+
+export const auditPatchSchema = z
+  .object({
+    businessName: z.string().trim().min(1).max(120).optional(),
+    vertical: z.enum(VERTICALS).optional(),
+    privateNotes: z.string().max(5000).optional(),
+    archived: z.boolean().optional(),
+    alsoRevoke: z.boolean().optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, { message: "Nothing to update" })
+  .refine((v) => v.alsoRevoke === undefined || v.archived === true, { message: "alsoRevoke only applies when archiving" });
+
+export const auditDeleteSchema = z.object({ confirmName: z.string().max(200) }).strict();
+
+export const auditBulkSchema = z
+  .object({ action: z.enum(["archive", "restore"]), ids: z.array(objectIdSchema).min(1).max(50), alsoRevoke: z.boolean().optional() })
+  .strict();
+
+export const duplicateQuerySchema = z.object({ url: z.string().trim().min(1).max(2048) });

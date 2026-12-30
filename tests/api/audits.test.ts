@@ -206,8 +206,8 @@ describe("POST /api/audits", () => {
   });
 
   it("429 after 20 audits in an hour", async () => {
-    for (let i = 0; i < 20; i++) expect((await createAudit(post(valid))).status).toBe(201);
-    const res = await createAudit(post(valid));
+    for (let i = 0; i < 20; i++) expect((await createAudit(post({ ...valid, allowDuplicate: true }))).status).toBe(201);
+    const res = await createAudit(post({ ...valid, allowDuplicate: true }));
     expect(res.status).toBe(429);
     expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
   });
