@@ -15,6 +15,7 @@ import { buildFixOptions } from "@/lib/report/fix-plan";
 import SpeedRefresh from "./speed-refresh";
 import { BrandFooter, BrandHeader } from "@/components/report/branding";
 import { readAgency } from "@/lib/settings-store";
+import { trackReportView } from "@/lib/analytics/track";
 
 // Public, unguessable link: keep it out of search results (the X-Robots-Tag header is set in next.config.ts).
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
   ]);
   if (!audit || !isPubliclyVisible(audit.share)) notFound(); // disabled, revoked and expired look like an unknown link
 
+  await trackReportView(String(audit._id)); // best effort, after the response; never throws
   const brand = await readAgency().catch(() => null); // branding must never break a report
   const checks = (audit.checks ?? []) as Check[];
   const ai = audit.aiCrawlers as AiInfo;
