@@ -165,3 +165,33 @@ Run with `npx tsx scripts/crawl-real-run.ts woodlanddentalcarefl.com`: one site 
 - No duplicate titles, descriptions or h1 among the 3 pages.
 - The crawler picked `/offers/...` pages first because they come first in the document, so 3 pages is not a representative sample of the site. That is a property of the page limit, not a defect.
 - Not verified on real sites: comparison, competitors and the public before and after page (they need two audits of one site or a second site; fixtures only, see tests).
+
+## Phase 3 closing run, December 30 UTC (real app pipeline, isolated database)
+
+Run with `node scripts/regression-run.mjs http://127.0.0.1:3150` against `npx tsx scripts/e2e-server.ts 3150 27600`: the production build (`next start`) with a throwaway in-memory MongoDB and the FIXTURE login. The production database was not used. Per site the script made one `POST /api/audits` (home page, robots.txt, sitemap, through the SSRF-safe fetcher) and one `POST /api/audits/:id/extended` (home page and its `http://` form), 3 s apart. That is 5 requests per site plus redirect hops (DeLand redirects to `www.`). Nothing was submitted, no form was touched, no other page was fetched. Raw output: `docs/clinic-live/phase3-<host>.json`.
+
+**PageSpeed was not called.** No `PAGESPEED_API_KEY` is available in this environment and the fixture server blanks it on purpose. Speed, Lighthouse accessibility, contrast, tap targets and all `perf.*` checks are therefore `unknown`, and the speed state stays `pending`. No speed figure is claimed for this run. The only real speed figures remain the single production run at the top of this page.
+
+| Check | DeLand Smiles | Woodland Dental | Batten Dental |
+|---|---|---|---|
+| Legacy checks | meta, crawl, schema, contact pass; speed unknown | meta **fail** (39 chars); crawl, schema, contact pass; speed unknown | meta, crawl, schema, contact pass; speed unknown |
+| Audit Desk score, coverage | 93, 59% | 92, 63% | 92, 60% |
+| `seo.h1` | **fail (high)** | pass | pass |
+| Warnings | `mobile.responsive_images` (6 of 21) | `seo.internal_links` (1 of 51) | `seo.heading_order`, `seo.social_tags` (no og:image), `seo.internal_links` (3 of 36) |
+| Unknown | 16 checks | 15 checks | 16 checks |
+| Audit time (3 fetches), extended time | 590 ms, 77 ms | 233 ms, 194 ms | 627 ms, 158 ms |
+
+### Comparison with earlier runs
+
+- Legacy checks: identical to the phase 1 production run (`docs/clinic-live/<host>.json`) for meta, crawl, schema and contact. Speed differs only because no PageSpeed call was made (production run: fail on all three).
+- Extended checks: every one of the 38 statuses per site is identical to the December 30 extended run (`docs/clinic-live/extended-<host>.json`). No new failure, no check changed state.
+- Score: 93, 92, 92 here against 87, 87, 86 before. The rise is not an improvement of the sites. The earlier run scored the stored legacy speed `fail`; here speed is `unknown` and is left out of the score, and coverage drops by 2 to 3 points to show it. Scores with different coverage are not comparable.
+- Performance of the app: audit times 590, 233 and 627 ms against 375, 272 and 578 ms in the phase 1 local run of December 29. The difference is within normal network variation for one sample each; the phase 3 code adds no requests to the standard audit. The extended run adds 77 to 194 ms and 2 requests per site.
+
+### Failures, false positives, unknowns, limits
+
+- Failures: Woodland meta description (39 characters, confirmed by curl earlier) and DeLand `seo.h1` (headlines are `<h2 class="h1">`, confirmed by curl earlier). Neither is a false positive about the markup.
+- False positives: none new. The earlier booking-link finding for DeLand and Batten (link text "request an appointment" pointing to a contact page) still applies to the legacy contact check, which was not changed.
+- Unknowns: speed and all PageSpeed-based checks (no key), `config.tls_expiry` (by design), and `business.*` or `tech.*` items not seen in the server HTML. Unknown does not mean absent.
+- Limits: one sample per site, home page only, no JavaScript execution, no 3-page crawl in this run (a 3-page crawl was run once on Woodland, see the limited crawl section above), no mobile or desktop PageSpeed. Task 3.22 therefore stays open for the PageSpeed part.
+- `scripts/clinics.mjs` was not used: it calls `/speed` for each site and asserts `done`, which needs a PageSpeed key and extra requests.
