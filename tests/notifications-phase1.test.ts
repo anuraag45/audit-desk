@@ -150,7 +150,7 @@ describe("hooks", () => {
     try {
       const a = await Audit.create({ url: "http://a.test/", businessName: "Draft Dental", checks: [{ id: "meta", status: "fail", evidence: "e", recommendation: "r", service: "seo" }] });
       const lead = await Lead.create({ auditId: a._id, contactName: "Dr", email: "d@example.com", checkIds: [] });
-      for (let i = 0; i < 2; i++) expect((await draft(new Request("http://x", { method: "POST" }), { params: Promise.resolve({ id: String(lead._id) }) })).status).toBe(502);
+      for (let i = 0; i < 2; i++) expect((await draft(new Request("http://x", { method: "POST", headers: { "sec-fetch-site": "same-origin" } }), { params: Promise.resolve({ id: String(lead._id) }) })).status).toBe(502);
       expect(await Notification.countDocuments({ type: "gemini_failed" })).toBe(1);
       expect(await ApiEvent.countDocuments({ provider: "gemini", ok: false })).toBe(2);
       expect(JSON.stringify(await Notification.find({}).lean())).not.toContain(key);

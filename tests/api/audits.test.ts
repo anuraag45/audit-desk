@@ -90,7 +90,7 @@ afterEach(async () => {
 });
 
 const post = (body: unknown) =>
-  new Request("http://localhost/api/audits", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  new Request("http://localhost/api/audits", { method: "POST", headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" }, body: JSON.stringify(body) });
 const valid = { url: "http://site.test/", businessName: "Bright Smile" };
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 
@@ -224,7 +224,7 @@ describe("GET /api/audits/[id]", () => {
   });
   it("returns the audit; psi blob only with ?psi=1", async () => {
     const { id } = await (await createAudit(post(valid))).json();
-    await runSpeed(new Request("http://x", { method: "POST" }), ctx(id));
+    await runSpeed(new Request("http://x", { method: "POST", headers: { "sec-fetch-site": "same-origin" } }), ctx(id));
     const plain = await (await getAudit(new Request("http://x/api/audits/" + id), ctx(id))).json();
     expect(plain.businessName).toBe("Bright Smile");
     expect(plain.psi).toBeUndefined();
@@ -234,7 +234,7 @@ describe("GET /api/audits/[id]", () => {
 });
 
 describe("POST /api/audits/[id]/speed", () => {
-  const run = (id: string) => runSpeed(new Request("http://x", { method: "POST" }), ctx(id));
+  const run = (id: string) => runSpeed(new Request("http://x", { method: "POST", headers: { "sec-fetch-site": "same-origin" } }), ctx(id));
 
   it("401 without a session", async () => {
     authedAs(undefined);

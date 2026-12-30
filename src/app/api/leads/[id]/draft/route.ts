@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireSession, tooMany } from "@/lib/api";
+import { requireSameOrigin, requireSession, tooMany } from "@/lib/api";
 import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { recordApiEvent } from "@/lib/api-events";
@@ -13,9 +13,11 @@ import { Lead } from "@/models/Lead";
 export const maxDuration = 60;
 
 // Returns DRAFT TEXT ONLY. Nothing is sent: a staff user reviews, edits and sends it themselves.
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { session, denied } = await requireSession();
   if (denied) return denied;
+  const forbidden = requireSameOrigin(req);
+  if (forbidden) return forbidden;
 
   const id = objectIdSchema.safeParse((await params).id);
   if (!id.success) return NextResponse.json({ error: "Invalid id" }, { status: 400 });

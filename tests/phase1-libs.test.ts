@@ -250,7 +250,7 @@ describe("speed failure notification", () => {
       String(input).includes("pagespeedonline") ? new Response(JSON.stringify({ error: { status: "RESOURCE_EXHAUSTED" } }), { status: 429 }) : realFetch(input, init)) as typeof fetch;
     try {
       const a = await Audit.create({ url: "http://b.test/", businessName: "Speed Dental", checks: [{ id: "speed", status: "unknown", evidence: "", recommendation: "", service: "speed" }] });
-      for (let i = 0; i < 2; i++) await runSpeed(new Request("http://x", { method: "POST" }), { params: Promise.resolve({ id: String(a._id) }) });
+      for (let i = 0; i < 2; i++) await runSpeed(new Request("http://x", { method: "POST", headers: { "sec-fetch-site": "same-origin" } }), { params: Promise.resolve({ id: String(a._id) }) });
       expect(await Notification.countDocuments({ type: "speed_failed" })).toBe(1);
       expect((await Audit.findById(a._id).lean())?.speedState).toBe("failed");
     } finally {

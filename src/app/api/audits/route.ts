@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/api";
+import { requireSameOrigin, requireSession } from "@/lib/api";
 import { getAgencyTimeZone } from "@/lib/agency";
 import { connectDb } from "@/lib/db";
 import { auditListQuerySchema, createAuditSchema } from "@/lib/schemas";
@@ -25,6 +25,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const { session, denied } = await requireSession();
   if (denied) return denied;
+  const forbidden = requireSameOrigin(req);
+  if (forbidden) return forbidden;
 
   const body = createAuditSchema.safeParse(await req.json().catch(() => null));
   if (!body.success) return NextResponse.json({ error: "Invalid input", issues: body.error.issues.map((i) => i.message) }, { status: 400 });

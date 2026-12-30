@@ -88,12 +88,12 @@ afterEach(async () => {
 });
 
 const post = (body: unknown) =>
-  new Request("http://localhost/api/audits", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  new Request("http://localhost/api/audits", { method: "POST", headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" }, body: JSON.stringify(body) });
 const valid = { url: "http://site.test/", businessName: "Bright Smile" };
 
 describe("POST /api/audits streaming (NDJSON)", () => {
   const stream = (body: unknown) =>
-    createAudit(new Request("http://localhost/api/audits", { method: "POST", headers: { "content-type": "application/json", accept: "application/x-ndjson" }, body: JSON.stringify(body) }));
+    createAudit(new Request("http://localhost/api/audits", { method: "POST", headers: { "content-type": "application/json", accept: "application/x-ndjson", "sec-fetch-site": "same-origin" }, body: JSON.stringify(body) }));
   const events = async (res: Response) =>
     (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>);
   const at = (ev: Record<string, unknown>[], type: string, key: string, state: string) => ev.findIndex((e) => e.type === type && (e.step ?? e.id) === key && e.state === state);

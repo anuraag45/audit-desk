@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireSession, tooMany } from "@/lib/api";
+import { requireSameOrigin, requireSession, tooMany } from "@/lib/api";
 import { checkSpeed } from "@/lib/checks/speed";
 import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
@@ -15,9 +15,11 @@ import { Audit } from "@/models/Audit";
 export const maxDuration = 60;
 
 // Runs PageSpeed Insights (mobile) for an existing audit and fills in the speed check.
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { session, denied } = await requireSession();
   if (denied) return denied;
+  const forbidden = requireSameOrigin(req);
+  if (forbidden) return forbidden;
 
   const id = objectIdSchema.safeParse((await params).id);
   if (!id.success) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
