@@ -60,6 +60,8 @@ test("archive, view archived, restore, bulk archive", async ({ page, request }) 
   await row.locator('button[aria-label^="Actions for"]').click();
   await page.click('button:has-text("Restore")');
   await expect(page.getByText("Restored 1 audit").first()).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
 
   await page.goto("/dashboard/audits");
   await page.locator("tbody input[type=checkbox]").nth(0).check();
