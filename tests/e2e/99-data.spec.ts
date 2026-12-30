@@ -128,9 +128,9 @@ test("outreach settings save the opt-out wording and window, and drafts use them
   expect(await (await request.get("/api/settings/outreach")).json()).toEqual({ optOutLine: "Reply NO MORE FIXTURE and I will stop writing to you.", recentContactDays: 7 });
   const agency = { name: "FIXTURE Agency", contactPerson: "Sam Fixture", email: "hello@fixture-agency.example.test", phone: "", whatsapp: "", website: "", address: "1 Fixture Street, Example City", signature: "", currency: "USD", timeZone: "UTC" };
   expect((await api(request, baseURL!, "PUT", "/api/settings/agency", agency)).status()).toBe(200);
-  const { id } = await findAudit(request, "FIXTURE Clinic 21");
+  const { id } = await findAudit(request, "FIXTURE Clinic 25");
   await page.goto(`/dashboard/outreach/new?auditId=${id}`);
-  await page.getByLabel("Recipient email").fill("dana@fixture-21.example.test");
+  await page.getByLabel("Recipient email").fill("sky@fixture-25.example.test");
   await page.getByRole("button", { name: "Generate draft" }).click();
   await expect(page.getByTestId("full-message")).toContainText("Reply NO MORE FIXTURE");
   for (const width of [360, 768, 1280]) {
