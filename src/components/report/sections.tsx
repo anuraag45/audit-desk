@@ -20,7 +20,7 @@ export function ReportCover({ m, tz }: { m: ReportModel; tz: string }) {
         <p className="text-lg font-extrabold">{m.cover.preparedBy || "Website audit"}</p>
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide">Website audit report</p>
-          <h1 className="mt-3 font-display text-5xl font-extrabold leading-tight">{m.cover.businessName}</h1>
+          <p className="mt-3 font-display text-5xl font-extrabold leading-tight">{m.cover.businessName}</p>
           <p className="mt-3 break-all text-xl">{m.cover.url}</p>
           <p className="mt-6 text-lg">{day(m.cover.dateIso, tz)}</p>
           {m.cover.introduction && <p className="mt-6 max-w-prose">{m.cover.introduction}</p>}
@@ -83,9 +83,9 @@ export function BusinessInfo({ m, tz }: { m: ReportModel; tz: string }) {
   );
 }
 
-function FindingCard({ f }: { f: Finding }) {
+function FindingCard({ f, compact = false }: { f: Finding; compact?: boolean }) {
   return (
-    <li className="avoid-break border-b-2 border-ink py-4">
+    <li className={cn("avoid-break border-b-2 border-ink", compact ? "py-2 print:py-1.5" : "py-4")}>
       <h3 className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-extrabold">
         {f.name}
         <Sev s={f.severity} />
@@ -94,13 +94,13 @@ function FindingCard({ f }: { f: Finding }) {
         {CATEGORY_LABEL[f.category]} &middot; {f.service}
       </p>
       <p className="mt-2">{f.evidence}</p>
-      {f.severityReason && <p className="mt-1 text-sm text-ink-soft">Why this severity: {f.severityReason}</p>}
+      {!compact && f.severityReason && <p className="mt-1 text-sm text-ink-soft">Why this severity: {f.severityReason}</p>}
       {f.recommendation && <p className="mt-2">Suggestion: {f.recommendation}</p>}
     </li>
   );
 }
 
-export function KeyFindings({ m }: { m: ReportModel }) {
+export function KeyFindings({ m, compact = false }: { m: ReportModel; compact?: boolean }) {
   if (m.keyFindings.length === 0) return null;
   return (
     <section aria-labelledby="key-h" className="mt-10 max-w-3xl" data-testid="key-findings">
@@ -108,7 +108,7 @@ export function KeyFindings({ m }: { m: ReportModel }) {
         Key findings
       </h2>
       <p className="mt-1 text-sm text-ink-soft">The most important verified problems, ordered by severity, then by service.</p>
-      <ol className="mt-3 list-none border-t-2 border-ink p-0">{m.keyFindings.map((f) => <FindingCard key={f.id} f={f} />)}</ol>
+      <ol className="mt-3 list-none border-t-2 border-ink p-0">{m.keyFindings.map((f) => <FindingCard key={f.id} f={f} compact={compact} />)}</ol>
     </section>
   );
 }

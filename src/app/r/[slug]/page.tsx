@@ -94,7 +94,7 @@ async function Report({ params, searchParams }: { params: Promise<{ slug: string
           <p className="mt-1 break-all text-ink-soft">{audit.finalUrl || audit.url}</p>
         </header>
         <ExecutiveSummary m={model} />
-        <KeyFindings m={model} />
+        <KeyFindings m={model} compact />
         <NextSteps m={model} />
         <Contacts m={model} />
         <p className="no-print mt-8 flex flex-wrap items-center gap-4">

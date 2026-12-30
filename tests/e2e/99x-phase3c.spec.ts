@@ -10,7 +10,6 @@ const CRON_SECRET = "e2e-cron-secret-0123456789"; // set by scripts/e2e-server.t
 let later = "";
 let publicPath = "";
 let compareLink = "";
-let leadIds: string[] = [];
 
 const api = (request: APIRequestContext, baseURL: string, method: string, path: string, data?: object) =>
   request.fetch(path, { method, headers: { origin: new URL(baseURL).origin, "content-type": "application/json" }, data });
@@ -66,16 +65,21 @@ test.beforeAll(async ({ request, baseURL }) => {
   const res = await request.get("/api/audits?q=FIXTURE%20History%20Dental");
   const items = (await res.json()).items as { id: string; createdAt: string }[];
   later = [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt))[1].id;
+  // 30-audits revokes the public link of this audit, so make a fresh working one (regenerate gives a new address; the old one stays dead).
+  const regen = await api(request, baseURL!, "POST", `/api/audits/${later}/share`, { action: "regenerate" });
+  expect(regen.status()).toBe(200);
   const detail = await (await request.get(`/api/audits/${later}`)).json();
   publicPath = `/r/${detail.slug}`;
+  expect((await request.get(publicPath)).status(), "regenerated public report is reachable").toBe(200);
   // Agency contacts and CTA for the report (set through the app's own settings API).
   expect((await api(request, baseURL!, "PUT", "/api/settings/agency", { name: "FIXTURE Agency", contactPerson: "Pat Fixture", email: "hello@agency.example.test", phone: "+1 555 0100", whatsapp: "", website: "https://agency.example.test", address: "", signature: "", currency: "USD", timeZone: "UTC" })).status()).toBe(200);
   expect((await api(request, baseURL!, "PUT", "/api/settings/branding", { primaryColor: "", secondaryColor: "", displayName: "FIXTURE Agency", contactLines: ["Open Monday to Friday"], footer: "", introduction: "Thank you for your time.", ctaLabel: "Book a call", ctaUrl: "https://agency.example.test/book" })).status()).toBe(200);
-  // Deal values in three currencies on the fixture leads (statuses: new, new, contacted, won, lost).
-  const leads = await (await request.get("/api/leads?q=FIXTURE%20Person")).json();
-  leadIds = (leads.leads as { id: string; contactName: string }[]).sort((a, b) => a.contactName.localeCompare(b.contactName)).map((l) => l.id);
-  const set = [[2000, "USD"], [900, "EUR"], [750, "GBP"], [3000, "USD"], [500, "EUR"]] as const; // person 4 is won, 5 is lost
-  for (const [i, [v, c]] of set.entries()) expect((await api(request, baseURL!, "PATCH", `/api/leads/${leadIds[i]}`, { dealValue: v, currency: c })).status(), `lead ${i}`).toBe(200);
+  // Deal values in three currencies on leads this spec creates (earlier specs may have changed or removed the seeded ones).
+  const set = [["won", 2000, "USD"], ["won", 3000, "USD"], ["lost", 500, "EUR"], ["contacted", 750, "GBP"], ["negotiation", 900, "EUR"], ["qualified", 1200, "USD"]] as const;
+  for (const [i, [status, dealValue, currency]] of set.entries()) {
+    const r = await api(request, baseURL!, "POST", "/api/leads", { businessName: `FIXTURE Money ${i + 1}`, contactName: `Money ${i + 1}`, email: `money${i + 1}@fixture.example.test`, status, dealValue, currency, auditId: later });
+    expect(r.status(), `lead ${i}`).toBe(201);
+  }
 });
 
 test("public report: new sections, server rendered without JavaScript, no private data, noindex", async ({ browser, baseURL }) => {
@@ -258,13 +262,20 @@ for (const w of WIDTHS) {
 test("analytics: real fixture numbers, currencies never combined, empty state shows No data", async ({ page }) => {
   await page.goto("/dashboard/analytics?range=all");
   await expect(page.getByRole("heading", { name: "Analytics", level: 1 })).toBeVisible();
+  // Expected figures are computed here from the leads API, not from the page's own code.
+  const leads = (await (await page.request.get("/api/leads?limit=100&hasValue=yes&archived=active")).json()).leads as { status: string; dealValue: number | null; currency: string }[];
+  const fmt = (n: number, c: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
+  const sum = (status: string, cur: string) => leads.filter((l) => l.status === status && l.currency === cur && l.dealValue).reduce((a, l) => a + (l.dealValue ?? 0), 0);
   const closed = page.getByTestId("closed-table");
-  await expect(closed.locator("tbody tr")).toHaveCount(2); // USD has the won deal, EUR only a lost one
-  const usd = closed.getByRole("row", { name: /^USD/ });
-  const eur = closed.getByRole("row", { name: /^EUR/ });
-  await expect(usd).toContainText("$3,000"); // the won lead, in USD, as its own average too
-  await expect(eur).toContainText("No data"); // no won EUR deal: no average, and the USD deal is not borrowed
-  await expect(eur).not.toContainText("3,000");
+  const currencies = [...new Set(leads.filter((l) => (l.status === "won" || l.status === "lost") && l.dealValue && l.currency).map((l) => l.currency))];
+  expect(currencies).toEqual(expect.arrayContaining(["USD", "EUR"]));
+  await expect(closed.locator("tbody tr")).toHaveCount(currencies.length); // one row per currency, no combined row
+  for (const c of currencies) {
+    const row = closed.getByRole("row", { name: new RegExp(`^${c}`) });
+    await expect(row).toContainText(fmt(sum("won", c), c));
+    if (sum("won", c) === 0) await expect(row).toContainText("No data"); // no won deal in this currency: no average is borrowed from another
+  }
+  expect(sum("won", "USD")).toBeGreaterThanOrEqual(5000);
   const est = page.getByTestId("estimated-table");
   for (const c of ["EUR", "GBP", "USD"]) await expect(est.getByRole("rowheader", { name: c })).toBeVisible();
   const text = await page.locator("main").innerText();
