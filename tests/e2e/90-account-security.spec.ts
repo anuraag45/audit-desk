@@ -51,7 +51,7 @@ test("password change without JavaScript: clean URL, other sessions signed out, 
   const r = await c3.newPage();
   await login(r, { email: SECURITY_EMAIL });
   await q.click('button:has-text("Log out other sessions")');
-  await expect(q.getByText("Every other session was signed out")).toBeVisible();
+  await expect(q.getByText("Done: Every other session was signed out.", { exact: true })).toBeVisible();
   expect((await r.request.get("/api/audits")).status()).toBe(401);
   expect((await q.request.get("/api/audits")).status()).toBe(200);
   await c2.close();
