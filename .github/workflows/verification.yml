@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: openssl pkcs12 -in tests/fetcher/fixtures/t.p12 -nokeys -clcerts -passin pass:testpass | openssl x509 -out tests/fetcher/fixtures/cert.pem
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps
