@@ -19,8 +19,8 @@ export async function auditsForUrl(url: string): Promise<Match[]> {
   const host = new URL(n).hostname;
   const fields = "businessName createdAt status slug archivedAt rootAuditId url normalizedUrl";
   const [current, legacy] = await Promise.all([
-    Audit.find({ normalizedUrl: n }).select(fields).sort({ createdAt: 1 }).limit(100).lean(),
-    Audit.find({ normalizedUrl: { $exists: false }, url: new RegExp(`^https?://(www\\.)?${escapeRegex(host)}([:/?#]|$)`, "i") })
+    Audit.find({ normalizedUrl: n, competitorOf: { $exists: false } }).select(fields).sort({ createdAt: 1 }).limit(100).lean(),
+    Audit.find({ normalizedUrl: { $exists: false }, competitorOf: { $exists: false }, url: new RegExp(`^https?://(www\\.)?${escapeRegex(host)}([:/?#]|$)`, "i") })
       .select(fields)
       .sort({ createdAt: 1 })
       .limit(100)

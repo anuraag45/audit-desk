@@ -15,7 +15,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const isActive = (item: NavItem, pathname: string) =>
   item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-const SEGMENT_LABELS: Record<string, string> = { leads: "Leads", audits: "Audits", prospects: "Prospects", "follow-ups": "Follow-ups", templates: "Templates", suppression: "Do-not-contact list", new: "New audit",
+const SEGMENT_LABELS: Record<string, string> = { leads: "Leads", audits: "Audits", prospects: "Prospects", "follow-ups": "Follow-ups", templates: "Templates", suppression: "Do-not-contact list", new: "New audit", pages: "Pages", competitors: "Competitors", compare: "Compare audits",
   settings: "Settings",
   account: "Account",
   agency: "Agency",

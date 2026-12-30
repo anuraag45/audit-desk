@@ -6,7 +6,7 @@ import { readExtended } from "@/lib/audit-v2/types";
 import { shareLabel, type ShareLabel } from "@/lib/share";
 import { Audit } from "@/models/Audit";
 
-type Doc = {
+export type Doc = {
   _id: Types.ObjectId;
   slug: string;
   businessName: string;
@@ -31,7 +31,7 @@ type Doc = {
 
 // Everything except the megabyte screenshots, which are reduced to a flag inside the database.
 const isImage = (path: string) => ({ $and: [{ $eq: [{ $type: path }, "string"] }, { $regexMatch: { input: { $ifNull: [path, ""] }, regex: /^data:image\/(jpeg|png|webp);base64,/ } }] });
-async function loadDocs(ids: string[]): Promise<Doc[]> {
+export async function loadDocs(ids: string[]): Promise<Doc[]> {
   return Audit.aggregate<Doc>([
     { $match: { _id: { $in: ids.map((i) => new Types.ObjectId(i)) } } },
     { $addFields: { hasFinalShot: isImage("$psi.finalScreenshot") } },

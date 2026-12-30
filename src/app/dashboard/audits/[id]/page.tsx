@@ -70,6 +70,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <Link href={`/dashboard/audits/${a.id}/pages`} className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
           Pages of this site
         </Link>
+        <Link href={`/dashboard/audits/${a.id}/competitors`} className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
+          Competitors
+        </Link>
       </nav>
 
       <section aria-labelledby="info-h">

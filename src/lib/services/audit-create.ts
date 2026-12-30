@@ -7,7 +7,8 @@ import { rateLimit } from "@/lib/rate-limit";
 import { Audit } from "@/models/Audit";
 
 type Input = { url: string; businessName: string; vertical: string };
-type Lineage = { previousAuditId?: unknown; rootAuditId?: unknown };
+// competitorOf marks an audit made for the competitor table of another audit (phase 3); it is stored as given.
+type Lineage = { previousAuditId?: unknown; rootAuditId?: unknown; competitorOf?: unknown };
 
 // Shared by create and re-run: rate limit, run the real checks, save, answer as JSON (201) or as an
 // NDJSON stream when the client asks for it. The stream's `done` event is unchanged.
