@@ -121,7 +121,11 @@ test("data page has working export links and passes axe at 360, 768 and 1280", a
 
 test("outreach settings save the opt-out wording and window, and drafts use them", async ({ page, request, baseURL }) => {
   await page.goto("/dashboard/settings/outreach");
-  await page.getByLabel("Opt-out line in every draft footer").fill("Reply NO MORE FIXTURE and I will stop writing to you.");
+  await page.waitForLoadState("networkidle");
+  const footer = page.getByLabel("Opt-out line in every draft footer");
+  await footer.clear();
+  await footer.fill("Reply NO MORE FIXTURE and I will stop writing to you.");
+  await expect(footer).toHaveValue("Reply NO MORE FIXTURE and I will stop writing to you.");
   await page.getByLabel("Recently contacted window (days)").fill("7");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Outreach settings saved.")).toBeVisible();
