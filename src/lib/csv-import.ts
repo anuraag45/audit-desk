@@ -3,7 +3,7 @@ import { DEFAULT_LIMITS, CsvError, parseCsv, restoreCell, startsWithFormula, wri
 import { LEAD_STATUSES, PROSPECT_PRIORITIES } from "@/lib/crm-constants";
 import { leadCreateSchema, prospectCreateSchema } from "@/lib/schemas-crm";
 import { domainOf } from "@/lib/services/prospects";
-import { domainCandidates, hashEmail, isEmail, normaliseEmail } from "@/lib/services/suppression";
+import { domainCandidates, hashEmail, normaliseEmail } from "@/lib/services/suppression";
 import { Lead } from "@/models/Lead";
 import { Prospect } from "@/models/Prospect";
 import { Suppression } from "@/models/Suppression";

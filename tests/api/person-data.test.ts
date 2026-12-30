@@ -72,9 +72,9 @@ describe("erase keeps anonymised aggregates and logs it", () => {
     const { p, l } = await fixture();
     const before = await leadSummary();
     expect((await leadErase(send("POST", { confirmName: "FIXTURE Person Co" }), ctx(String(l._id)))).status).toBe(200);
-    const lead = (await Lead.findById(l._id).lean()) as any;
+    const lead = await Lead.findById(l._id).lean();
     expect(lead).toMatchObject({ status: "won", dealValue: 900, currency: "USD", email: "", contactName: "Erased contact" });
-    const prospect = (await Prospect.findById(p._id).lean()) as any;
+    const prospect = await Prospect.findById(p._id).lean();
     expect(prospect).toMatchObject({ email: "", contactName: "", notes: "", status: "do_not_contact" });
     expect(await Communication.countDocuments()).toBe(0);
     expect(await OutreachDraft.countDocuments()).toBe(0);

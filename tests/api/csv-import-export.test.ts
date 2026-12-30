@@ -27,7 +27,9 @@ beforeEach(async () => { await clearAll(); await login(); });
 
 const exp = (type: string, q = "") => exportRoute(get(`/api/export/${type}${q}`), { params: Promise.resolve({ type }) });
 const prev = (target: string, csv: string, mapping?: object) => preview(send("POST", { target, csv, ...(mapping ? { mapping } : {}) }));
-const body = async (r: Response) => (await r.json()) as Record<string, any>;
+type Rejected = { line: number; status: "valid" | "invalid" | "duplicate" | "suppressed"; reasons: string[]; values: Record<string, string> };
+type Body = { error: string; total: number; importable: number; counts: Record<string, number>; mapping: Record<string, number | null>; rejected: Rejected[] };
+const body = async (r: Response) => (await r.json()) as Body;
 
 const HEAD = "business_name,website,contact_name,email,phone,city,tags,priority,estimated_value,currency,notes";
 const PROSPECT_FILE = [
@@ -70,7 +72,7 @@ describe("import preview validates and writes nothing", () => {
     expect(a.total).toBe(8);
     expect(a.mapping.businessName).toBe(0);
     expect(a.counts).toEqual({ valid: 2, invalid: 4, duplicate: 2, suppressed: 0 });
-    const byLine = (l: number) => a.rejected.find((r: any) => r.line === l);
+    const byLine = (l: number) => a.rejected.find((r) => r.line === l)!;
     expect(byLine(4).reasons.join(" ")).toMatch(/businessName|Too small|expected string/i); // missing name
     expect(byLine(5).reasons.join(" ")).toMatch(/website/i);
     expect(byLine(6).reasons.join(" ")).toMatch(/formula/i);
@@ -124,7 +126,7 @@ describe("import commit needs explicit confirmation", () => {
     expect(res.status).toBe(201);
     expect(await body(res)).toEqual({ inserted: 2, failed: 0, skipped: { invalid: 4, duplicate: 2, suppressed: 0 } });
     const docs = await Prospect.find().sort({ businessName: 1 }).lean();
-    expect(docs.map((d: any) => d.businessName)).toEqual(["FIXTURE Alpha Dental", "FIXTURE Beta"]);
+    expect(docs.map((d) => d.businessName as string)).toEqual(["FIXTURE Alpha Dental", "FIXTURE Beta"]);
     expect(docs[0]).toMatchObject({ source: "import", status: "new", domain: "alpha.example.test", tags: ["dental", "north"], priority: "high", estimatedValue: 500, currency: "GBP", phone: "+44 20 7946 0958" });
     expect(await ActivityLog.countDocuments({ action: "import.csv" })).toBe(1);
     // importing the same file again adds nothing: everything is now a duplicate
@@ -144,9 +146,9 @@ describe("import commit needs explicit confirmation", () => {
     const a = await body(await prev("leads", csv));
     const res = await commit(send("POST", { target: "leads", csv, mapping: a.mapping, confirm: true, expectedRows: 1 }));
     expect(res.status).toBe(201);
-    const l = (await Lead.findOne().lean()) as any;
+    const l = (await Lead.findOne().lean()) as { statusHistory: { status: string; note: string }[] } | null;
     expect(l).toMatchObject({ source: "import", status: "qualified", dealValue: 1200, currency: "USD", businessName: "FIXTURE Lead Co" });
-    expect(l.statusHistory[0]).toMatchObject({ status: "qualified", note: "Imported from CSV" });
+    expect(l!.statusHistory[0]).toMatchObject({ status: "qualified", note: "Imported from CSV" });
   });
   it("is rate limited to 5 commits per hour", async () => {
     const csv = "business_name\nFIXTURE X";
