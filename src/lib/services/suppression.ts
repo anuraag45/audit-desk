@@ -13,6 +13,14 @@ import { domainOf } from "./prospects";
 // (composer page, generate, save, approve, mark contacted). The browser only displays the answer.
 
 export const normaliseEmail = (e: string) => e.trim().toLowerCase();
+/** "dana+offer@clinic.com" gives "dana@clinic.com". Used when checking, so a +tag cannot slip past a listed address. */
+export const stripPlusTag = (e: string) => {
+  const n = normaliseEmail(e);
+  const at = n.lastIndexOf("@");
+  if (at < 1) return n;
+  const local = n.slice(0, at).split("+")[0];
+  return local ? `${local}${n.slice(at)}` : n;
+};
 export const hashEmail = (e: string) => `sha256:${crypto.createHash("sha256").update(normaliseEmail(e)).digest("hex")}`;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const isEmail = (e: string) => EMAIL.test(normaliseEmail(e)) && e.length <= 254;
@@ -108,6 +116,8 @@ export async function outreachBlock(t: OutreachTarget): Promise<OutreachBlock | 
       const d = a ? domainOf((a.normalizedUrl as string | undefined) || (a.url as string)) : "";
       if (d) websiteDomains.add(d);
     }
+    // A +tag must not slip past a listed address: check the plain form of every address as well.
+    for (const e of [...emails]) emails.add(stripPlusTag(e));
     const domains = new Set<string>();
     for (const w of websiteDomains) for (const c of domainCandidates(w)) domains.add(c);
     for (const e of emails) for (const c of domainCandidates(e.split("@")[1] ?? "")) domains.add(c);
