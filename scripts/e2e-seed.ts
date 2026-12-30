@@ -7,6 +7,7 @@ import { AuditPage } from "../src/models/AuditPage";
 import { AuditRun } from "../src/models/AuditRun";
 import { Lead } from "../src/models/Lead";
 import { Notification } from "../src/models/Notification";
+import { ScheduledAudit } from "../src/models/ScheduledAudit";
 import { User } from "../src/models/User";
 
 export const E2E_EMAIL = "e2e@example.test";
@@ -84,6 +85,11 @@ export async function seedFixtures(): Promise<Manifest> {
   await Audit.create({ url: "https://competitor.example.test/", businessName: "FIXTURE Competitor Dental", competitorOf: second._id, speedScore: 55, speedState: "done", psiMetrics: fixtureMetrics("mobile", 55, 88, 3300, 0.12), checks: [ck("meta", "pass", "Title ok"), ck("crawl", "pass", "ok"), ck("schema", "pass", "LocalBusiness found"), ck("speed", "pass", "mobile performance score 55/100"), ck("contact", "pass", "Booking link found")] });
   for (const [i, status] of (["new", "new", "contacted", "won", "lost"] as const).entries()) {
     await Lead.create({ auditId: second._id, contactName: `FIXTURE Person ${i + 1}`, email: `p${i + 1}@fixture.test`, status });
+  }
+  // Phase 3 part C fixture: two schedules that are due now (its target is a FIXTURE audit on a .test address).
+  for (const [n, daysAgo] of [["02", 3], ["03", 2]] as const) {
+    const target = await Audit.findOne({ businessName: `FIXTURE Clinic ${n}` }).select("_id");
+    await ScheduledAudit.create({ auditId: target!._id, liveFor: target!._id, frequency: "weekly", everyDays: 7, anchorDay: 1, timeZone: "UTC", nextRunAt: new Date(Date.now() - daysAgo * 86_400_000) });
   }
   await Audit.create({ url: "https://example.com/", businessName: "FIXTURE Example Domain", checks: [ck("meta", "pass", "ok")] });
   await Audit.create({ url: "https://deleteme.example.test/", businessName: "FIXTURE Delete Me", archivedAt: new Date(), checks: [] });

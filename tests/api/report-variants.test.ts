@@ -39,7 +39,7 @@ describe("public report variants (FIXTURE data)", () => {
     await Lead.create({ auditId: a._id, contactName: "Person", email: "p@fixture.test", status: "won", dealValue: 424242, currency: "USD" });
     await AuditPage.create({ auditId: a._id, url: "http://site.test/about", normalizedUrl: "http://site.test/about", state: "done", title: "About us", checks: [] });
     const html = await render(a.slug);
-    for (const text of ["Executive summary", "Business information", "Key findings", "Results by category", "Page findings", "Suggested next steps", "agency@fixture.test", "Book", "Findings"]) expect(html).toContain(text);
+    for (const text of ["Executive summary", "About this business", "Key findings", "Results by category", "Page findings", "Suggested next steps", "agency@fixture.test", "Book", "Findings"]) expect(html).toContain(text);
     expect(html).toContain('data-variant="public"');
     expect(html).toContain("About us");
     expect(html).not.toContain(NOTE);

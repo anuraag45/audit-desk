@@ -28,6 +28,10 @@ async function main() {
   // Empty values stop Next.js from filling these in from .env.local (it only sets variables that are undefined).
   // The app then sees them as not configured, so the suite never spends a real API key.
   for (const key of ["PAGESPEED_API_KEY", "GEMINI_API_KEY", "ADMIN_EMAIL", "ADMIN_PASSWORD"]) env[key] = "";
+  // Scheduling: a known test secret for the cron route, and a PageSpeed budget of 1 so the quota guard stops every scheduled
+  // PageSpeed call (the suite never reaches Google). The audit itself still runs against the .test fixture address.
+  env.CRON_SECRET = "e2e-cron-secret-0123456789";
+  env.PSI_DAILY_BUDGET = "1";
   // WebKit needs HTTPS for the production Secure cookie on loopback.
   const tls = process.argv[4] === "--https";
   const upstream = tls ? port + 1000 : port;

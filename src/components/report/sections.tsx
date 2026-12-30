@@ -69,7 +69,7 @@ export function BusinessInfo({ m, tz }: { m: ReportModel; tz: string }) {
   return (
     <section aria-labelledby="biz-h" className="report-section mt-10 max-w-3xl">
       <h2 id="biz-h" className={H2}>
-        Business information
+        About this business
       </h2>
       <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {rows.map(([k, v]) => (

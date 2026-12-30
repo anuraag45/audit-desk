@@ -153,7 +153,7 @@ async function MoneyBlock(ctx: Ctx) {
     <>
       <Block id="est-h" title="Estimated pipeline (estimates, not revenue)" intro="The values you entered on open leads and open prospects. They are your guesses. Currencies are never added together and no exchange rate is used.">
         {shown.filter((r) => r.estimatedCount > 0).length === 0 ? <Empty>No open leads or prospects with a value in this range.</Empty> : (
-          <table className="w-full max-w-2xl border-collapse text-left" data-testid="estimated-table">
+          <table className="w-full max-w-2xl table-fixed break-words border-collapse text-left text-sm sm:text-base" data-testid="estimated-table">
             <caption className="sr-only">Estimated pipeline per currency</caption>
             <thead><tr className="border-b-2 border-ink"><th scope="col" className="py-1 pr-4">Currency</th><th scope="col" className="py-1 pr-4">Estimated pipeline</th><th scope="col" className="py-1">Records with a value</th></tr></thead>
             <tbody className="divide-y divide-ink/30">
@@ -166,9 +166,9 @@ async function MoneyBlock(ctx: Ctx) {
       </Block>
       <Block id="closed-h" title="Closed and average deal value (recorded by you)" intro="Deal values you recorded on won leads, per currency. The average is the closed total divided by the number of won deals that have a value, in the same currency.">
         {shown.filter((r) => r.wonWithValue > 0 || r.lostValue > 0).length === 0 ? <Empty>No won or lost leads with a value in this range.</Empty> : (
-          <table className="w-full max-w-3xl border-collapse text-left" data-testid="closed-table">
+          <table className="w-full max-w-3xl table-fixed break-words border-collapse text-left text-sm sm:text-base" data-testid="closed-table">
             <caption className="sr-only">Closed deal value per currency</caption>
-            <thead><tr className="border-b-2 border-ink"><th scope="col" className="py-1 pr-4">Currency</th><th scope="col" className="py-1 pr-4">Closed (won)</th><th scope="col" className="py-1 pr-4">Won deals with a value</th><th scope="col" className="py-1 pr-4">Average deal</th><th scope="col" className="py-1">Lost value</th></tr></thead>
+            <thead><tr className="border-b-2 border-ink"><th scope="col" className="py-1 pr-4">Currency</th><th scope="col" className="py-1 pr-4">Closed (won)</th><th scope="col" className="py-1 pr-4">Won deals</th><th scope="col" className="py-1 pr-4">Average deal</th><th scope="col" className="py-1">Lost value</th></tr></thead>
             <tbody className="divide-y divide-ink/30">
               {shown.filter((r) => r.wonWithValue > 0 || r.lostValue > 0).map((r) => (
                 <tr key={r.currency}><th scope="row" className="py-1.5 pr-4 font-semibold">{r.currency}</th><td className="pr-4">{fmtMoney(r.closedWon, r.currency)}</td><td className="pr-4">{r.wonWithValue}</td><td className="pr-4">{r.averageDeal === null ? "No data" : fmtMoney(r.averageDeal, r.currency)}</td><td>{fmtMoney(r.lostValue, r.currency)}</td></tr>
