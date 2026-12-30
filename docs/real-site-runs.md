@@ -154,3 +154,14 @@ DeLand `seo.h1` fail: `curl` of the page shows 0 `<h1>` elements. The headlines 
 - `business.*` and `tech.*` "unknown" does not mean absent. For example the sites may load chat or consent tools by script.
 - Lab and field performance, Lighthouse accessibility, contrast and tap targets are `unknown` because the stored production audits have no `psiMetrics` and the keyless PageSpeed endpoint was rate limited in earlier runs. No PSI call was made here.
 - `http://` redirect check: all three redirect to https (HTTP 200 on the final page).
+
+## Phase 3 limited crawl, December 31 UTC (local code, one real site)
+
+Run with `npx tsx scripts/crawl-real-run.ts woodlanddentalcarefl.com`: one site only, mode crawl, 3 pages, in-memory database, requests through `fetchSafe`. The script ran twice (the second time after a display fix), so the site received 10 requests in total, 5 per run: `/robots.txt`, `/sitemap.xml`, the home page, `/offers/129-cex`, `/offers`. Nothing was submitted, no form was touched, no PageSpeed call. Raw result: [crawl-woodlanddentalcarefl.com.json](clinic-live/crawl-woodlanddentalcarefl.com.json) (last run).
+
+- robots.txt was read and allowed these pages. 3 pages read in about 0.4 s, run state `done`.
+- 17 links to other sites were counted and not followed, 0 links were skipped as forbidden. 18 same-site links were found and left unread because of the 3 page limit.
+- Home page: `seo.internal_links` warning. `/offers`: the same warning. `/offers/129-cex`: no problems among the measured checks.
+- No duplicate titles, descriptions or h1 among the 3 pages.
+- The crawler picked `/offers/...` pages first because they come first in the document, so 3 pages is not a representative sample of the site. That is a property of the page limit, not a defect.
+- Not verified on real sites: comparison, competitors and the public before and after page (they need two audits of one site or a second site; fixtures only, see tests).

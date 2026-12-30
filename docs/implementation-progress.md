@@ -247,6 +247,18 @@ Tasks ticked in `.kiro/specs/phase-3-advanced-auditing/tasks.md`: 3.1, 3.5, 3.6,
 
 Gaps: Lighthouse accessibility, contrast and tap-target checks are `unknown` until a PSI run requests those categories (the speed route asks for performance only); no desktop PageSpeed run; TLS expiry unknown; the new detail section has had no browser, axe, or screen reader pass; no Playwright run for this feature; old audits have no `psiMetrics` until the speed test is re-run.
 
+## Phase 3 part B (FEAT-011)
+
+Built and verified: FEAT-010 leftovers (additive `fetchPsi` `strategy` and `categories`, route `POST /api/audits/[id]/lighthouse`, desktop block and run buttons in Extended checks, schedule fields on Audit, `scripts/migrate-phase3.ts`), multi-page crawler with pages screen, comparison with history chart, public before and after link, competitors (max 3) with print view.
+
+Results: `npm run typecheck` and `npm run lint` clean; `npm test` 83 files, 1013 passed, 1 skipped (924 before: 89 new); fetcher tests 115 passed and `git diff` of `src/lib/fetcher`, `src/lib/checks`, `audit-runner.ts`, `speed-score.ts` and every existing test file is empty; `npm run build` compiled. Playwright on Chromium: 121 passed (all earlier specs plus `99w-phase3b.spec.ts`), axe with no violations at 360, 768 and 1280 px for the audit detail (Extended checks section), pages, compare, competitors, print view and the signed-out public before and after page (also without JavaScript). Firefox and WebKit cannot launch here and were not run. Real site: one limited crawl (3 pages, 5 requests, run twice) of woodlanddentalcarefl.com, see `docs/real-site-runs.md`.
+
+Existing code touched (additive, no existing test edited): `src/lib/psi.ts` (options), `Audit` model (fields, indexes), `audit-create.ts` (type of `lineage`), `queries/audits.ts`, `services/audits.ts`, `overview.ts` and `csv-export.ts` (leave competitor audits out), `share-panel.tsx` (optional props, same defaults and wording for audit reports), `nav.ts` (breadcrumb labels), `e2e-seed.ts` (fixtures; the two History audits now have status complete).
+
+Tasks ticked: 3.2, 3.3, 3.4, 3.11, 3.12, 3.13, 3.14, 3.15, 3.17.
+
+Gaps: no real PageSpeed run was made (no key), so the new accessibility, desktop and comparison numbers are verified only with labelled fixtures; comparison, competitors and the public before/after page were not run against real sites; the crawl ran on one site only; no public share for competitors; no per-page PageSpeed; the competitor cap can be exceeded by two simultaneous adds; the audits list hides competitor audits, which are reached from the competitors page; the crawl budget is 35 s, not 45 s; Firefox and WebKit not run; no Lighthouse run on the new public page yet; printed A4 output of the before/after page and competitor print view not checked in a PDF run (task 3.18).
+
 ## What already satisfies requirements (no rebuild)
 
 Admin auth and session cookie, `requireSession()` on private routes, the SSRF-safe fetcher, the five checks with `pass/fail/unknown`, live streamed audits, PageSpeed with a separate speed state, stored screenshots and X-ray viewer, journey, fix plans, server rendered `noindex` public report with print styles, enquiry to lead, lead list and notes, Gemini drafts for existing leads, rate limiter, QA scripts. Each spec lists exactly which requirement each of these supports (section 0 of each `requirements.md`).

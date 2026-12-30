@@ -89,3 +89,21 @@ Report views have no API: they are recorded by the public report page and read b
 Private phase 2 routes (all need a session; changes also need a same-origin request): `/api/prospects` (and `/[id]`, `/from-audit`, `/[id]/convert`, `/[id]/opt-out`, `/[id]/erase`, `/[id]/data-export`), `/api/leads` (and `/[id]`, `/merge`, `/summary`, `/[id]/opt-out`, `/[id]/erase`, `/[id]/data-export`, `/[id]/draft`), `/api/follow-ups` (and `/[id]` with `action` complete, snooze, reschedule or cancel), `/api/communications`, `/api/templates` (and `/[id]`, `/[id]/duplicate`, `/[id]/preview`, `/starters`), `/api/suppression`, `/api/outreach/generate`, `/api/outreach/drafts` (and `/[id]`, `/[id]/approve`, `/[id]/contacted`), `/api/settings/outreach`, `/api/export/[type]`, `/api/import/{template,preview,commit}`. Public: `/r/[slug]`, `/r/[slug]/screenshot`, `/api/r/[slug]/enquiry`, `/api/branding/logo`, login and logout.
 
 Completing a follow-up (`PATCH /api/follow-ups/[id]` with `{"action":"complete"}`) returns the new state. The "Schedule next" step in the UI is an ordinary `POST /api/follow-ups` with the same linked record; there is no separate endpoint.
+
+## Phase 3 part B routes
+
+All need a session. Mutating routes also need a same-origin request. Bodies are parsed with Zod.
+
+| Route | Purpose |
+|---|---|
+| `POST /api/audits/[id]/lighthouse` `{strategy}` | extra PageSpeed run (performance, accessibility, best-practices). Mobile fills `psiMetrics`, desktop `psiMetricsDesktop`. 502 with the reason when PSI fails, nothing stored. Shares the speed limit (30 per hour) |
+| `GET /api/audits/[id]/pages` | run state, pages, site results, duplicate groups |
+| `POST /api/audits/[id]/pages` `{mode, urls?, maxPages?, reset?}` | creates the run (no network access). 409 when a run exists and `reset` is not true. Answers `rejected` addresses |
+| `POST /api/audits/[id]/pages/run` | reads pages for up to 35 s. `{done, processed, remaining}`. 409 `locked` while another request holds the run. 60 per hour |
+| `GET /api/audits/[id]/compare?with=` | comparison JSON and history. 409 `incompatible` with `reasons` |
+| `POST /api/comparisons` `{a, b}` | creates (201) or returns (200) the before/after link for the pair |
+| `GET\|PATCH\|POST /api/comparisons/[id]/share` | same contract as the audit share route: enable, expiry, regenerate, revoke |
+| `GET\|POST /api/audits/[id]/competitors` | table and findings; add a competitor (409 over 3, for the audited site itself, or a duplicate) |
+| `DELETE /api/audits/[id]/competitors/[cid]` | removes a competitor from the table (archives its audit) |
+
+Public, no session: `/r/compare/[slug]` and `/r/compare/[slug]/screenshot?side=before|after` (404 when off, revoked, expired or unknown; 30 requests per minute per address).

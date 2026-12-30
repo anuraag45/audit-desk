@@ -76,3 +76,11 @@ Read notifications are removed 90 days after they are read. Unread ones never ex
 | `ratelimits` | one row per key and window | TTL on `expiresAt` |
 
 The enquiry "Enquiry received" backfill (`npm run migrate-lead-statuses`) adds at most one communication row per old enquiry lead.
+
+## Phase 3 part B collections and fields
+
+- `Audit`: `psiMetricsDesktop`, `competitorOf` (sparse index), `scheduleId` and `scheduledFor` (unique partial index, unused until scheduling), existing `psiMetrics`.
+- `AuditRun` (unique `auditId`): mode, origin, limits, `queue` (max 50), `visited` (max 200), robots state, counters, state, `lockedUntil`.
+- `AuditPage` (unique `{auditId, normalizedUrl}`, index `{auditId, state}`): per page title, description, h1, checks (max 25), state and reason. At most 30 rows per audit.
+- `BeforeAfterShare` (unique `slug`, unique `{fromAuditId, toAuditId}`): own public link state (`enabled`, `expiresAt`, `revokedAt`, `regeneratedAt`).
+- Mongoose drops empty objects when it saves a document, so stored `psiMetrics` can lack empty `audits` or `opportunities`; readers use `withPsiDefaults`.

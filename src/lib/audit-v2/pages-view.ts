@@ -25,7 +25,7 @@ export function siteResults(pages: PageIn[]): SiteCheckRow[] {
 
 export function pagesView(d: { run: RunIn; pages: PageIn[]; duplicates: DuplicateGroup[] }) {
   return {
-    run: d.run && { mode: d.run.mode, state: d.run.state, origin: d.run.origin, limits: d.run.limits, fetched: d.run.fetched, remaining: d.run.queue.length, queue: d.run.queue.map((q) => q.url), offSite: d.run.offSite, forbidden: d.run.forbidden, queueTruncated: d.run.queueTruncated, robots: d.run.robots },
+    run: d.run && { mode: d.run.mode, state: d.run.state, origin: d.run.origin, limits: d.run.limits, fetched: d.run.fetched, remaining: d.run.state === "done" ? 0 : d.run.queue.length, queue: d.run.queue.map((q) => q.url), offSite: d.run.offSite, forbidden: d.run.forbidden, queueTruncated: d.run.queueTruncated, robots: d.run.robots },
     pages: d.pages.map((p) => ({
       url: p.url,
       state: p.state,

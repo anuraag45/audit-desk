@@ -60,3 +60,7 @@ Rollback: old code ignores the new fields and collections, which can stay in pla
 ## Phase 2 close: enquiry note backfill
 
 `npm run migrate-lead-statuses` now also adds the inbound note "Enquiry received" (dated at the lead's `createdAt`, app-written text only) to enquiry leads that do not have one. It checks for an existing note with that subject for each lead, so a second run adds nothing, and a dry run only counts them (`"Enquiry received" notes: would add N`). Leads with source `manual` or `import` are not touched. Back up first, as above. Rollback: delete communications with subject "Enquiry received" if you do not want them; nothing else depends on them.
+
+## Phase 3 part B: `npm run migrate-phase3`
+
+Additive. New optional Audit fields (`competitorOf`, `scheduleId`, `scheduledFor`, `psiMetricsDesktop`), and new collections `auditruns`, `auditpages`, `beforeaftershares`. The script only creates missing indexes. It does not read or change any document and never drops an index. `npm run migrate-phase3` is a dry run and lists missing indexes; `npm run migrate-phase3 -- --apply` creates them. Running it twice is harmless. Mongoose also builds these indexes on first use, so the script matters mostly for checking. Rollback: old code ignores the new fields and collections; nothing needs to be undone.

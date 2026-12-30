@@ -121,7 +121,38 @@ An extended run makes at most two requests: the home page and the `http://` form
 
 ## Known gaps (this feature)
 
-- Lighthouse accessibility, contrast and tap-target results stay `unknown` until a PageSpeed run includes those categories. The speed route requests the performance category only and `fetchPsi` was not changed.
+- Lighthouse accessibility, contrast and tap-target results stay `unknown` until a PageSpeed run includes those categories. The speed route still requests performance only; the extra run `POST /api/audits/[id]/lighthouse` (button "Run mobile PageSpeed with accessibility") requests performance, accessibility and best-practices, and the next extended run reads them.
 - Existing audits have no `psiMetrics`; re-run the speed test to record them.
-- No desktop PageSpeed run, multi-page crawl, comparison, schedules or report variants (later phase 3 tasks).
+- Schedules and report variants are later phase 3 tasks. Desktop PageSpeed, multi-page, comparison and competitors are described below.
 - Static HTML only: scripts are not run, so many business and technology indicators can be missed.
+
+## Multi-page audits (crawler)
+
+`src/lib/audit-v2/crawl.ts`. Modes: home page only, selected pages (up to 10 addresses of the same site, the home page is added), limited crawl (default 5 pages, maximum 10, depth 2, concurrency 2, queue 50, visited set 200).
+
+- Every request goes through `fetchSafe` (robots.txt, one sitemap, each page). `validateUrl` runs before each page too. A test replaces `fetchSafe` with a recorder and proves the default path uses it, and another asserts the source has no other way to reach the network.
+- robots.txt is read with the existing `parseRobots` and `isAllowed` and the token `AuditDeskBot`. 4xx means no rules (RFC 9309), 5xx or a network failure means only the home page is read and the reason is recorded. `Crawl-delay` is read by a small helper (the parser ignores it): up to 5 s requests run one at a time with that pause, above 5 s every page except the home page is skipped with a note. A redirect target is checked against robots after the fetch, so the redirected content is discarded but the request was made.
+- Same site means same scheme and host once a leading `www` is removed. Off-site links are counted, never fetched. A redirect to another site is recorded as skipped and its content is dropped.
+- Only `<a href>` is read. Forms are never submitted or followed. Skipped without a request: `mailto:`, `tel:`, `javascript:`, `#`, downloads, files (pdf, images, archives and so on), query strings with more than two parameters, and paths with a segment such as logout, signin, login, register, delete, remove, cart, checkout, wp-admin, admin, my-account, account, order, payment, unsubscribe or add-to-cart, and query keys such as `action`, `delete`, `logout`.
+- Per page: the HTML checks for SEO, accessibility (lang, alt, labels), mobile (viewport, responsive images) and mixed content, at most 25 results, stored in `AuditPage`. PageSpeed is never run per crawled page. Site results list checks that fail or warn on at least one page. Duplicate titles, descriptions and first h1 are grouped (two or more pages, case and spacing ignored).
+- State is saved to `AuditRun` after every batch. `POST .../pages/run` works for a 35 s budget (one in-flight fetch can add up to 15 s, the route allows 60 s) and answers `{done, processed, remaining}`; the screen keeps calling it and a Continue button resumes after a closed tab. A claimed lock (60 s) stops overlapping requests (409 `locked`); an expired lock is taken over. Starting over replaces the saved page results and needs `reset: true` plus a ticked confirmation.
+- The spec asked for a 45 s budget, 35 s is used.
+
+## Comparison of two audits
+
+`src/lib/audit-v2/compare.ts` (pure). Only two different audits of one business (same host with `www` ignored, neither a competitor audit).
+
+- Check classes: resolved (problem then looks fine), new (looks fine then problem), unchanged, previously not measurable (unknown, not run or absent before, measured now), no longer measurable, measured by a different method (different `source`, not compared). Deviation from R8.2: a check that is absent from the earlier audit is "previously not measurable", never "new", because absence only shows that it was not run.
+- Metrics: mobile and desktop Lighthouse performance score, Lighthouse accessibility score (mobile run), lab LCP and CLS, field LCP and CLS. Each side must have the value, the same strategy and, for lab, a stored Lighthouse version with the same major number. Field is compared only with field of the same scope (page or site). Lab is never compared with field.
+- Normal variation (our choice, not a Lighthouse figure): scores plus or minus 5 points, LCP 10 percent of the earlier value, CLS 0.02. Inside the band the row says "Within normal variation" and is not counted. Lighthouse describes run-to-run variability at https://developer.chrome.com/docs/lighthouse/overview#variability .
+- "Conditions differ" lists: final host changed, extended checks run for one audit only, different Audit Desk score versions, a PageSpeed run on one side only, different Lighthouse versions, field data on one side only. If the final host changed no totals are given.
+- The wording never mentions traffic, enquiries, rankings or revenue.
+- History chart: one point per non-competitor audit of the host (latest 20), SVG plus a table with the same numbers. Gaps are not drawn as zero and no line crosses a gap or a change of score version.
+
+## Public before and after page
+
+`BeforeAfterShare`, page `/r/compare/[slug]`, images `/r/compare/[slug]/screenshot?side=before|after`. Its own slug, on/off, expiry, revoke (cannot be turned back on) and regenerate (old address stops). It does not depend on the audits' own report links in either direction. Every blocked case (unknown, malformed, off, revoked, expired, audits no longer of one business) is the same 404. Server rendered, no client script, `noindex, nofollow`. It shows the business name, dates, check names and statuses, metrics, the two screenshots and a two-point score table. No private notes, ids, audit slugs or check evidence are rendered. Existing screenshot route is reused on the private compare page; the public page needs its own route because the existing one is gated by the audit's report link.
+
+## Competitors
+
+Up to 3 active competitors per audit, typed by the owner (the app never suggests any). A competitor is an ordinary audit made by the same pipeline (`createAuditResponse`, same 20 per hour limit) with `competitorOf` set; its PageSpeed and extended checks are run with the same routes. Removing one archives it. Competitor audits are left out of the audits list, duplicate detection, Overview counts and the audits CSV export. The table covers mobile and desktop speed, accessibility score, SEO checks, contact, booking and enquiry (existing contact check), public information, structured data (existing schema check) and page quality. Strengths and opportunities are fixed sentences about a check that one side passes and the other fails, measured by the same source on both, plus score differences beyond 5 points only when both runs store the same Lighthouse major version. Anything unknown on either side produces no sentence. A race between two simultaneous adds could exceed 3; the owner is the only user.

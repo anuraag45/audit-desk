@@ -1,0 +1,127 @@
+{
+  "host": "woodlanddentalcarefl.com",
+  "ranAt": "2026-12-30T13:18:07.823Z",
+  "ms": 350,
+  "requests": [
+    "https://woodlanddentalcarefl.com/robots.txt",
+    "https://woodlanddentalcarefl.com/sitemap.xml",
+    "https://woodlanddentalcarefl.com/",
+    "https://woodlanddentalcarefl.com/offers/129-cex",
+    "https://woodlanddentalcarefl.com/offers"
+  ],
+  "calls": 1,
+  "view": {
+    "run": {
+      "mode": "crawl",
+      "state": "done",
+      "origin": "https://woodlanddentalcarefl.com",
+      "limits": {
+        "maxPages": 3,
+        "maxDepth": 2,
+        "concurrency": 2
+      },
+      "fetched": 3,
+      "remaining": 0,
+      "queue": [
+        "https://woodlanddentalcarefl.com/our-services",
+        "https://woodlanddentalcarefl.com/meet-our-team",
+        "https://woodlanddentalcarefl.com/what-to-expect",
+        "https://woodlanddentalcarefl.com/payment-options",
+        "https://woodlanddentalcarefl.com/insurance",
+        "https://woodlanddentalcarefl.com/make-appointment",
+        "https://woodlanddentalcarefl.com/index.html",
+        "https://woodlanddentalcarefl.com/orahh-care",
+        "https://woodlanddentalcarefl.com/our-services/emergency-dental-care",
+        "https://woodlanddentalcarefl.com/our-services/dental-cleanings-checkups",
+        "https://woodlanddentalcarefl.com/our-services/invisalign-treatment",
+        "https://woodlanddentalcarefl.com/our-services/comprehensive-exams",
+        "https://woodlanddentalcarefl.com/our-services/crowns",
+        "https://woodlanddentalcarefl.com/our-services/root-canal-treatment",
+        "https://woodlanddentalcarefl.com/make-appointment?offer=npcex",
+        "https://woodlanddentalcarefl.com/privacy-policy",
+        "https://woodlanddentalcarefl.com/terms-and-conditions",
+        "https://woodlanddentalcarefl.com/hipaa-notice-of-privacy-practices"
+      ],
+      "offSite": 17,
+      "forbidden": 0,
+      "queueTruncated": false,
+      "robots": {
+        "state": "ok"
+      }
+    },
+    "pages": [
+      {
+        "url": "https://woodlanddentalcarefl.com/",
+        "state": "done",
+        "reason": "",
+        "httpStatus": 200,
+        "depth": 0,
+        "title": "Dentist in Deland, Florida | Woodland Dental Care",
+        "description": "Home | Woodland Dental Care | Deland FL",
+        "h1": "Dentist in Deland, FL: A hometown dentist. A whole new approach to care.",
+        "h1Count": 1,
+        "issues": [
+          {
+            "id": "seo.internal_links",
+            "name": "Internal link text",
+            "status": "warning",
+            "severity": "low",
+            "evidence": "1 of 51 internal links have empty or generic text, for example \"Read more\"."
+          }
+        ],
+        "unknown": 0,
+        "measured": 11
+      },
+      {
+        "url": "https://woodlanddentalcarefl.com/offers/129-cex",
+        "state": "done",
+        "reason": "",
+        "httpStatus": 200,
+        "depth": 1,
+        "title": "$129 Cleaning, Exam, and X-Rays in Deland",
+        "description": "",
+        "h1": "A Fresh Start for Your Smile, Just $129",
+        "h1Count": 1,
+        "issues": [],
+        "unknown": 0,
+        "measured": 11
+      },
+      {
+        "url": "https://woodlanddentalcarefl.com/offers",
+        "state": "done",
+        "reason": "",
+        "httpStatus": 200,
+        "depth": 1,
+        "title": "Current Offers - Ways to save on care",
+        "description": "",
+        "h1": "Ways to save on care",
+        "h1Count": 1,
+        "issues": [
+          {
+            "id": "seo.internal_links",
+            "name": "Internal link text",
+            "status": "warning",
+            "severity": "low",
+            "evidence": "1 of 31 internal links have empty or generic text, for example \"Read more\"."
+          }
+        ],
+        "unknown": 0,
+        "measured": 11
+      }
+    ],
+    "site": [
+      {
+        "id": "seo.internal_links",
+        "name": "Internal link text",
+        "failing": [],
+        "warning": [
+          "https://woodlanddentalcarefl.com/",
+          "https://woodlanddentalcarefl.com/offers"
+        ],
+        "unknown": 0,
+        "passing": 1
+      }
+    ],
+    "duplicates": []
+  }
+}
