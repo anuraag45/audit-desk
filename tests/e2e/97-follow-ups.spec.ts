@@ -93,6 +93,9 @@ test("snooze, reschedule, complete with a log, and cancel", async ({ page, reque
   await page.getByRole("dialog").getByLabel(/Log what happened/).fill("Replied, wants a quote");
   await page.getByRole("dialog").getByRole("button", { name: "Mark done" }).click();
   await expect(page.getByText("Marked done.").first()).toBeVisible();
+  // The "Schedule next" step follows; skipping it refreshes the page.
+  await expect(page.getByRole("dialog", { name: "Schedule next follow-up?" })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Skip" }).click();
   await expect(page.getByText("Replied, wants a quote")).toBeVisible(); // the timeline entry
 
   await page.goto("/dashboard/follow-ups?view=completed");
@@ -110,6 +113,34 @@ test("snooze, reschedule, complete with a log, and cancel", async ({ page, reque
   await expect(page.getByText("No open follow-ups.")).toBeVisible();
   const final = await (await request.get(`/api/prospects/${prospectId}`)).json();
   expect(final.nextFollowUpAt).toBeNull();
+});
+
+test("Schedule next after completing creates the next follow-up, and the nav badge counts overdue plus due today", async ({ page, request, baseURL }) => {
+  const past = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  await api(request, baseURL!, "POST", "/api/follow-ups", { date: past, time: "08:00", timeZone: "UTC", prospectId, type: "call", note: "Badge one" });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/dashboard/follow-ups");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: /^Follow-ups \(1 overdue or due today\)/ })).toBeVisible();
+
+  await page.locator("li", { hasText: "Badge one" }).getByRole("button", { name: /^Complete/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Mark done" }).click();
+  const dlg = page.getByRole("dialog", { name: "Schedule next follow-up?" });
+  await dlg.locator('input[name="date"]').fill("2099-03-03");
+  await dlg.locator('input[name="time"]').fill("10:00");
+  await dlg.locator('input[name="note"]').fill("Second touch");
+  await dlg.getByRole("button", { name: "Schedule next" }).click();
+  await expect(page.getByText("Next follow-up scheduled.").first()).toBeVisible();
+  const list = await (await request.get(`/api/prospects/${prospectId}`)).json();
+  expect(list.nextFollowUpAt).toBeTruthy();
+  await page.goto("/dashboard/prospects/" + prospectId);
+  await expect(page.getByText("Second touch")).toBeVisible();
+  // Nothing is overdue or due today any more, so no badge.
+  await expect(nav.getByRole("link", { name: /^Follow-ups( \(current page\))?$/ })).toBeVisible();
+  await expect(nav.getByText(/overdue or due today/)).toHaveCount(0);
+  await page.locator("li", { hasText: "Second touch" }).getByRole("button", { name: /^Cancel follow-up/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel follow-up" }).click();
+  await expect(page.getByText("Cancelled.").first()).toBeVisible();
 });
 
 for (const width of [360, 768, 1280]) {

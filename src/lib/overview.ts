@@ -220,10 +220,15 @@ export async function getRecentAudits(includeArchived: boolean) {
 }
 
 export async function getRecentLeads() {
-  const leads = await Lead.find().sort({ createdAt: -1 }).limit(5).select("auditId contactName status createdAt").lean();
+  const leads = await Lead.find().sort({ createdAt: -1 }).limit(5).select("auditId contactName businessName status createdAt").lean();
   const audits = await Audit.find({ _id: { $in: leads.map((l) => l.auditId) } }).select("businessName").lean();
   const names = new Map(audits.map((a) => [String(a._id), a.businessName as string]));
-  return leads.map((l) => ({ id: String(l._id), contactName: l.contactName as string, status: l.status as string, createdAt: l.createdAt as Date, businessName: names.get(String(l.auditId)) ?? null }));
+  return leads.map((l) => ({ id: String(l._id), // Manual leads may have only a business name, so the link text always has something to read.
+    contactName: ((l.contactName as string | undefined) || (l.businessName as string | undefined) || "Unnamed lead") as string,
+    status: l.status as string,
+    createdAt: l.createdAt as Date,
+    businessName: names.get(String(l.auditId)) ?? ((l.businessName as string | undefined) || null),
+  }));
 }
 
 export async function getRecentActivity() {

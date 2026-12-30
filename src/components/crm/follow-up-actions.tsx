@@ -96,7 +96,7 @@ export default function FollowUpActions({ id, label, timeZone, link }: { id: str
         ))}
       </ul>
 
-      <Dialog open={mode === "complete"} onClose={close} title="Complete follow-up">
+      <Dialog open={mode === "complete"} onClose={() => mode === "complete" && close()} title="Complete follow-up">
         <form onSubmit={onComplete} className="mt-3 space-y-3">
           <label className="block text-sm font-semibold">
             Log what happened (optional)

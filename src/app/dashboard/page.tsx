@@ -277,7 +277,7 @@ async function RecentGroup({ includeArchived, tz, retryHref }: Ctx) {
           <ul className="mt-2 divide-y divide-ink/30 border-y-2 border-ink">
             {leads.map((l) => (
               <li key={l.id} className="py-2">
-                <Link className="font-semibold underline underline-offset-2" href="/dashboard/leads">
+                <Link className="font-semibold underline underline-offset-2" href={`/dashboard/leads/${l.id}`}>
                   {l.contactName}
                 </Link>
                 <p className="text-sm text-ink-soft">{l.businessName ?? "Audit no longer available"}</p>
