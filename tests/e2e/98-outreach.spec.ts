@@ -295,7 +295,9 @@ test("completion screen links to the composer after a real audit", async ({ page
   await page.fill("input[name=businessName]", "FIXTURE Completion Check");
   await page.click('button:has-text("Run audit")');
   const again = page.locator("dialog[open] button:has-text('Audit anyway')");
-  if (await again.isVisible({ timeout: 3000 }).catch(() => false)) await again.click();
+  const completed = page.getByText("Open audit details");
+  await expect(again.or(completed)).toBeVisible({ timeout: 90_000 });
+  if (await again.isVisible()) await again.click();
   await expect(page.getByText("Open audit details")).toBeVisible({ timeout: 90_000 });
   await page.getByRole("link", { name: "Draft outreach" }).click();
   await page.waitForURL(/\/dashboard\/outreach\/new\?auditId=/);
