@@ -65,9 +65,9 @@ export async function setArchived(ids: string[], archived: boolean, alsoRevoke =
     set["share.revokedAt"] = now;
   }
   const filter = { _id: { $in: ids }, archivedAt: archived ? null : { $ne: null } };
+  if (archived && alsoRevoke) await revokeComparisonsForAudits(ids, now);
   const res = await Audit.updateMany(filter, { $set: set });
   const count = res.modifiedCount;
-  if (count > 0 && archived && alsoRevoke) await revokeComparisonsForAudits(ids, now);
   if (count > 0)
     await logActivity({
       action: archived ? "audit.archived" : "audit.restored",

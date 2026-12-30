@@ -53,6 +53,20 @@ const render = async (slug: string) => {
 };
 
 describe("revoking an audit's report link reaches its before/after links", () => {
+  it("reports a repeated comparison write failure and lets the owner retry", async () => {
+    const s = await setup();
+    const fail = vi.spyOn(BeforeAfterShare, "updateMany").mockRejectedValue(new Error("write unavailable"));
+    try {
+      const response = await revokeRoute(send("POST", { action: "revoke" }), ctx(String(s.b._id)));
+      expect(response.status).toBe(503);
+      expect((await response.json()).error).toContain("Retry");
+      expect(fail).toHaveBeenCalledTimes(2);
+    } finally {
+      fail.mockRestore();
+    }
+    expect((await revokeShare(String(s.b._id))).ok).toBe(true);
+    await expect(render(s.link.share.slug)).rejects.toThrow("NEXT_NOT_FOUND");
+  });
   it("revokeShare on either audit kills the before/after page and its screenshot", async () => {
     for (const which of ["a", "b"] as const) {
       await clearAll();

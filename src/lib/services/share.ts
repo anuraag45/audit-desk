@@ -5,7 +5,7 @@ import { revokeComparisonsForAudits } from "@/lib/services/comparison-share";
 import { Audit } from "@/models/Audit";
 
 export type ShareView = { slug: string; label: ShareLabel; enabled: boolean; expiresAt: string | null; revokedAt: string | null; regeneratedAt: string | null };
-export type ShareOutcome = { ok: true; share: ShareView } | { ok: false; status: 400 | 404 | 409; error: string };
+export type ShareOutcome = { ok: true; share: ShareView } | { ok: false; status: 400 | 404 | 409 | 503; error: string };
 
 const MAX_EXPIRY_MS = 5 * 365 * 86_400_000;
 
@@ -64,8 +64,12 @@ export async function regenerateShare(id: string, now = new Date()): Promise<Sha
 export async function revokeShare(id: string, now = new Date()): Promise<ShareOutcome> {
   const audit = await load(id);
   if (!audit) return { ok: false, status: 404, error: "Not found" };
+  try {
+    await revokeComparisonsForAudits([id], now);
+  } catch {
+    return { ok: false, status: 503, error: "Some before/after links may still be public. Retry revoking the report link." };
+  }
   await Audit.updateOne({ _id: id }, { $set: { "share.enabled": false, "share.revokedAt": now } });
-  await revokeComparisonsForAudits([id], now);
   await logActivity({ action: "share.revoked", targetType: "audit", targetId: id, summary: `Revoked the public link for ${audit.businessName}. Before/after links that show it are revoked too.` });
   return { ok: true, share: toShareView((await load(id))!, now) };
 }

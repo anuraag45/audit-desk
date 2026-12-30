@@ -83,7 +83,8 @@ export async function revokeComparisonShare(id: string, now = new Date()): Promi
  */
 export async function revokeComparisonsForAudits(auditIds: string[], now = new Date()): Promise<number> {
   if (auditIds.length === 0) return 0;
-  const res = await BeforeAfterShare.updateMany({ $or: [{ fromAuditId: { $in: auditIds } }, { toAuditId: { $in: auditIds } }], revokedAt: { $exists: false } }, { $set: { enabled: false, revokedAt: now } });
+  const update = () => BeforeAfterShare.updateMany({ $or: [{ fromAuditId: { $in: auditIds } }, { toAuditId: { $in: auditIds } }], revokedAt: { $exists: false } }, { $set: { enabled: false, revokedAt: now } });
+  const res = await update().catch(() => update());
   if (res.modifiedCount > 0) await logActivity({ action: "comparison.share.revoked", targetType: "audit", targetId: auditIds.length === 1 ? auditIds[0] : "", summary: `Revoked ${res.modifiedCount} before/after link${res.modifiedCount === 1 ? "" : "s"} together with the report link` });
   return res.modifiedCount;
 }
