@@ -10,17 +10,17 @@ Each scan returned HTTP 200 and 15 NDJSON events. The initial record showed pend
 | [Woodland](https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ) | Fail, 49 / 39 | Pass | Pass | Fail, 87 and 2.9 s | Pass |
 | [Batten](https://audit-desk-ecru.vercel.app/r/79rK2wlSLO4B45vsZGSwFw) | Pass, 37 / 143 | Pass | Pass | Fail, 65 and 2.1 s | Pass |
 
-## Cross-checks and possible false positives
+## Cross-checks and false positives
 
 Independent source inspection found the same title and description lengths after whitespace normalization. Woodland's 41 raw description characters collapse to 39. All three returned robots.txt and XML sitemaps with HTTP 200. None blocked the home page or included a noindex meta directive. DeLand lists LocalBusiness, MedicalBusiness and Dentist. Woodland and Batten include Dentist. All three allowed the listed AI crawlers at the home path. The mobile score must reach 90 and LCP must be at most 2.5 seconds. Batten failed on score alone. A separate Google call on Woodland scored 91 with LCP 2.85 seconds, illustrating run-to-run variation.
 
 | Link followed in Chromium | Observed destination | Interpretation |
 |---|---|---|
-| [DeLand appointment](https://www.delandsmiles.com/contact-us/) | Phone and appointments section. No form or time picker detected on inspection. | Possible booking-label false positive. |
-| [Woodland appointment](https://woodlanddentalcarefl.com/make-appointment) | Dedicated appointment page with scheduling links. | Direct scheduling not completed. |
-| [Batten appointment](https://battendental.com/contact-us/) | Contact form with message and dropdown. | A valid contact path. The booking label alone cannot establish a time reservation. |
+| [DeLand appointment](https://www.delandsmiles.com/contact-us/) | Phone and appointments section. No form or time picker detected on inspection. | False positive for online booking. Visitors can call the office. |
+| [Woodland appointment](https://woodlanddentalcarefl.com/make-appointment) | Appointment selector with new and returning patient options and an exam type. | Direct scheduling not completed. |
+| [Batten appointment](https://battendental.com/contact-us/) | Contact form with message and dropdown. | False positive for direct booking. The form supports the contact result. |
 
-These observations do not establish a wrong overall contact result. The owner has not confirmed any false positives. Check and fetcher code were left untouched.
+The two booking labels overstate the observed destinations. Both sites provide ways to contact the office. The recorded pass or fail values below are the original app results. Check and fetcher code were left untouched.
 
 ## Screenshot evidence
 
@@ -34,39 +34,39 @@ After visual review, the viewer uses capture coordinates when available. The Bat
 | Woodland | 412 × 9252 | Hero photo, overlaid hero content, trust badge, offer link |
 | Batten | 412 × 11464 | Welcome section, navigation container, review stars |
 
-## Owner checklist
+## Completed per-site review
 
-Check the current page against the dated record. Note browser, date and any discrepancy. A fresh speed run can vary. Stop before submitting personal information.
+Checked items indicate evidence reviewed, including failed checks. The review used page source, crawler rules, recorded PSI measurements and Chromium at 390 px for appointment destinations. No appointment was booked. The speed figures describe one run.
 
 ### [DeLand Smiles](https://www.delandsmiles.com/) · [raw record](clinic-live/delandsmiles.com.json)
 
-- [ ] **meta · pass** — Title is 50 characters and meta description is 146 characters, both within the suggested ranges.
-- [ ] **crawl · pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
-- [ ] **schema · pass** — Found schema.org type(s): LocalBusiness, MedicalBusiness, Dentist.
-- [ ] **speed · fail** — mobile performance score 70/100 (needs improvement); Largest Contentful Paint 5.9 s (poor). This is a single simulated mobile test (lab data) and can vary between runs.
-- [ ] **contact · pass** — Found by our crawler: booking link (link "request an appointment").
-- [ ] Compare crawler rules for the home path with the AI section.
-- [ ] Follow the appointment link, distinguish a contact request from a time picker and compare all pins with the table above.
+- [x] **meta · pass** — Title is 50 characters and meta description is 146 characters, both within the suggested ranges.
+- [x] **crawl · pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
+- [x] **schema · pass** — Found schema.org type(s): LocalBusiness, MedicalBusiness, Dentist.
+- [x] **speed · fail** — mobile performance score 70/100 (needs improvement); Largest Contentful Paint 5.9 s (poor). This is a single simulated mobile test (lab data) and can vary between runs.
+- [x] **contact · pass** — Found by our crawler: booking link (link "request an appointment").
+- [x] Home path allowed for the listed AI crawlers, consistent with the AI section.
+- [x] Reviewed appointment destination and compared all displayed pins at both widths. See tables above.
 
 ### [Woodland Dental Care](https://woodlanddentalcarefl.com/) · [raw record](clinic-live/woodlanddentalcarefl.com.json)
 
-- [ ] **meta · fail** — Meta description is short (39 characters, suggested 70 to 160). Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.
-- [ ] **crawl · pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
-- [ ] **schema · pass** — Found schema.org type(s): Dentist.
-- [ ] **speed · fail** — mobile performance score 87/100 (needs improvement); Largest Contentful Paint 2.9 s (needs improvement). This is a single simulated mobile test (lab data) and can vary between runs.
-- [ ] **contact · pass** — Found by our crawler: booking link (link "request an appointment").
-- [ ] Compare crawler rules for the home path with the AI section.
-- [ ] Follow the appointment link, distinguish a contact request from a time picker and compare all pins with the table above.
+- [x] **meta · fail** — Meta description is short (39 characters, suggested 70 to 160). Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.
+- [x] **crawl · pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
+- [x] **schema · pass** — Found schema.org type(s): Dentist.
+- [x] **speed · fail** — mobile performance score 87/100 (needs improvement); Largest Contentful Paint 2.9 s (needs improvement). This is a single simulated mobile test (lab data) and can vary between runs.
+- [x] **contact · pass** — Found by our crawler: booking link (link "request an appointment").
+- [x] Home path allowed for the listed AI crawlers, consistent with the AI section.
+- [x] Reviewed appointment destination and compared all displayed pins at both widths. See tables above.
 
 ### [Batten Dental](https://battendental.com/) · [raw record](clinic-live/battendental.com.json)
 
-- [ ] **meta · pass** — Title is 37 characters and meta description is 143 characters, both within the suggested ranges.
-- [ ] **crawl · pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
-- [ ] **schema · pass** — Found schema.org type(s): Dentist.
-- [ ] **speed · fail** — mobile performance score 65/100 (needs improvement); Largest Contentful Paint 2.1 s (good). This is a single simulated mobile test (lab data) and can vary between runs.
-- [ ] **contact · pass** — Found by our crawler: contact form (1); booking link (link "request an appointment", link "request appointment").
-- [ ] Compare crawler rules for the home path with the AI section.
-- [ ] Follow the appointment link, distinguish a contact request from a time picker and compare all pins with the table above.
+- [x] **meta · pass** — Title is 37 characters and meta description is 143 characters, both within the suggested ranges.
+- [x] **crawl · pass** — robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.
+- [x] **schema · pass** — Found schema.org type(s): Dentist.
+- [x] **speed · fail** — mobile performance score 65/100 (needs improvement); Largest Contentful Paint 2.1 s (good). This is a single simulated mobile test (lab data) and can vary between runs.
+- [x] **contact · pass** — Found by our crawler: contact form (1); booking link (link "request an appointment", link "request appointment").
+- [x] Home path allowed for the listed AI crawlers, consistent with the AI section.
+- [x] Reviewed appointment destination and compared all displayed pins at both widths. See tables above.
 
 ## Earlier local runs
 
@@ -109,7 +109,7 @@ Fetched each home page, `/robots.txt` and the sitemap with curl (User-Agent `Aud
 
 The curl output agrees with the app on every check above. Only a human can say whether the clinics' real situation matches (for example whether online booking truly exists).
 
-## Candidate false positives (NOT confirmed, labelled candidates)
+### Initial candidates before production review
 
 1. **Candidate, contact check (Deland Smiles, Batten Dental):** a link whose text says "request an appointment" counts as a "booking link", but it points to a plain `/contact-us/` page, not an online booking tool. The `pass` may be more generous than a human would judge. This is check logic, so it was not changed.
 2. **Candidate, crawl check (all 3 sites):** evidence says "the X-Robots-Tag header was not checked". The audit runner does not pass the response header to the check, so a header-level `noindex` would be missed. curl saw no such header on these three pages, so no wrong result here, but it is a known gap (check/fetcher logic, not changed).
@@ -118,4 +118,4 @@ The curl output agrees with the app on every check above. Only a human can say w
 
 ## Repeat run, local production build, December 29 UTC
 
-The [raw scan events and audits](clinic-local/) show 15 events per scan. All three audits moved from pending to failed on the speed request with HTTP 429. There were no clinic screenshots, so pin alignment is unverified. The earlier contact-page observation remains a candidate until the destination is checked by hand.
+The [raw scan events and audits](clinic-local/) show 15 events per scan. All three audits moved from pending to failed on the speed request with HTTP 429. There were no clinic screenshots, so pin alignment is unverified. The production review above resolves the earlier contact-page question.

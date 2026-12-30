@@ -178,7 +178,7 @@ The first mobile capture left a single word on the final headline line. The revi
 
 ### Reproduce### Reproduce the browser checks
 
-Install Node 24, run `npm ci`, then `npx playwright install chromium firefox`. Start a built app with `npm start` or use a deployment. Replace the URL arguments below with your trusted app origin and a saved report URL.
+Install Node 24, run `npm ci`, then `npx playwright install chromium firefox webkit`. Start a built app with `npm start` or use a deployment. Replace the URL arguments below with your trusted app origin and a saved report URL.
 
 ```sh
 npm run qa:clinics -- https://YOUR-APP
@@ -187,7 +187,7 @@ npm run qa:lighthouse -- https://YOUR-APP/r/SLUG
 ```
 
 - The clinic command logs in using the local admin credentials and creates three real records. Use only an origin you control. It saves raw events and audits and exits unsuccessfully if speed does not finish.
-- The report command checks noindex, horizontal overflow, expanded evidence without JS, journey controls and axe in Chromium and Firefox at 360 and 1280 pixels. It captures screenshots and a Chromium PDF. Divider keys and emulated touch run only with a full screenshot. Missing dividers are reported as skipped.
+- The report command checks noindex, horizontal overflow, expanded evidence without JS, keyboard activation of all four journey stops, fix selection, form labels and axe in Chromium, Firefox and WebKit at 360 and 1280 pixels. It captures screenshots and a Chromium PDF. Divider keys and emulated touch run only with a full screenshot. Missing dividers are reported as skipped.
 - Lighthouse measures both presets and fails below 90 in either category. Archive the files in ignored `qa-results/` before rerunning. Review output for private information before publishing.
 - These scripts were recreated because the external sandbox tools were unavailable in this checkout.
 
@@ -196,6 +196,7 @@ npm run qa:lighthouse -- https://YOUR-APP/r/SLUG
 | Check | Status | What to verify |
 |---|---|---|
 | Firefox | Done on production using Playwright | 360 and 1280 px, JS on/off, keyboard divider, expanded stops, overflow and axe. Chromium also passed an emulated touch drag. |
+| Playwright WebKit 27.2 | Done on Windows | 360 and 1280 px, JS on/off, keyboard controls, overflow and axe. |
 | Safari | Not done | Watch the scan rows arrive, open all four stops, check the fix plan and zoom to 200%. |
 | Windows Narrator | Partial | The slider announced a 60/40 split after Right Arrow. The journey region was spoken and Enter opened Land. Full spoken stop states and the fix plan still need review. |
 | NVDA or VoiceOver | Not done | Check divider percentages with arrows and Home/End. Expand each stop, listen for status, toggle a fix and verify the count and form labels. |
@@ -222,7 +223,7 @@ npm run qa:lighthouse -- https://YOUR-APP/r/SLUG
 
 - The crawler reads server HTML only. JS-rendered content (chat widgets, booking tools) may be missed.
 - The crawl check does not read the `X-Robots-Tag` response header of the audited page (the evidence text says so).
-- The contact check counts a link with text like "request an appointment" as a booking link even if it only leads to a contact page (candidate false positive, see `docs/real-site-runs.md`).
+- The contact check counts a link with text like "request an appointment" as a booking link even if it only leads to a contact page (confirmed label issue, see `docs/real-site-runs.md`).
 - Keyless PageSpeed returned HTTP 429. The keyed production runs succeeded. Existing protected check fixtures remain unchanged. The PSI parser test uses a trimmed real Google response.
 - Gemini 3.5 Flash-Lite returned a real draft. Human review is required. A combined title and description recommendation can mention both fields when only one failed.
 - Reports render without JavaScript. The interactive divider, enquiries and automatic speed refresh need JavaScript. Screenshot requests reaching the server share a 30 per minute limit per client IP.
@@ -233,10 +234,10 @@ npm run qa:lighthouse -- https://YOUR-APP/r/SLUG
 
 | Site | Evidence | Assessment |
 |---|---|---|
-| DeLand Smiles | Appointment link opens a contact page with a phone number. | Possible overstatement of online booking. |
-| Batten Dental | Appointment link opens a contact form. | Contact path verified. Direct scheduling unconfirmed. |
+| DeLand Smiles | Appointment link opens a contact page with a phone number. | False positive for online booking. The phone number still provides a contact route. |
+| Batten Dental | Appointment link opens a contact form. | False positive for direct booking. The form supports the contact pass. |
 
-The detector accepts contact paths. The phrase “booking link” does not establish that a visitor can reserve a time. Owner confirmation is still open in the [per-site checklist](docs/real-site-runs.md).
+The detector accepts contact paths. The phrase “booking link” does not establish that a visitor can reserve a time. See the [completed per-site review](docs/real-site-runs.md) for the observed destinations.
 
 ## Docs
 

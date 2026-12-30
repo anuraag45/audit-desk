@@ -1,11 +1,11 @@
-import { chromium, firefox } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 
 const url = new URL(process.argv[2]);
 mkdirSync('qa-results', { recursive: true });
-for (const engine of [chromium, firefox]) {
+for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch();
   try {
     for (const width of [360, 1280]) {
@@ -32,10 +32,29 @@ for (const engine of [chromium, firefox]) {
             console.error(name, violations.map(v=>v.id));
             process.exitCode=1;
           }
-          const stop = page.locator('button[aria-expanded=false]').first();
-          const panel = await stop.getAttribute('aria-controls');
-          await stop.click();
-          assert(await page.locator('[id="'+panel+'"]').isVisible());
+          const stops = page.getByRole('button', {name:/^Step [1-4]:/});
+          assert.equal(await stops.count(), 4);
+          for (const stop of await stops.all()) {
+            const panel = await stop.getAttribute('aria-controls');
+            if (await stop.getAttribute('aria-expanded') === 'true') await stop.press('Enter');
+            await stop.press('Enter');
+            await page.waitForSelector('[id="'+panel+'"]:visible', {timeout:5000});
+            assert.equal(await stop.getAttribute('aria-expanded'), 'true');
+          }
+          const plan = page.getByRole('region', {name:'Your fix plan'});
+          const fix = plan.getByRole('checkbox').first();
+          if (await fix.count()) {
+            const empty = plan.getByText('Nothing selected', {exact:true});
+            await empty.waitFor();
+            await fix.press('Space');
+            await empty.waitFor({state:'hidden'});
+            assert(await fix.isChecked());
+            await fix.press('Space');
+            await empty.waitFor();
+            for (const name of ['Your name','Email']) {
+              assert(await plan.getByRole('textbox', {name, exact:true}).isVisible());
+            }
+          }
           const slider = page.getByRole('slider');
           if (await slider.count()) {
             await slider.press('Home');
