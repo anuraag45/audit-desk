@@ -61,6 +61,8 @@ test("display name persists and shows in the account menu; unsaved changes warn"
   await page.fill("#displayName", "QA Owner");
   await page.click('button:has-text("Save display name")');
   await expect(page.getByText("Display name saved").first()).toBeVisible();
+  await expect(page.locator('header button:has-text("QA Owner")')).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(page.locator("#displayName")).toHaveValue("QA Owner");
   await expect(page.locator('header button:has-text("QA Owner")')).toHaveCount(1);
