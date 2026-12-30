@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 2026-12-31. Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
+Last updated: 2026-12-30 (phase 3 close). Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
 
 ## Baseline (before any change)
 
@@ -25,7 +25,7 @@ Kiro's spec gates (requirements, design, tasks) are pre-approved by the owner's 
 |---|---|---|---|
 | 1. Foundation | written | built (FEAT-002 to FEAT-005). Open: task 1.20 stays unticked until the suite has run on Firefox and WebKit | Chromium: yes. Firefox and WebKit: not run, not runnable in this sandbox |
 | 2. Client acquisition | written | built (FEAT-006 to FEAT-009). Task 2.19 open | Chromium: yes. Firefox and WebKit: not run |
-| 3. Advanced auditing | written | in progress on `feature/phase-3-advanced-auditing`: FEAT-010 (rich results, extended checks, score, detail page) | unit and API tests, typecheck, lint, build: yes. Browser, axe and Lighthouse: not yet (tasks 3.23) |
+| 3. Advanced auditing | written | built (FEAT-010 to FEAT-013). Open: 3.22 (no real PageSpeed run; crawl on one site only) and 3.23 (Firefox and WebKit) | Chromium, axe and Lighthouse: yes. Firefox and WebKit: not run. Real PageSpeed: not run (no key) |
 
 Task checklists are in each `tasks.md`. A task is ticked only after its tests pass.
 
@@ -319,3 +319,46 @@ Results:
 Fixed while testing: the print-only cover was an `h1` and broke an existing "one h1" test (now a paragraph); the summary variant ran onto a second page once extended results existed (now compact, one page); the analytics table overflowed at 360 px (fixed layout).
 
 Gaps: the cron route has not run on Vercel; no real PageSpeed or Gemini call; real-site regression runs (3.22) not done; Firefox and WebKit not run; blank pages found by a size heuristic; no screenshots for the new pages added to `docs/screenshots`; analytics ranges are by record creation time.
+
+## Phase 3 close (FEAT-013, December 30, 2026)
+
+### Branch head commits
+
+| Branch | Head | Stacked on |
+|---|---|---|
+| `main` | `88e16da` (unchanged) | |
+| `feature/phase-1-foundation` | `fb8d2e3` | `main` |
+| `feature/phase-2-client-acquisition` | `37d1791` | phase 1 head `fb8d2e3` |
+| `feature/phase-3-advanced-auditing` | the commit that adds this section (last content commit before it: `d1b6879`; check with `git log -1 feature/phase-3-advanced-auditing`) | phase 2 head `37d1791` |
+
+Merge order and retargeting: see [deployment.md](deployment.md). Nothing was pushed, merged or deployed by this work.
+
+### Done in this pass
+
+- Real-site regression through the app pipeline on an isolated in-memory database (`scripts/regression-run.mjs`): standard audit and extended checks on delandsmiles.com, woodlanddentalcarefl.com and battendental.com, 5 requests per site, nothing submitted. Results identical to earlier runs except speed, which is unknown (no key). See [real-site-runs.md](real-site-runs.md).
+- Section 8 end to end list mapped to specs in [testing.md](testing.md); every item was already covered. New opt-in spec `99zz-screenshots-phase3` writes 20 mobile and desktop screenshots of phase 3 pages (FIXTURE data) to `docs/screenshots/phase-3`.
+- Fix found while reviewing those screenshots: the last date label of the history chart was cut off at the right edge (`src/components/compare/history-chart.tsx`, first and last labels now anchored inward).
+- Final Lighthouse (100 / 100 mobile and desktop on the public report and the before and after page) and `qa:report` (all "layout OK"), see [lighthouse.md](lighthouse.md).
+- Docs: README (features, env vars, scripts, docs links), deployment guide rewritten (env vars, `CRON_SECRET`, merge order, migrations in order with dry run first, backup, rollback per phase, troubleshooting, recovery, privacy), phase 3 sections in architecture, user guide, API, known limitations, free-tier limits, roadmap.
+- Secret check: `git diff main...HEAD` searched for Google keys, credentialed MongoDB URIs, private keys, AWS and GitHub tokens, bearer literals and JWTs, and every tracked file searched for the `.env.local` values (without printing them). Only placeholder URIs in tests (`user:...@cluster0.abcde...`, `db.example.com`) matched. The one `.env.local` value found in a tracked file is the local, credential-free database address already documented in the README on `main`.
+
+### Final verification
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 89 files, 1070 passed, 1 skipped (live Gemini smoke test, no key). The 388 baseline tests all pass. |
+| `npm run build` | compiled |
+| `E2E_BROWSERS=chromium npm run test:e2e` | 132 passed, 6 skipped (opt-in screenshot specs), 0 failed, 7.2 min |
+| Firefox, WebKit | cannot launch (details in [testing.md](testing.md)) |
+| Lighthouse, `qa:report` | 100 / 100 on all four runs; all "layout OK" (Chromium) |
+
+### Unfinished, precisely
+
+1. Firefox and WebKit runs of the whole suite and of `qa:report` (tasks 1.20, 2.19, 3.23). Blocked by the sandbox: Firefox needs NSS 3.126 or newer (system 3.124), WebKit needs glibc with DT_RELR (system 2.34), and the system is read-only. Needs a Debian or Ubuntu machine with `npx playwright install --with-deps`.
+2. Real PageSpeed mobile and desktop runs on the three clinics, and therefore real values for Lighthouse accessibility, contrast, tap targets and `perf.*` (task 3.22). Needs a `PAGESPEED_API_KEY`.
+3. 3-page crawl of delandsmiles.com and battendental.com (only woodlanddentalcarefl.com was crawled), and comparison, competitors and the before and after page on real sites (fixtures only).
+4. The daily cron has not run on Vercel.
+5. Live Gemini call (no key); a fake Gemini server cannot be attached to the production build the e2e suite runs (task 2.19).
+6. Screen reader and real device testing.
+
