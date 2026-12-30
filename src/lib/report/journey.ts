@@ -151,8 +151,9 @@ export function journeySummary(stops: StopView[]): Summary {
         ? `Your website has a break at the ${failing[0]} step.`
         : `Your website has breaks at the ${joinNames(failing)} steps.`;
     const rest = unknown.length + pending.length;
+    const issues = stops.flatMap((stop) => stop.checks.filter((c) => c.state === "fail").map((c) => c.title.toLowerCase()));
     const subtext =
-      "A break is a step where our check found a problem a visitor could run into." +
+      `Start by reviewing ${joinNames(issues)}.` +
       (rest > 0 ? ` We could not yet confirm ${rest === 1 ? "one other step" : `${rest} other steps`}, which is not the same as a problem.` : "");
     return { kind: "fail", headline, subtext };
   }

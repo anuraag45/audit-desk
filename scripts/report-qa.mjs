@@ -44,13 +44,18 @@ for (const engine of [chromium, firefox]) {
             assert.equal(await slider.getAttribute('aria-valuenow'),'100');
             if (width===360 && engine===chromium) {
               const session = await context.newCDPSession(page);
-              const box = await slider.locator('span.sticky').boundingBox();
+              await slider.press('PageDown');
+              await slider.press('PageDown');
+              const knob = slider.locator('span.sticky');
+              await knob.evaluate(el => el.scrollIntoView({block:'center'}));
+              const box = await knob.boundingBox();
               const x = Math.min(width-2,box.x+box.width/2);
               const y = box.y+box.height/2;
+              assert(await page.evaluate(({x,y}) => !!document.elementFromPoint(x,y)?.closest('[role=slider]'), {x,y}));
               for (const [type,offset] of [['touchStart',0],['touchMove',-100],['touchEnd',0]]) {
                 await session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+offset,y}]});
               }
-              await page.waitForFunction(()=>Number(document.querySelector('[role=slider]').ariaValueNow)<90);
+              await page.waitForFunction(()=>Number(document.querySelector('[role=slider]').getAttribute('aria-valuenow'))<45, undefined, {timeout:5000});
               console.log('Emulated touch drag verified');
             }
           } else console.log(name,'no divider to test');

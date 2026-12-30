@@ -105,7 +105,7 @@ export default function JourneyPath({ stops, initialOpen }: { stops: StopView[];
                     <path d="M13 3l-3 8h5l-4 10" />
                   </svg>
                   <span>
-                    Break<span className="font-normal text-ink-soft">: the path stops here until this is fixed.</span>
+                    Break<span className="font-normal text-ink-soft">: review this step in the findings below.</span>
                   </span>
                 </p>
               )}

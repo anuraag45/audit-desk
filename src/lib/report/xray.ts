@@ -16,8 +16,8 @@ export type Rect = { top: number; left: number; width: number; height: number };
 /** The part of the stored PSI data that this module reads. The heavy base64 may be replaced by flags. */
 export type XrayPsi = {
   finalScreenshot?: string;
-  fullPageScreenshot?: { screenshot?: { data?: string; width?: number; height?: number } };
-  auditNodes?: Record<string, { boundingRect: Partial<Rect> }[]>;
+  fullPageScreenshot?: { screenshot?: { data?: string; width?: number; height?: number }; nodes?: Record<string, Partial<Rect>> };
+  auditNodes?: Record<string, { lhId?: string; boundingRect: Partial<Rect> }[]>;
   /** Set by the report page, which does not load the base64. When set it wins over inspecting `data`. */
   hasFullShot?: boolean;
   hasFinalShot?: boolean;
@@ -111,11 +111,26 @@ export function buildXray(psi: XrayPsi | null | undefined, checks: XrayCheck[]):
       const nodes = psi.auditNodes?.[auditId];
       if (!Array.isArray(nodes)) continue;
       for (const node of nodes) {
-        const f = normaliseRect(node?.boundingRect, w as number, h as number);
-        if (!f) continue;
-        if (!outlines.some((o) => o.label === meta.label && same(o, f))) outlines.push({ ...f, auditId, checkId: meta.checkId, label: meta.label });
+        // Audit rects describe the viewport at measurement time. Layout can change before
+        // capture. Match by Lighthouse id to the full-page image, including older stored runs.
+        const id = node?.lhId;
+        const locations = psi.fullPageScreenshot?.nodes;
+        const captured = id && locations && Object.hasOwn(locations, id) ? locations[id] : undefined;
+        const f = normaliseRect(captured ?? node?.boundingRect, w as number, h as number);
+        // Large page wrappers and floating frames can cover unrelated or obscured content.
+        if (!f || (f.h > 0.5 && f.w > 0.9) || id?.endsWith("-IFRAME")) continue;
+        const existing = outlines.find((o) => o.checkId === meta.checkId && same(o, f));
+        if (existing) {
+          if (!existing.label.split(" · ").includes(meta.label)) {
+            existing.label += " · " + meta.label;
+            const pin = pins.find((p) => p.checkId === meta.checkId && same(p, f));
+            if (pin) pin.label = existing.label;
+          }
+          continue;
+        }
+        outlines.push({ ...f, auditId, checkId: meta.checkId, label: meta.label });
         const st = status.get(meta.checkId);
-        if (st === "fail" && pins.length < MAX_PINS && !pins.some((p) => p.label === meta.label && same(p, f))) {
+        if (st === "fail" && pins.length < MAX_PINS) {
           pins.push({ ...f, n: pins.length + 1, checkId: meta.checkId, label: meta.label });
           pinned.add(meta.checkId);
         }

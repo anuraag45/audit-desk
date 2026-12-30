@@ -107,8 +107,7 @@ h3 {
   .avoid-break {
     break-inside: avoid;
   }
-  /* X-ray: a clean light report. The screenshot prints with every outline visible (no divider, no
-     dimmed copy), the dark tokens are swapped for their paper twins inside the rack. */
+  /* Print one screenshot strip per pin. Keep the pin and its label together. */
   .xray-rack {
     --dark: #fff;
     --dark-2: #fff;
@@ -119,18 +118,15 @@ h3 {
     --fail-d: #a8281c;
     --unknown-d: #4d5560;
     --pending-d: #7a4f00;
-    break-inside: avoid;
   }
   .xray-window {
-    max-height: none !important;
-    overflow: visible !important;
+    max-height: 80mm !important;
+    overflow: hidden !important;
   }
-  .xray-layer {
-    clip-path: none !important;
-    background: transparent !important;
-  }
-  .xray-dim,
-  .xray-handle {
+  .xray-layer, .xray-handle {
     display: none !important;
+  }
+  .xray-rack h3 {
+    break-after: avoid;
   }
 }

@@ -199,13 +199,13 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
           Local development demo: a Lighthouse run of this app itself, not a clinic.
         </p>
       )}
-      <p className="mt-2 max-w-prose text-sm">
+      <p className="xray-instructions mt-2 max-w-prose text-sm print:hidden">
         {kind === "full"
-          ? "Drag the handle, or focus it and use the arrow keys. On the left is the page as the test loaded it. On the right are the elements the test pointed at."
+          ? "Drag the divider or use the arrow keys to compare the original page with the highlighted elements. Scroll inside the image to explore."
           : "This is the page as the test loaded it."}
       </p>
 
-      <div className="mt-3 border-2 border-dark-line">
+      <div className={hasPins ? "mt-3 border-2 border-dark-line print:hidden" : "mt-3 border-2 border-dark-line"}>
         {kind === "full" && width && height ? (
           <div className="xray-window max-h-[75vh] overflow-y-auto overscroll-contain bg-dark-2" style={{ touchAction: "pan-y" }}>
             <div ref={stageRef} className="relative select-none" style={{ aspectRatio: `${width} / ${height}` }}>
@@ -298,7 +298,17 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
           <h3 className="font-display text-lg font-extrabold text-white print:text-black">Pinned on the page</h3>
           <ul className="m-0 mt-1 list-none divide-y divide-dark-line p-0">
             {pins.map((p) => (
-              <li key={p.n}>
+              <li key={p.n} className="avoid-break">
+                {width && height && (
+                  <div className="relative hidden h-28 w-72 overflow-hidden print:block" aria-hidden="true">
+                    {/* Print a strip at the measured location instead of splitting a tall image across pages. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt="" className="absolute w-full" style={{ top: 32 - p.y * 288 * height / width }} />
+                    <span className="absolute top-8 border-2 border-accent-d" style={{
+                      left: `${p.x * 100}%`, width: `${p.w * 100}%`, height: Math.min(78, p.h * 288 * height / width),
+                    }} />
+                  </div>
+                )}
                 <StepButton stopId={p.stopId}>
                   <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-d text-xs font-extrabold text-dark print:text-white">
                     {p.n}

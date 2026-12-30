@@ -42,7 +42,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
     { $match: { slug: slug.data } },
     { $limit: 1 },
     { $addFields: { hasFullShot: isImage("$psi.fullPageScreenshot.screenshot.data"), hasFinalShot: isImage("$psi.finalScreenshot") } },
-    { $project: { "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0, "psi.fullPageScreenshot.nodes": 0 } },
+    { $project: { "psi.finalScreenshot": 0, "psi.fullPageScreenshot.screenshot.data": 0 } },
   ]);
   if (!audit) notFound();
 
@@ -70,7 +70,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
       <noscript>
         <style>{`
           article [role="region"], article .print-fixes { display: block }
-          article form, article [aria-expanded] .no-print, article .xray-handle { display: none }
+          article form, article .xray-instructions, article [aria-expanded] .no-print, article .xray-handle { display: none }
         `}</style>
         <p className="no-print">All steps are expanded. Enable JavaScript to interact with the report or send an enquiry.</p>
       </noscript>
@@ -83,7 +83,7 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
           <p className="mt-4">No results were saved for this report.</p>
         ) : (
           <>
-            <h1 className="mt-4 max-w-[16ch] font-display text-[2.25rem] font-extrabold leading-[1.02] tracking-tight sm:text-5xl lg:max-w-[22ch] lg:text-[3.5rem]">{summary.headline}</h1>
+            <h1 className="mt-4 max-w-[16ch] text-balance font-display text-[2.25rem] font-extrabold leading-[1.02] tracking-tight sm:text-5xl lg:max-w-[22ch] lg:text-[3.5rem]">{summary.headline}</h1>
             <p className="mt-4 max-w-prose text-lg font-medium">{summary.subtext}</p>
           </>
         )}
