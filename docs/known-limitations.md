@@ -3,7 +3,8 @@
 Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 ## Testing
-- **Firefox and WebKit were not run.** The suite is configured for Chromium, Firefox and WebKit (`tests/e2e/playwright.config.ts`), but both browsers fail to launch in the development sandbox (missing system libraries, and `npx playwright install-deps` needs `apt-get`, which does not exist there). Only Chromium results are recorded. Run `npm run test:e2e` on a machine where all three start.
+
+Ubuntu ran all three engines. See [release evidence](testing.md#ubuntu-browser-results). Real Safari, assistive technology and device checks remain open.
 - The e2e test "new audit" and "re-run" fetch `example.com` for real. They skip with a stated reason when it is not reachable.
 - Lighthouse numbers are local, single runs of fixture reports, not Vercel production.
 - Screen reader and real phone testing were not done.
@@ -28,11 +29,9 @@ Sections were added per phase; later sections extend or replace earlier ones whe
 - CSV: the file travels as JSON text, there is no multipart upload. Excel in some locales writes `;` as the separator, which this importer does not detect (it would show one column). Save as "CSV UTF-8 (comma delimited)". Imported leads cannot be tied to an audit. Duplicate detection reads up to 50,000 existing records.
 - Import duplicate rule for leads compares email and phone only. A lead with neither is never a duplicate.
 - Follow-up drafts need a completed audit linked to the record.
-- Firefox and WebKit were not run (they cannot start in the development sandbox).
 
 ## Phase 2 close
 
-- **Firefox and WebKit were not run** for any phase 2 flow, so "e2e on three browsers" is not met. Chromium only.
 - **Gemini was never called live** (no key in this environment) and is skipped in the browser suite; it is tested against a local fake server.
 - The sidebar follow-up badge updates when the layout re-renders (navigation that reloads the layout, `router.refresh()`), not on a timer.
 - "Schedule next" is offered on the Follow-ups page, prospect pages and lead pages; a follow-up linked only to an audit has no such step.
@@ -55,7 +54,6 @@ Sections were added per phase; later sections extend or replace earlier ones whe
 
 ## Phase 3 close
 
-- **Firefox and WebKit were never run** for any phase. They cannot launch in the development sandbox (Firefox needs NSS 3.126 or newer, the system has 3.124; WebKit needs a newer glibc than 2.34; system packages cannot be installed). Details in [testing.md](testing.md). Run `npm run test:e2e` on a Debian or Ubuntu machine before relying on them.
 - The keyed follow-up used PSI performance only. Accessibility, contrast, tap target and unavailable field results remain unknown. Single lab samples vary, especially Batten’s 25-point mobile drop. See [results](real-site-runs.md#keyed-regression-and-manual-verification-lists).
 - All three crawls completed three pages. Same-host filtering and response reuse limited requests. Two separate DeLand observations were 15 seconds apart with no paired speed measurement. The competitor table used the three live audit results.
 - The daily cron has not run on Vercel. Locally it is tested with the bearer secret against the production build.

@@ -326,3 +326,15 @@ Ubuntu 24.04 [release run](https://github.com/anuraag45/audit-desk/actions/runs/
 Local cron GET handler with the .env.local bearer and isolated empty MongoDB returned HTTP 200 with zero due and processed. Anonymous GET returned HTTP 401. The live Gemini Vitest run passed one test with gemini-3.5-flash-lite. A separate prompt using only Woodland’s verified meta failure passed model-output validation, but the text invented sender experience. Manual review removed it. No message was sent. This tested prompt creation, generation and validation without saving a contact or exercising the agency settings UI.
 
 The DeLand mobile call returned lighthouseResult.categories.performance.score, lighthouseResult.audits and loadingExperience. The app extracted LCP, CLS, FCP, TBT and Speed Index. Field metrics were unavailable. See [Google PSI v5](https://developers.google.com/speed/docs/insights/v5/reference/pagespeedapi/runpagespeed) and the [measured records](real-site-runs.md#keyed-regression-and-manual-verification-lists).
+
+## Ubuntu browser results
+
+On Ubuntu 24.04 and Node 24 the combined [install with dependencies](https://github.com/anuraag45/audit-desk/actions/runs/52803014230) completed. The initial HTTP WebKit login failed. The test server now exposes an HTTPS loopback endpoint for WebKit. All three engines use the existing Secure cookie, isolated MongoDB and production build. The matrix runs npm run test:e2e per engine.
+
+| Full suite | Passed | Skipped | Failed | Duration |
+|---|---:|---:|---:|---:|
+| [Chromium](https://github.com/anuraag45/audit-desk/actions/runs/52814818231/job/163485425203) | 132 | 6 | 0 | 7.0 min |
+| [Firefox](https://github.com/anuraag45/audit-desk/actions/runs/52814818231/job/163485424526) | 132 | 6 | 0 | 11.2 min |
+| [WebKit](https://github.com/anuraag45/audit-desk/actions/runs/52816340213/job/163490595514) | 132 | 6 | 0 | 11.4 min |
+
+These runs used the same application and tests. The second run removed the dependency-install timeout. Firefox then exposed a navigation race after scheduling a follow-up (128 passed, one failed). The test now waits for the refresh before navigating. Each engine runs axe and native print CSS assertions. A4 page counts use Chromium across all jobs. The six skips cover opt-in screenshots. Browser outreach uses the template path. The real Gemini request and model validation ran separately. Earlier sandbox restrictions and counts in this file describe historical runs.
