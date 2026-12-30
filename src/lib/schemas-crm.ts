@@ -165,3 +165,12 @@ export const followUpActionSchema = z.discriminatedUnion("action", [
     .refine((v) => v.days !== undefined || (!!v.date && !!v.time), { message: "Choose 1, 3 or 7 days, or a date and time" }),
   z.object({ action: z.literal("reschedule"), ...when, note: text(500).optional(), type: z.enum(FOLLOW_UP_TYPES).optional() }).strict(),
 ]);
+
+// ---- CSV import ----
+const importTarget = z.enum(["prospects", "leads"]);
+const mappingSchema = z.record(z.string().max(40), z.number().int().min(0).max(49).nullable());
+// The file travels as text in JSON. 2.1 MB of characters leaves room for the escaping the JSON adds.
+const csvText = z.string().min(1).max(2_100_000);
+export const importPreviewSchema = z.object({ target: importTarget, csv: csvText, mapping: mappingSchema.optional() }).strict();
+export const importCommitSchema = z.object({ target: importTarget, csv: csvText, mapping: mappingSchema, confirm: z.literal(true), expectedRows: z.number().int().min(1).max(1000) }).strict();
+export const importTemplateQuery = z.object({ target: importTarget });

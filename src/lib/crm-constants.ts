@@ -4,7 +4,7 @@
 // Lead pipeline in display order. The first five are the original statuses and stay valid as stored.
 export const LEAD_STATUSES = ["new", "contacted", "replied", "qualified", "proposal_sent", "negotiation", "won", "lost"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
-export const LEAD_SOURCES = ["enquiry", "manual", "prospect"] as const;
+export const LEAD_SOURCES = ["enquiry", "manual", "prospect", "import"] as const;
 export const STATUS_LABELS: Record<LeadStatus, string> = {
   new: "New",
   contacted: "Contacted",
