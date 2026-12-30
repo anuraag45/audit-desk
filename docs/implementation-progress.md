@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 2026-12-30. Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
+Last updated: 2026-12-31. Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
 
 ## Baseline (before any change)
 
@@ -185,6 +185,43 @@ Results (this feature):
 | Gemini | HTTP boundary tested against a labelled local fake server (200, fenced JSON, bad JSON, 429 with retry and quota, 5xx retry, 4xx, timeout, rate limit, rejected output). Live smoke test skipped: no key. |
 
 Not done in FEAT-007: editable footer wording and recent-contact window in Settings, per-section regenerate, follow-up drafts from recorded communications, Gemini in Playwright (the e2e server runs in production mode, where the fake-server override is ignored), Lighthouse for the new pages, CSV, report analytics, `migrate-phase2.ts`.
+
+### FEAT-008: report analytics, CSV, personal data, leftovers (2026-12-31, branch `feature/phase-2-client-acquisition`)
+
+Built (spec tasks 2.1, 2.14, 2.15, 2.18 ticked; 2.16 done except the Overview figure, see `tasks.md`).
+
+- **Report views:** model `ReportView`, `src/lib/analytics/{bots,visitor-hash,record-view,track,queries}.ts`, hook in `src/app/r/[slug]/page.tsx` (one `after()` upsert, errors swallowed, nothing recorded for revoked, disabled or expired reports), panel "Report views (estimates)" on the audit page. Daily-salted HMAC token, no IP or user agent stored, 400 day TTL.
+- **CSV:** `src/lib/csv.ts` parser and writer, export of audits, prospects, leads and follow-ups, two-step import of prospects and leads, page Settings, Import and export.
+- **Personal data:** `GET /api/{prospects,leads}/[id]/data-export` (JSON, logged) next to the existing opt-out and erase. Erase keeping aggregate counts is now tested.
+- **Leftovers:** (a) follow-up drafts (template and Gemini) from recorded communications, notes and verified findings, launched from prospect, lead and the follow-ups list; (b) Settings, Outreach (opt-out line, recent-contact window); (c) `migrate-lead-statuses` documented as the phase 2 migration; (d) per-section regenerate not built, documented in `docs/outreach.md`; (e) `docs/prospect-management.md` and `docs/lead-management.md`.
+
+Decisions:
+
+| Decision | Reason |
+|---|---|
+| Visitor token includes the UTC day, so unique counts are per day and the same person on two days counts twice | Brief: no fingerprinting, no tracking across days. The UI says so. |
+| An empty or missing user agent counts as a bot | Cannot tell, and real browsers always send one. |
+| The signed session cookie (signature only, no database read) marks an owner preview | Cheap on the public path. |
+| Import reads the file as JSON text, no multipart | One code path, the same size limit on both sides, easy to test. Documented. |
+| Import skips suppressed rows with no override | R4.3 allows an owner choice; the safe default was kept and the choice was not built. |
+| A cell that starts with `= + - @` is rejected on import, except a `+` phone number | Neutralising silently would store altered data. The invalid-row report says why. |
+| Commit needs `confirm: true` and the previewed row count, and re-validates | A stale preview cannot import more than the owner saw. |
+| Lead `source` gained `import` | Additive enum value. |
+| Follow-up drafts do not apply the recent-contact block | A follow-up is meant to follow soon. Do-not-contact and footer rules still apply. |
+| `LEAD_SOURCES` change, `Mail` alias and the footer check now accept the owner's wording or the built-in line | Needed by the features above. |
+
+Results (this feature):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 64 files, 844 passed, 1 skipped (793 before). No existing test was edited. |
+| `npm run build` | compiled successfully |
+| `npm run test:e2e` (Chromium, whole suite) | 101 passed, 2 skipped, 0 failed |
+| Lighthouse, public report after the hook | mobile 96, 100, 100 and 100, desktop 100, accessibility 100 everywhere. The 96 was the first cold run (CLS 0.12) and did not repeat; cause not found. Details in `docs/lighthouse.md`. |
+| Firefox, WebKit | not run (cannot launch here) |
+
+Not done in FEAT-008: Overview figure for report views, per-section regenerate, enquiry communication backfill, lead bulk routes, Firefox and WebKit runs, live Gemini smoke test (no key), follow-ups nav badge and "Schedule next" shortcut (2.13), the rest of 2.17, 2.19 and 2.20 (country list and most docs exist; a final phase report and screenshots with fixture data do not).
 
 ## What already satisfies requirements (no rebuild)
 

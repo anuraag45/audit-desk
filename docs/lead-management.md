@@ -8,7 +8,7 @@ A lead is a person or business that asked for help (an enquiry from a public rep
 
 ## Pipeline
 
-New, Contacted, Replied, Qualified, Proposal sent, Negotiation, Won, Lost. The first five original statuses (`new`, `contacted`, `replied`, `won`, `lost`) are stored exactly as before. Every status change appends to `statusHistory` (newest last, at most 100 entries, with an optional note). The list page has a table and an accessible board with a **Move to** select on each card (drag and drop is not required).
+New, Contacted, Replied, Qualified, Proposal sent, Negotiation, Won, Lost. The original five statuses (`new`, `contacted`, `replied`, `won`, `lost`) are stored exactly as before. Every status change appends to `statusHistory` (newest last, at most 100 entries, with an optional note). The list page has a table and an accessible board with a **Move to** select on each card (drag and drop is not required).
 
 ## Fields
 
