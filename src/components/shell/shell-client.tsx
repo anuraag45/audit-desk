@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BellIcon, CloseIcon, CollapseIcon, LeadsIcon, Logo, MenuIcon, OverviewIcon, PlusIcon, UserIcon } from "./icons";
+import { AuditsIcon, BellIcon, CloseIcon, CollapseIcon, LeadsIcon, Logo, MenuIcon, OverviewIcon, PlusIcon, UserIcon } from "./icons";
+import { SessionExpiredDialog } from "./session-expired";
+import { ToastProvider } from "@/components/ui/toast";
 import { NAV_ITEMS, breadcrumbs, isActive, type NavIcon } from "./nav";
 
-const ICONS: Record<NavIcon, () => ReactNode> = { overview: OverviewIcon, leads: LeadsIcon };
+const ICONS: Record<NavIcon, () => ReactNode> = { overview: OverviewIcon, audits: AuditsIcon, leads: LeadsIcon };
 
 // ---- collapse preference, kept in localStorage and read without an effect (no flash, no hydration mismatch) ----
 const COLLAPSE_KEY = "ad.nav.collapsed";
@@ -270,7 +272,10 @@ export default function ShellClient({ email, displayName, unread, children }: { 
           <AccountMenu email={email} displayName={displayName} />
         </header>
         <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-3 py-6 outline-none sm:px-6">
-          {children}
+          <ToastProvider>
+            {children}
+            <SessionExpiredDialog />
+          </ToastProvider>
         </main>
       </div>
     </div>

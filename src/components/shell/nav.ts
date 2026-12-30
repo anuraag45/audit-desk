@@ -1,10 +1,11 @@
 // Only sections that exist are listed. Add Audits, Prospects, Follow-ups, Templates, Analytics and
 // Settings here when their pages ship, so the sidebar never links to something unbuilt.
-export type NavIcon = "overview" | "leads";
+export type NavIcon = "overview" | "audits" | "leads";
 export type NavItem = { href: string; label: string; icon: NavIcon; exact?: boolean };
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: "overview", exact: true },
+  { href: "/dashboard/audits", label: "Audits", icon: "audits" },
   { href: "/dashboard/leads", label: "Leads", icon: "leads" },
 ];
 

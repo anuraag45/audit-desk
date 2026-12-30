@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { safeNextPath } from "@/lib/safe-redirect";
 
 // No signup link or route exists on purpose: the admin is created by scripts/seed-admin.ts only.
 export default function LoginPage() {
@@ -20,7 +21,8 @@ export default function LoginPage() {
       body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
     });
     if (res.ok) {
-      router.push("/dashboard");
+      // ?next= comes from the session-expired dialog; only same-site dashboard paths are accepted.
+      router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")));
       router.refresh();
       return;
     }
