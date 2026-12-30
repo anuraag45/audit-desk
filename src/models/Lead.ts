@@ -43,6 +43,8 @@ const leadSchema = new Schema(
     lastContactedAt: { type: Date },
     archivedAt: { type: Date },
     mergedIntoId: { type: Schema.Types.ObjectId, ref: "Lead" },
+    // Set when the owner erased this lead's personal data (services/compliance.ts).
+    erasedAt: { type: Date },
     // Newest last, capped at 100 entries by the service ($slice).
     statusHistory: { type: [statusEntry], default: undefined },
   },

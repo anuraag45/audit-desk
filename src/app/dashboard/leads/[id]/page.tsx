@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import ComplianceActions from "@/components/crm/compliance-actions";
 import CommLogForm from "@/components/crm/comm-log";
 import FollowUpForm from "@/components/crm/follow-up-form";
 import { CommTimeline, FollowUpList } from "@/components/crm/timeline";
 import LeadDetail from "@/components/leads/lead-detail";
+import { BTN_PRIMARY } from "@/components/settings/ui";
 import { getAgencyTimeZone } from "@/lib/agency";
 import { getSession } from "@/lib/auth";
 import { statusLabel } from "@/lib/crm-constants";
@@ -14,6 +16,7 @@ import { objectIdSchema } from "@/lib/schemas";
 import { listCommunications } from "@/lib/services/communications";
 import { getLead } from "@/lib/services/leads";
 import { FollowUp } from "@/models/FollowUp";
+import { Lead } from "@/models/Lead";
 
 export const metadata: Metadata = { title: "Lead | Audit Desk" };
 
@@ -61,6 +64,20 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <LeadDetail
         lead={{ id: lead.id, source: lead.source, businessName: lead.businessName, contactName: lead.contactName, email: lead.email, phone: lead.phone, whatsapp: lead.whatsapp, status: lead.status, notes: lead.notes, dealValue: lead.dealValue, currency: lead.currency, owner: lead.owner, archived: lead.archived, mergedIntoId: lead.mergedIntoId }}
       />
+
+      <section aria-labelledby="out-h">
+        <h2 id="out-h" className={`${h2} mb-2`}>Outreach and privacy</h2>
+        {lead.audits.length > 0 ? (
+          <Link className={BTN_PRIMARY} href={`/dashboard/outreach/new?auditId=${lead.auditId ?? lead.audits[0].id}&leadId=${lead.id}`}>
+            Draft outreach
+          </Link>
+        ) : (
+          <p className="max-w-prose text-sm text-ink-soft">Link an audit to this lead to draft outreach.</p>
+        )}
+        <div className="mt-3">
+          <ComplianceActions kind="lead" id={lead.id} name={name} erased={!!(await Lead.exists({ _id: lead.id, erasedAt: { $ne: null } }))} />
+        </div>
+      </section>
 
       <section aria-labelledby="hist-h">
         <h2 id="hist-h" className={h2}>Status history</h2>

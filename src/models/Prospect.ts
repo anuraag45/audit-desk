@@ -33,6 +33,8 @@ const prospectSchema = new Schema(
     currency: { type: String, uppercase: true, trim: true, maxlength: 3 },
     archivedAt: { type: Date },
     leadId: { type: Schema.Types.ObjectId, ref: "Lead" },
+    // Set when the owner erased this prospect's personal data (services/compliance.ts). The shell stays so the person is not re-added.
+    anonymisedAt: { type: Date },
   },
   { timestamps: true },
 );

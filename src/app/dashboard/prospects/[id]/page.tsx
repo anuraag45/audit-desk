@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import ComplianceActions from "@/components/crm/compliance-actions";
 import CommLogForm from "@/components/crm/comm-log";
 import FollowUpForm from "@/components/crm/follow-up-form";
 import ProspectActions from "@/components/crm/prospect-actions";
 import ProspectForm from "@/components/crm/prospect-form";
 import { CommTimeline, FollowUpList } from "@/components/crm/timeline";
+import { BTN_PRIMARY } from "@/components/settings/ui";
 import { getAgencyTimeZone } from "@/lib/agency";
 import { getSession } from "@/lib/auth";
 import { prospectStatusLabel } from "@/lib/crm-constants";
@@ -50,6 +52,24 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         )}
       </header>
       <ProspectActions id={p.id} name={p.businessName} archived={!!p.archivedAt} leadId={p.leadId} doNotContact={dnc} />
+
+      <section aria-labelledby="out-h">
+        <h2 id="out-h" className={`${h2} mb-2`}>Outreach and privacy</h2>
+        <div className="flex flex-wrap gap-2">
+          {dnc ? (
+            <p className="max-w-prose text-sm text-ink-soft">Drafting is blocked while this prospect is marked do not contact.</p>
+          ) : p.audits.length > 0 ? (
+            <Link className={BTN_PRIMARY} href={`/dashboard/outreach/new?auditId=${p.audits[0].id}&prospectId=${p.id}`}>
+              Draft outreach
+            </Link>
+          ) : (
+            <p className="max-w-prose text-sm text-ink-soft">Link a completed audit to this prospect to draft outreach. Open an audit and choose Save as prospect.</p>
+          )}
+        </div>
+        <div className="mt-3">
+          <ComplianceActions kind="prospect" id={p.id} name={p.businessName} erased={p.anonymised} />
+        </div>
+      </section>
 
       <section aria-labelledby="edit-h">
         <h2 id="edit-h" className={`${h2} mb-3`}>Details</h2>

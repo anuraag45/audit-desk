@@ -150,6 +150,42 @@ Results (this feature):
 
 Not done in FEAT-006 (remaining phase 2 tasks): outreach drafts and Gemini (2.7 to 2.9, 2.11), templates (2.14), suppression list, opt-out and erase actions (2.2, parts of 2.4 and 2.10), CSV (2.15), report analytics (2.16), nav badge for follow-ups, `EmailTemplate`, `OutreachDraft`, `Suppression`, `ReportView` models, Lighthouse for the new pages. Do-not-contact is enforced on the prospect status only: follow-up creation, outbound communication and conversion are refused, and open follow-ups are cancelled.
 
+### FEAT-007: outreach drafts, templates, compliance (2026-12-31, branch `feature/phase-2-client-acquisition`)
+
+Built (spec tasks 2.2, 2.3, 2.4, 2.7, 2.8, 2.9, 2.10, 2.11 complete; 2.1, 2.14 partly, see `tasks.md`). Details for the owner are in `docs/outreach.md`.
+
+- Models `Suppression`, `EmailTemplate`, `OutreachDraft`; `Prospect.anonymisedAt`, `Lead.erasedAt`.
+- `src/lib/outreach/` (findings, prompt, guard, validate, footer, mailto, template draft), `src/lib/templates/` (variables, render, starters), services `suppression`, `compliance`, `templates`, `outreach`, `GEMINI_MODEL` and `generateStructured()` added to `src/lib/gemini.ts` (lead draft code unchanged; `LABELS` is now exported).
+- APIs: `/api/outreach/generate`, `/drafts`, `/drafts/[id]`, `/approve`, `/contacted`; `/api/templates` (CRUD, duplicate, preview, starters); `/api/suppression`; opt-out and erase for prospects and leads.
+- Pages: `/dashboard/outreach/new`, `/dashboard/templates`, `/dashboard/settings/suppression`. Draft outreach entry points on the audits list menu, audit detail, completion screen, prospect and lead. Templates in the nav.
+- Do-not-contact is enforced on the server at the composer page, generate, save, edit, approve and mark contacted, and fails closed.
+
+Decisions:
+
+| Decision | Reason |
+|---|---|
+| Template draft is the default writer and works with no key | `.env.local` has no `GEMINI_API_KEY`; the workflow must work and be labelled. |
+| Stay on `generateContent` with `responseMimeType` JSON, validate with Zod | The structured-output docs now show the Interactions API; the app's lead draft already uses `generateContent`. Zod makes the reply format safe either way. Unverified against a live key. |
+| Missing template values render as `[name missing]` and are flagged | A missing value must be visible, never silently empty. Approving then needs an acknowledgement. |
+| Model replies with any guard reason are rejected, owner edits are flagged | The model is untrusted; the owner is the reviewer. |
+| Recent contact (14 days) is a 409 the owner overrides with "Continue anyway" | Server-side, so the warning cannot be skipped by a stale page. |
+| Erase replaces the plain email suppression entry by its hash | Found by the e2e test: the opt-out entry kept the address after a deletion. |
+| One existing test was changed | `tests/phase2-pages.test.ts` lists the nav items exactly; it now expects Templates (required by "nav gets Templates only when built"). |
+
+Results (this feature):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 59 files, 793 passed, 1 skipped (673 before). The skip is `tests/gemini-live.test.ts`: no `GEMINI_API_KEY` in the environment, reason printed by the test. |
+| `npm run build` | compiled successfully |
+| `npm run test:e2e` (Chromium, whole suite) | 93 passed, 2 skipped, 0 failed |
+| New e2e spec | `98-outreach`: auth refusal, missing address, template draft flow with copy, approve and mark contacted, entry points, neutral introduction, suppression block, opt-out and erase, templates, saved template with missing values, completion screen link, axe and overflow at 360, 768, 1280 px |
+| Firefox, WebKit | not run (cannot launch here) |
+| Gemini | HTTP boundary tested against a labelled local fake server (200, fenced JSON, bad JSON, 429 with retry and quota, 5xx retry, 4xx, timeout, rate limit, rejected output). Live smoke test skipped: no key. |
+
+Not done in FEAT-007: editable footer wording and recent-contact window in Settings, per-section regenerate, follow-up drafts from recorded communications, Gemini in Playwright (the e2e server runs in production mode, where the fake-server override is ignored), Lighthouse for the new pages, CSV, report analytics, `migrate-phase2.ts`.
+
 ## What already satisfies requirements (no rebuild)
 
 Admin auth and session cookie, `requireSession()` on private routes, the SSRF-safe fetcher, the five checks with `pass/fail/unknown`, live streamed audits, PageSpeed with a separate speed state, stored screenshots and X-ray viewer, journey, fix plans, server rendered `noindex` public report with print styles, enquiry to lead, lead list and notes, Gemini drafts for existing leads, rate limiter, QA scripts. Each spec lists exactly which requirement each of these supports (section 0 of each `requirements.md`).

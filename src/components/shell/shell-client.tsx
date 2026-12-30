@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AuditsIcon, BellIcon, CloseIcon, CollapseIcon, FollowUpsIcon, LeadsIcon, Logo, MenuIcon, OverviewIcon, PlusIcon, ProspectsIcon, SettingsIcon, UserIcon } from "./icons";
+import { AuditsIcon, BellIcon, CloseIcon, CollapseIcon, FollowUpsIcon, LeadsIcon, Logo, MenuIcon, OverviewIcon, PlusIcon, ProspectsIcon, SettingsIcon, TemplatesIcon, UserIcon } from "./icons";
 import { SessionExpiredDialog } from "./session-expired";
 import { NOTIFICATIONS_CHANGED } from "@/components/notifications/mark-read";
 import { ToastProvider } from "@/components/ui/toast";
 import { NAV_ITEMS, breadcrumbs, isActive, type NavIcon } from "./nav";
 
-const ICONS: Record<NavIcon, () => ReactNode> = { overview: OverviewIcon, audits: AuditsIcon, leads: LeadsIcon, prospects: ProspectsIcon, followups: FollowUpsIcon, settings: SettingsIcon };
+const ICONS: Record<NavIcon, () => ReactNode> = { overview: OverviewIcon, audits: AuditsIcon, leads: LeadsIcon, prospects: ProspectsIcon, followups: FollowUpsIcon, templates: TemplatesIcon, settings: SettingsIcon };
 
 // ---- collapse preference, kept in localStorage and read without an effect (no flash, no hydration mismatch) ----
 const COLLAPSE_KEY = "ad.nav.collapsed";

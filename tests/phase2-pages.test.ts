@@ -66,9 +66,9 @@ describe("every new private page authenticates on its own", () => {
 });
 
 describe("navigation lists only what is built", () => {
-  it("has Prospects and Follow-ups with real routes, in the planned order", () => {
-    expect(NAV_ITEMS.map((n) => n.label)).toEqual(["Overview", "Audits", "Prospects", "Leads", "Follow-ups", "Settings"]);
-    expect(NAV_ITEMS.map((n) => n.href)).toEqual(["/dashboard", "/dashboard/audits", "/dashboard/prospects", "/dashboard/leads", "/dashboard/follow-ups", "/dashboard/settings"]);
+  it("has Prospects, Follow-ups and Templates with real routes, in the planned order", () => {
+    expect(NAV_ITEMS.map((n) => n.label)).toEqual(["Overview", "Audits", "Prospects", "Leads", "Follow-ups", "Templates", "Settings"]);
+    expect(NAV_ITEMS.map((n) => n.href)).toEqual(["/dashboard", "/dashboard/audits", "/dashboard/prospects", "/dashboard/leads", "/dashboard/follow-ups", "/dashboard/templates", "/dashboard/settings"]);
   });
   it("breadcrumbs name the new pages", () => {
     expect(breadcrumbs("/dashboard/prospects/new").map((c) => c.label)).toEqual(["Overview", "Prospects", "New prospect"]);

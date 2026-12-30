@@ -20,6 +20,11 @@ export default function DetailActions({ audit }: { audit: ActionAudit }) {
             {audit.speedState === "pending" ? "Run speed test" : "Retry speed test"}
           </button>
         )}
+        {audit.status === "complete" && (
+          <a className={BTN} href={`/dashboard/outreach/new?auditId=${audit.id}`}>
+            Draft outreach
+          </a>
+        )}
         <SaveAsProspect auditId={audit.id} />
         <button type="button" className={BTN} onClick={() => actions.edit(audit)}>
           Edit

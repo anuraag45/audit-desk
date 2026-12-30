@@ -34,7 +34,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const phase = speedPhase(a.speedState, a.ageMs);
   const views = ORDER.map((cid) => checkView(cid, a.checks.find((c) => c.id === cid), phase));
   const publicOk = a.share.label === "public";
-  const actionAudit = { id: a.id, slug: a.slug, businessName: a.businessName, url: a.url, vertical: a.vertical, speedState: a.speedState, shareState: a.share.label, archived: a.archivedAt !== null };
+  const actionAudit = { status: a.status, id: a.id, slug: a.slug, businessName: a.businessName, url: a.url, vertical: a.vertical, speedState: a.speedState, shareState: a.share.label, archived: a.archivedAt !== null };
   const h2 = "text-lg font-extrabold";
 
   return (

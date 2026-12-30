@@ -6,7 +6,7 @@ import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { apiFetch } from "@/lib/client/api-client";
 
-export type ActionAudit = { id: string; slug: string; businessName: string; url: string; vertical: string; speedState: string; shareState: "public" | "disabled" | "expired"; archived: boolean };
+export type ActionAudit = { status?: string; id: string; slug: string; businessName: string; url: string; vertical: string; speedState: string; shareState: "public" | "disabled" | "expired"; archived: boolean };
 
 const BTN = "min-h-11 border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper disabled:opacity-60";
 const PRIMARY = "min-h-11 bg-accent px-4 font-semibold text-white hover:bg-accent-strong disabled:opacity-60";

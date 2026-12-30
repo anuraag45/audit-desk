@@ -110,6 +110,11 @@ export default function NewAuditForm({ defaults }: { defaults: { url: string; na
               Open audit details
             </Link>
           )}
+          {auditId && (
+            <Link className="underline" href={`/dashboard/outreach/new?auditId=${auditId}`}>
+              Draft outreach
+            </Link>
+          )}
         </p>
       )}
       <Dialog open={duplicate !== null} onClose={() => setDuplicate(null)} title="This website was audited before" describedBy="dup-text">

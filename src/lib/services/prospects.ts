@@ -187,6 +187,7 @@ export async function getProspect(id: string) {
     lastContactedAt: (p.lastContactedAt as Date | undefined) ?? null,
     nextFollowUpAt: (p.nextFollowUpAt as Date | undefined) ?? null,
     archivedAt: (p.archivedAt as Date | undefined) ?? null,
+    anonymised: !!p.anonymisedAt,
     leadId: p.leadId ? String(p.leadId) : null,
     createdAt: p.createdAt as Date,
     audits: audits.map((a) => ({ id: String(a._id), businessName: a.businessName as string, url: a.url as string, slug: a.slug as string, status: a.status as string, createdAt: a.createdAt as Date })),

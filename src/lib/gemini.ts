@@ -23,7 +23,7 @@ export type DraftResult =
   | { state: "not_configured" }
   | { state: "error"; reason: string };
 
-const LABELS: Record<CheckId, string> = {
+export const LABELS: Record<CheckId, string> = {
   meta: "Page title and meta description",
   crawl: "Search engine crawl access (robots.txt, sitemap, noindex)",
   schema: "Structured data (schema.org)",
@@ -94,5 +94,119 @@ export async function generateDraft(prompt: string, opts: GeminiOptions = {}): P
   } catch (e) {
     const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
     return { state: "error", reason: timedOut ? "Gemini request timed out" : "Could not reach Gemini" };
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Structured generation for outreach drafts (phase 2). Added next to the lead-draft code above, which is unchanged.
+//
+// Docs re-read 2026-12-31: https://aistudio.google.com/docs/structured-output now shows the newer Interactions API
+// in its examples. This module deliberately stays on `models/{model}:generateContent`, the same endpoint the lead
+// draft above already uses, and asks for JSON with generationConfig.responseMimeType = "application/json". The
+// shape is described in the system instruction and ENFORCED by Zod in src/lib/outreach/validate.ts, so a model
+// that ignores the format produces a rejected draft, never a half draft. A live smoke test
+// (tests/gemini-live.test.ts) checks the endpoint when a key is available.
+// Free tier: https://aistudio.google.com/docs/models/gemini-3.5-flash-lite lists input and output as "Free of charge"
+// and notes that free-tier content may be used to improve Google's products, so only the minimal structured payload
+// built in src/lib/outreach/prompt.ts is sent.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Model name: GEMINI_MODEL when set and well formed, otherwise the default above. */
+export function resolveModel(envModel?: string): string {
+  const m = envModel?.trim();
+  return m && /^[A-Za-z0-9._-]{1,80}$/.test(m) ? m : GEMINI_MODEL;
+}
+
+/**
+ * Base URL. Fixed host in production. A local fake server may be set through GEMINI_BASE_URL_OVERRIDE only when
+ * NODE_ENV is not "production", so a deployed app can never send its key anywhere else.
+ */
+export function resolveBaseUrl(): string {
+  const o = process.env.GEMINI_BASE_URL_OVERRIDE;
+  return o && process.env.NODE_ENV !== "production" ? o.replace(/\/+$/, "") : GEMINI_BASE_URL;
+}
+
+export type StructuredResult =
+  | { state: "ok"; json: unknown; model: string; attempts: number }
+  | { state: "not_configured" }
+  | { state: "quota"; attempts: number }
+  | { state: "timeout"; attempts: number }
+  | { state: "error"; reason: string; httpStatus?: number; attempts: number };
+
+export type StructuredOptions = GeminiOptions & {
+  system: string;
+  user: string;
+  /** Retries after the first attempt, only for HTTP 429 and 5xx. Default 2. */
+  maxRetries?: number;
+  /** First backoff; doubles each retry, capped at 4 s. Default 1000. */
+  backoffMs?: number;
+  /** Whole-call budget including backoff. Default 50 s (the route allows 60). */
+  deadlineMs?: number;
+  sleep?: (ms: number) => Promise<void>;
+};
+
+const MAX_BACKOFF_MS = 4000;
+const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Strips a code fence, parses JSON. Returns undefined for anything that is not JSON. */
+function parseJson(text: string): unknown {
+  const t = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  try {
+    return JSON.parse(t);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Calls generateContent asking for JSON. Never throws. No key: "not_configured" and no request.
+ * Retries ONLY HTTP 429 and 5xx (bounded, exponential backoff, honouring a short Retry-After). Timeouts and other
+ * 4xx are not retried. 429 after the retries is reported as "quota". The provider's error text is never returned.
+ */
+export async function generateStructured(opts: StructuredOptions): Promise<StructuredResult> {
+  if (!opts.apiKey) return { state: "not_configured" };
+  const model = resolveModel(opts.model);
+  const url = `${opts.baseUrl ?? resolveBaseUrl()}/v1beta/models/${model}:generateContent`;
+  const maxRetries = opts.maxRetries ?? 2;
+  const sleep = opts.sleep ?? defaultSleep;
+  const started = Date.now();
+  const deadline = opts.deadlineMs ?? 50_000;
+  let attempts = 0;
+  for (;;) {
+    attempts++;
+    const left = deadline - (Date.now() - started);
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": opts.apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: opts.system }] },
+          contents: [{ role: "user", parts: [{ text: opts.user }] }],
+          generationConfig: { maxOutputTokens: 1024, temperature: 0.4, responseMimeType: "application/json" },
+        }),
+        signal: AbortSignal.timeout(Math.max(1, Math.min(opts.timeoutMs ?? 25_000, left))),
+      });
+      if (res.ok) {
+        const body = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] } | null;
+        const text = (body?.candidates?.[0]?.content?.parts ?? []).map((p) => (typeof p.text === "string" ? p.text : "")).join("").trim();
+        if (!text) return { state: "error", reason: "Gemini returned no text", attempts };
+        const json = parseJson(text);
+        return json === undefined ? { state: "error", reason: "Gemini did not return valid JSON", attempts } : { state: "ok", json, model, attempts };
+      }
+      const retryable = res.status === 429 || res.status >= 500;
+      if (retryable && attempts <= maxRetries) {
+        const ra = Number(res.headers.get("retry-after"));
+        const wait = Math.min(MAX_BACKOFF_MS, Number.isFinite(ra) && ra > 0 ? ra * 1000 : (opts.backoffMs ?? 1000) * 2 ** (attempts - 1));
+        if (Date.now() - started + wait < deadline) {
+          await sleep(wait);
+          continue;
+        }
+      }
+      if (res.status === 429) return { state: "quota", attempts };
+      return { state: "error", reason: `Gemini returned HTTP ${res.status}`, httpStatus: res.status, attempts };
+    } catch (e) {
+      const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+      return timedOut ? { state: "timeout", attempts } : { state: "error", reason: "Could not reach Gemini", attempts };
+    }
   }
 }

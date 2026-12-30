@@ -99,6 +99,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 | `ADMIN_PASSWORD` | local only | Use 12 or more characters and at most 72 UTF-8 bytes. A blank value generates a password on first seed. Re-seeding uses the configured password. |
 | `PAGESPEED_API_KEY` | optional | Without it PageSpeed Insights is rate-limited and often answers 429 (speed then shows "Could not verify"). |
 | `GEMINI_API_KEY` | optional | Without it the outreach draft endpoint answers "not configured". |
+| `GEMINI_MODEL` | optional | Gemini model for outreach drafts. Default `gemini-3.5-flash-lite`. See `docs/outreach.md`. |
 
 Env is validated by Zod in `src/lib/env.ts`, lazily, so `next build` works without secrets. An empty value counts as not set. Phase 1 added no environment variables.
 

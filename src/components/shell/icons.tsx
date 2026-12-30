@@ -26,6 +26,11 @@ export const FollowUpsIcon = () => (
     <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3" />
   </svg>
 );
+export const TemplatesIcon = () => (
+  <svg {...base}>
+    <path d="M4 5h16v14H4zM4 9h16M8 13h8M8 16h5" />
+  </svg>
+);
 export const MenuIcon = () => (
   <svg {...base}>
     <path d="M4 6h16M4 12h16M4 18h16" />
