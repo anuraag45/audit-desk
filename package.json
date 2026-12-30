@@ -21,7 +21,7 @@
     "report:pdf": "node scripts/report-pdf.mjs",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "qa:dashboard": "E2E_BROWSERS=chromium playwright test -c tests/e2e/playwright.config.ts 20-dashboard 70-responsive",
-    "e2e:screenshots": "E2E_SCREENSHOTS=1 E2E_BROWSERS=chromium playwright test -c tests/e2e/playwright.config.ts 80-screenshots 99y-screenshots"
+    "e2e:screenshots": "E2E_SCREENSHOTS=1 E2E_BROWSERS=chromium playwright test -c tests/e2e/playwright.config.ts 80-screenshots 99y-screenshots 99zz-screenshots"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.8",

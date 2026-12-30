@@ -44,8 +44,9 @@ export default function HistoryChart({ points, fmt }: { points: HistoryPoint[]; 
             </text>
           </g>
         ))}
-        {points.map((p) => (
-          <text key={p.id} x={x(p.createdAt)} y={H - 10} textAnchor="middle" fontSize="11" fill="currentColor">
+        {points.map((p, i) => (
+          // The first and last dates are anchored inward so they are not cut off at the chart edges.
+          <text key={p.id} x={x(p.createdAt)} y={H - 10} textAnchor={points.length > 1 && i === points.length - 1 ? "end" : i === 0 && points.length > 1 ? "start" : "middle"} fontSize="11" fill="currentColor">
             {fmt(p.createdAt)}
           </text>
         ))}
