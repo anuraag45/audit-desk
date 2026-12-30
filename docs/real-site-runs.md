@@ -119,3 +119,38 @@ The curl output agrees with the app on every check above. Only a human can say w
 ## Repeat run, local production build, December 29 UTC
 
 The [raw scan events and audits](clinic-local/) show 15 events per scan. All three audits moved from pending to failed on the speed request with HTTP 429. There were no clinic screenshots, so pin alignment is unverified. The production review above resolves the earlier contact-page question.
+
+## Phase 3 extended checks, December 30 UTC (local code, real sites)
+
+Run with `npx tsx scripts/extended-real-run.ts`. Each site got one home page request and one request to its `http://` form through `fetchSafe` (2 per site). The script ran twice, once while reviewing the output and once after a wording fix, so each site received 4 requests in total, plus one plain `curl` of the DeLand home page to check a result. Nothing was submitted, no form was touched, no PageSpeed call was made and no page other than the home page was fetched. The [raw JSON](clinic-live/) per site is `docs/clinic-live/extended-<host>.json` (last run). Legacy results come from the stored audit records of the production run above.
+
+| Check | DeLand Smiles | Woodland Dental | Batten Dental |
+|---|---|---|---|
+| Audit Desk score (not Lighthouse), coverage | 87, 62% | 87, 65% | 86, 63% |
+| `seo.h1` | **fail (high)**, no `h1` element | pass | pass |
+| `seo.canonical` | pass | pass | pass |
+| `seo.heading_order` | pass | pass | warning, 2 skips |
+| `seo.social_tags` | pass | pass | warning, no `og:image` |
+| `seo.internal_links` | pass (65 links) | warning, 1 of 51 "Read more" | warning, 3 of 36, one empty |
+| `a11y.lang`, `a11y.img_alt` | pass, pass | pass, pass | pass, pass |
+| `a11y.form_labels` | not applicable (no fields) | pass | pass |
+| `mobile.viewport` | pass | pass | pass |
+| `mobile.responsive_images` | warning, 6 of 21 with srcset | pass | pass |
+| `config.https`, `http_redirect`, `tls`, `mixed_content` | pass x4 | pass x4 | pass x4 |
+| `config.tls_expiry` | unknown (by design) | unknown | unknown |
+| Performance (`perf.*`), Lighthouse a11y, contrast, tap targets | unknown: no PSI metrics stored | unknown | unknown |
+| Business indicators found | contact page, phone, social, hours, location, policy links | contact page, phone, social, reviews, hours, location, policy links | contact page, phone, social, hours, location, policy link |
+| Business not found (unknown) | email, WhatsApp, reviews, chat, AI chatbot, consent tool | email, WhatsApp, chat, AI chatbot, consent tool | email, WhatsApp, reviews, chat, AI chatbot, consent tool |
+| Technology | analytics (Google tag, Tag Manager) | analytics (Tag Manager) | WordPress, analytics (Google tag, Tag Manager) |
+
+### Cross-check of the one failure
+
+DeLand `seo.h1` fail: `curl` of the page shows 0 `<h1>` elements. The headlines are `<h2 class="h1">`, styled to look like an h1. The result is correct about the markup. Whether it matters to ranking is a judgement; the recommendation only asks for one real h1. It is not a false positive, but the evidence does not say the heading looks like an h1 to visitors.
+
+### False positives and gaps seen
+
+- No false positive was found in the other results. The three `warning` results (`internal_links`, `heading_order`, `social_tags`) are low severity and verifiable in the HTML.
+- `a11y.img_alt` counts `alt=""` as valid decoration. Batten has 19 of 20 images with empty alt; the check cannot tell if some are informative.
+- `business.*` and `tech.*` "unknown" does not mean absent. For example the sites may load chat or consent tools by script.
+- Lab and field performance, Lighthouse accessibility, contrast and tap targets are `unknown` because the stored production audits have no `psiMetrics` and the keyless PageSpeed endpoint was rate limited in earlier runs. No PSI call was made here.
+- `http://` redirect check: all three redirect to https (HTTP 200 on the final page).

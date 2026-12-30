@@ -2,16 +2,16 @@
 
 Prerequisite: phases 1 and 2 complete. Boxes are ticked only after the task's tests pass and typecheck, lint and the full test run are green. Existing check tests, fetcher tests and the 388 baseline stay unchanged.
 
-- [ ] **3.1 Types, adapter, severity, score** (R1, R2, R5). `src/lib/audit-v2/{types,adapter,severity,score}.ts`. Tests: contract (all fields, `fail` needs severity), adapter round trip for the five legacy checks, score formula with unknown excluded, coverage under 50% gives null, version stored.
+- [x] **3.1 Types, adapter, severity, score** (R1, R2, R5). `src/lib/audit-v2/{types,adapter,severity,score}.ts`. Tests: contract (all fields, `fail` needs severity), adapter round trip for the five legacy checks, score formula with unknown excluded, coverage under 50% gives null, version stored.
 - [ ] **3.2 Audit model additions and migration script** (R1.3, R13). `extended`, `psiMetrics`, score fields, schedule fields, indexes; `scripts/migrate-phase3.ts` (index creation only; old audits unchanged). Test: legacy audit validates and renders.
-- [ ] **3.3 PSI metrics extraction and strategy option** (R3). `psi-metrics.ts` (lab, field, opportunities), `fetchPsi` optional `strategy`. Tests against the saved PSI fixture `tests/fixtures/woodland-psi-mobile.json` plus labelled desktop and no-field fixtures; existing `psi.test.ts` unchanged.
+- [ ] **3.3 PSI metrics extraction and strategy option** (R3). Partly done in FEAT-010: `psi-metrics.ts`, stored by the speed route, tested; `fetchPsi` `strategy` option still open. `psi-metrics.ts` (lab, field, opportunities), `fetchPsi` optional `strategy`. Tests against the saved PSI fixture `tests/fixtures/woodland-psi-mobile.json` plus labelled desktop and no-field fixtures; existing `psi.test.ts` unchanged.
 - [ ] **3.4 Desktop speed route and UI** (R3). Rate limit shared with mobile, ApiEvent recording, lab/field labelled blocks.
-- [ ] **3.5 SEO checks** (R4). Canonical, h1, heading order, alt, Open Graph, anchor quality. Fixtures include JS-only page giving `unknown`.
-- [ ] **3.6 Accessibility and mobile checks** (R4). lang, labels, viewport, Lighthouse-derived items, responsive images. Tests.
-- [ ] **3.7 Configuration checks** (R4). HTTPS, HTTP redirect through `fetchSafe`, TLS result honesty, mixed content. Tests with a fake `fetchFn`; confirm no change under `src/lib/fetcher`.
-- [ ] **3.8 Business and technology checks** (R4). Indicator lists documented with sources; `unknown` not `fail`; banner note. Tests.
-- [ ] **3.9 Extended run orchestration and API** (R1, R6). `run.ts`, `POST /api/audits/[id]/extended`, limits (80 results, 400 chars). Tests: fetch failure yields all `unknown`, rate limit, 409 for pending.
-- [ ] **3.10 Audit detail: extended results UI** (R1, R2, R5). Category groups, severity, evidence, limitations, score with coverage and the "not a Lighthouse score" label.
+- [x] **3.5 SEO checks** (R4). Canonical, h1, heading order, alt, Open Graph, anchor quality. Fixtures include JS-only page giving `unknown`.
+- [x] **3.6 Accessibility and mobile checks** (R4). lang, labels, viewport, Lighthouse-derived items, responsive images. Tests.
+- [x] **3.7 Configuration checks** (R4). HTTPS, HTTP redirect through `fetchSafe`, TLS result honesty, mixed content. Tests with a fake `fetchFn`; confirm no change under `src/lib/fetcher`.
+- [x] **3.8 Business and technology checks** (R4). Indicator lists documented with sources; `unknown` not `fail`; banner note. Tests.
+- [x] **3.9 Extended run orchestration and API** (R1, R6). `run.ts`, `POST /api/audits/[id]/extended`, limits (80 results, 400 chars). Tests: fetch failure yields all `unknown`, rate limit, 409 for pending.
+- [x] **3.10 Audit detail: extended results UI** (R1, R2, R5). Render tests only; axe and browser checks fall under 3.23. Category groups, severity, evidence, limitations, score with coverage and the "not a Lighthouse score" label.
 - [ ] **3.11 Crawler core** (R7). `crawl.ts`, `AuditRun`, `AuditPage`. Tests with fake fetch: robots disallow, crawl-delay, off-site, loop, depth, forbidden paths, budget exit, resume, lock, robots 4xx and 5xx rules.
 - [ ] **3.12 Multi-page API and UI** (R7). Modes, manual selection, progress, per page and site results, duplicate groups, resume button.
 - [ ] **3.13 Comparison engine** (R8). `compare.ts` pure; tests for the four classes, noise bands, condition mismatches, score version mismatch.

@@ -24,8 +24,8 @@ Kiro's spec gates (requirements, design, tasks) are pre-approved by the owner's 
 | Phase | Specs | Implementation | Verified |
 |---|---|---|---|
 | 1. Foundation | written | built (FEAT-002 to FEAT-005). Open: task 1.20 stays unticked until the suite has run on Firefox and WebKit | Chromium: yes. Firefox and WebKit: not run, not runnable in this sandbox |
-| 2. Client acquisition | written | not started | no |
-| 3. Advanced auditing | written | not started | no |
+| 2. Client acquisition | written | built (FEAT-006 to FEAT-009). Task 2.19 open | Chromium: yes. Firefox and WebKit: not run |
+| 3. Advanced auditing | written | in progress on `feature/phase-3-advanced-auditing`: FEAT-010 (rich results, extended checks, score, detail page) | unit and API tests, typecheck, lint, build: yes. Browser, axe and Lighthouse: not yet (tasks 3.23) |
 
 Task checklists are in each `tasks.md`. A task is ticked only after its tests pass.
 
@@ -232,6 +232,20 @@ Results: typecheck and lint clean; `npm test` 66 files, 855 passed, 1 skipped; b
 Tasks 2.13, 2.16, 2.17 and 2.20 ticked. **2.19 stays open** (Firefox, WebKit, fake Gemini in e2e). Phase 2 content head commit: `0da99a9` (the commit before this tracker edit; the branch head is the next commit).
 
 Remaining gaps: Firefox and WebKit runs, live Gemini call, per-section regenerate, lead bulk routes, import override for suppressed rows, real devices and screen readers, Vercel (not localhost) Lighthouse numbers.
+
+## Phase 3 progress log
+
+### FEAT-010: rich check results and extended checks (2026-12-30, branch `feature/phase-3-advanced-auditing`, stacked on phase 2 head `37d1791`)
+
+Built: `src/lib/audit-v2/` with `types.ts` (RichCheck, Zod contract, bounds), `severity.ts`, `adapter.ts` (wraps the five legacy checks, nothing rewritten), `score.ts` (`SCORE_VERSION` "1"), `psi-metrics.ts`, `define.ts`, `run.ts` and `checks/{seo,accessibility,mobile,configuration,performance,business,technology}.ts`; `POST /api/audits/[id]/extended`; the speed route additionally stores `psiMetrics.mobile`; Audit model fields `extendedAt`, `scoreVersion`, `auditScore`, `coverage`, `psiMetrics` (`extended` already existed); audit detail "Extended checks" section (private only); `docs/audit-checks.md`; `scripts/extended-real-run.ts`.
+
+Decisions: new checks go in `Audit.extended[]` (not `checks[]`, and no `checksV2` or `auditVersion` field: the feature file's wording was superseded by the 2026-12-30 decision and the spec). The public report is unchanged. Unchanged by design and verified with `git diff`: `src/lib/fetcher`, `src/lib/checks`, `src/lib/audit-runner.ts`, `src/lib/psi.ts`, `src/lib/speed-score.ts` and all existing tests.
+
+Results: `npm run typecheck` and `npm run lint` clean; `npm test` 72 files, 924 passed, 1 skipped (855 before, 69 new in `tests/audit-v2/` and `tests/api/extended.test.ts`); `npm run build` compiled. Real sites (delandsmiles.com, woodlanddentalcarefl.com, battendental.com home pages, 2 requests each per run): see `docs/real-site-runs.md`.
+
+Tasks ticked in `.kiro/specs/phase-3-advanced-auditing/tasks.md`: 3.1, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10. Not ticked: 3.2 (schedule fields and `scripts/migrate-phase3.ts` not built), 3.3 (`psi-metrics.ts` and its fixture tests exist, but `fetchPsi` has no `strategy` option yet), 3.4 and everything after 3.10.
+
+Gaps: Lighthouse accessibility, contrast and tap-target checks are `unknown` until a PSI run requests those categories (the speed route asks for performance only); no desktop PageSpeed run; TLS expiry unknown; the new detail section has had no browser, axe, or screen reader pass; no Playwright run for this feature; old audits have no `psiMetrics` until the speed test is re-run.
 
 ## What already satisfies requirements (no rebuild)
 
