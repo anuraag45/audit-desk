@@ -23,7 +23,7 @@ Kiro's spec gates (requirements, design, tasks) are pre-approved by the owner's 
 
 | Phase | Specs | Implementation | Verified |
 |---|---|---|---|
-| 1. Foundation | written | in progress (FEAT-002 models, shell, Overview; FEAT-003 audits list, detail, duplicates; FEAT-004 settings, sharing, notifications done) | partly, see log |
+| 1. Foundation | written | built (FEAT-002 to FEAT-005). Open: task 1.20 stays unticked until the suite has run on Firefox and WebKit | Chromium: yes. Firefox and WebKit: not run, not runnable in this sandbox |
 | 2. Client acquisition | written | not started | no |
 | 3. Advanced auditing | written | not started | no |
 
@@ -76,7 +76,40 @@ Deviations:
 - Firefox and WebKit still cannot launch in this sandbox (see FEAT-003). Lighthouse was not re-run (task 1.21); the report gains one indexed `AgencySettings` read and no new markup when branding is not set.
 - The Chromium scripts live outside the repo in `/projects/sandbox/.tools/qa4/` (seed, run, e2e). Task 1.20 (a `qa:dashboard` script in the repo) is still open.
 
-Still open in phase 1 after FEAT-004: 1.9 (shared table component), 1.20 (Playwright suite in the repo, three browsers), 1.21 (Lighthouse), 1.22 (docs and phase close).
+### FEAT-005: browser suite, Lighthouse, docs, review (2026-12-30)
+
+Browser suite (task 1.20, partly):
+- `tests/e2e` (Playwright Test, `@playwright/test` 1.66.1 added as a dev dependency), own config `tests/e2e/playwright.config.ts`, scripts `test:e2e`, `qa:dashboard`, `e2e:screenshots`. Vitest does not pick it up (`tests/**/*.test.ts` only).
+- `scripts/e2e-server.ts` and `scripts/e2e-seed.ts` start an in-memory MongoDB per browser and seed FIXTURE rows, then run `next start` on the production build. Hard guard: refuses a non-local `MONGODB_URI` in the environment or a non-local target (`tests/scripts/e2e-guard.test.ts`).
+- Ported the earlier harness from `/projects/sandbox/.tools/qa3` and `qa4` and extended it: dashboard numbers against counts taken straight from the fixture collections, retry speed, public/revoked/expired reports, no-JS report and login, print layout, foreign origin on 20 mutating routes, 12 private pages plus the public report at 360, 390, 768, 1024, 1280, 1440 and 1920 px with axe.
+- Chromium result: 54 tests, 52 passed, 2 skipped (screenshot generators), 0 failed.
+- **Firefox and WebKit: configured, not run.** Launch fails with missing system libraries. `npx playwright install-deps firefox webkit` fails with `apt-get: command not found`. Nothing was faked.
+
+Lighthouse (task 1.21, ticked): 100 performance and 100 accessibility on mobile and desktop for two fixture reports, with and without branding. Full table and caveats in `docs/lighthouse.md`. `qa:report` ran on Chromium only (all layout OK). `scripts/lighthouse.mjs` gained `CHROME_DEBUG_PORT` and `scripts/report-qa.mjs` gained `QA_ENGINES`; defaults are unchanged.
+
+Review pass findings and fixes:
+- Security: four mutating routes lacked `requireSameOrigin()` (`POST /api/audits`, `POST /api/audits/[id]/speed`, `PATCH /api/leads/[id]`, `POST /api/leads/[id]/draft`). Fixed. Five existing unit tests that call these handlers now send `Sec-Fetch-Site: same-origin`; assertions unchanged. Logout still has no origin check (documented).
+- Config: `getEnv()` rejected empty variables such as `ADMIN_PASSWORD=` (as copied from `.env.example`) and, in the e2e server, empty API keys. Empty now means not set. Covered by a unit test.
+- Responsive and accessibility: no overflow and no axe violations at 7 widths on all private pages and the public report (Chromium).
+- Database compatibility: legacy documents still read as public and active (existing migration tests, unchanged); no schema change in this feature.
+- Free tier: no new queries, collections or env variables. See `docs/free-tier-limits.md`.
+- Task 1.9: shared table component consciously dropped (one tabular page, no duplication to remove).
+
+Docs written: README updates and `docs/{architecture,database,api,user-guide,security,deployment,testing,known-limitations,free-tier-limits,migration-guide}.md`, `docs/lighthouse.md` updated. Screenshots (mobile 390 px and desktop 1280 px, FIXTURE data, no secrets): `docs/screenshots/phase-1`.
+
+### Phase 1 closing results (2026-12-30)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | clean |
+| `npm run lint` | clean |
+| `npm test` | 45 files, 584 tests passed (388 at baseline) |
+| `npm run build` | compiled successfully |
+| `npm run test:e2e` (Chromium) | 52 passed, 2 skipped, 0 failed (54 tests, 1.7 min) |
+| Firefox, WebKit | not run (cannot launch here) |
+| Lighthouse (fixture reports, local) | 100 / 100 mobile, 100 / 100 desktop, with and without branding |
+
+Still open: task 1.20 on Firefox and WebKit.
 
 ## What already satisfies requirements (no rebuild)
 

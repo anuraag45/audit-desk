@@ -18,7 +18,17 @@ Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSl
 
 - Sign in to a private dashboard and start a scan with the website URL, business name and business type.
 - Watch results arrive as each check finishes. Track the mobile speed test separately while the saved report is available.
-- Reopen any of the 20 most recent audits from the dashboard and share its public link.
+- Manage audits from a searchable, filterable, paginated list: edit, re-run, retry the speed test, archive and restore, delete archived audits with a typed confirmation, and keep a history of re-audits per site. Starting an audit for a site you already audited shows the earlier one first.
+- Share each report from the audit page: copy, open, turn the link off or on, set an expiry, regenerate or revoke. Off, revoked and expired links also close the screenshot and enquiry form.
+
+### Dashboard, settings and notifications (phase 1)
+
+- Overview with defined metrics for audits and leads, a date range, charts with table alternatives and recent items. Responsive shell with collapsible sidebar, mobile drawer, breadcrumbs and an account menu.
+- Settings: account (display name, password change, log out other sessions), agency profile, report branding (logo, colours, introduction, footer, call to action), notification preferences and an API health page. Recovery is an owner-only CLI ([docs/admin-settings.md](docs/admin-settings.md)).
+- In-app notifications for enquiries, completed and failed audits, failed speed tests and Gemini drafts, and reports about to expire, with an unread badge, history and de-duplication.
+- Login and password change work without JavaScript. Credentials never appear in a URL.
+
+Planned phases (prospects, outreach, follow-ups, templates, analytics, CSV, scheduling, comparison, more checks) are specified in `.kiro/specs/` and are **not built yet**.
 
 ### Client enquiries and follow-up
 
@@ -45,6 +55,10 @@ Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSl
 [Review all five checks for each practice](docs/real-site-runs.md) · [See the booking-label findings](#false-positive-review)
 
 ## Release verification
+
+**Phase 1 (this branch), December 30, 2026:** typecheck and lint clean, **584 Vitest tests in 45 files** (388 before phase 1), production build, a Playwright suite on Chromium (Firefox and WebKit configured but not runnable in the development sandbox), and Lighthouse 100 performance and 100 accessibility on mobile and desktop for fixture reports with and without branding. Details and raw numbers: [docs/testing.md](docs/testing.md), [docs/lighthouse.md](docs/lighthouse.md). Screenshots: [docs/screenshots/phase-1](docs/screenshots/phase-1).
+
+**Earlier release:**
 
 At [f1c250c](https://github.com/anuraag45/audit-desk/commit/f1c250c), typecheck, lint, **388 tests across 29 files** and the production build passed. The [Woodland report page](docs/lighthouse.md) scored **98 mobile and 100 desktop** for Lighthouse performance, with **100 accessibility** on both. These scores measure Audit Desk’s report page. The clinic speed results above measure the practices’ websites.
 
@@ -86,7 +100,20 @@ npm run typecheck && npm run lint && npm test && npm run build
 | `PAGESPEED_API_KEY` | optional | Without it PageSpeed Insights is rate-limited and often answers 429 (speed then shows "Could not verify"). |
 | `GEMINI_API_KEY` | optional | Without it the outreach draft endpoint answers "not configured". |
 
-Env is validated by Zod in `src/lib/env.ts`, lazily, so `next build` works without secrets.
+Env is validated by Zod in `src/lib/env.ts`, lazily, so `next build` works without secrets. An empty value counts as not set. Phase 1 added no environment variables.
+
+## Scripts
+
+| Script | Purpose |
+|---|---|
+| `npm run dev`, `build`, `start` | Next.js. |
+| `npm run typecheck`, `lint`, `test` | Static checks and Vitest (no browser). |
+| `npm run test:e2e` | Playwright suite (needs `npm run build` first). Starts its own in-memory MongoDB with FIXTURE data. `E2E_BROWSERS=chromium` limits browsers. |
+| `npm run qa:dashboard` | Dashboard numbers and responsive checks, Chromium. |
+| `npm run qa:report`, `qa:lighthouse`, `qa:clinics` | Public report checks, Lighthouse, real-site runs (see Verification below). |
+| `npm run seed-admin`, `reset-admin-password -- --confirm` | Create the admin, owner-only recovery. |
+| `npm run migrate-phase1 [-- --apply]` | Backfill new audit fields (dry run by default). |
+| `npm run dev-seed-xray-demo` | Local visual demo audit (local database only). |
 
 ## Architecture
 
@@ -288,6 +315,7 @@ The detector accepts contact paths. The phrase “booking link” does not estab
 
 ## Docs
 
+- Phase 1: [architecture](docs/architecture.md), [database](docs/database.md), [api](docs/api.md), [user guide](docs/user-guide.md), [admin settings](docs/admin-settings.md), [security](docs/security.md), [deployment](docs/deployment.md), [testing](docs/testing.md), [lighthouse](docs/lighthouse.md), [known limitations](docs/known-limitations.md), [free-tier limits](docs/free-tier-limits.md), [migration guide](docs/migration-guide.md), [progress](docs/implementation-progress.md), [roadmap](docs/implementation-roadmap.md).
 - `docs/real-site-runs.md`: raw real-site audit output and curl cross-check.
 - `docs/lighthouse.md`: Lighthouse scores and screenshot notes. Screenshots in `docs/screenshots/`.
 - `docs/design/critique.md` (the two mockups), `docs/design/final-critique.md` (review of the built report, with before/after), `docs/design/outside-code.md` (outside code candidates and the decision).

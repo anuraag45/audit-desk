@@ -1,5 +1,37 @@
 # Lighthouse on the public report page
 
+## Phase 1 closing run, December 30, 2026 (local production build)
+
+Lighthouse 13.9.1, Chrome headless shell 1260 attached with `CHROME_DEBUG_PORT=9222` (`npm run qa:lighthouse` cannot launch Chrome itself in this sandbox). Production build of `feature/phase-1-foundation` served by `scripts/e2e-server.ts` on 127.0.0.1 with in-memory MongoDB and labelled FIXTURE audits. Mobile uses Lighthouse's default simulated throttling, desktop the desktop preset. Single runs. Thresholds: 90 for performance and accessibility. Baseline from earlier work: 98 mobile and 100 desktop performance, 100 accessibility.
+
+Two fixture reports: **History** (has a stored 1x1 fixture screenshot, so the X-ray viewer renders) and **Clinic 08** (no screenshot). Each was measured before and after saving report branding (logo, colours, name, introduction, contact lines, footer, call to action), which adds a header and footer.
+
+| Report | Branding | Form factor | Performance | Accessibility | FCP | LCP | CLS | TBT | Transfer |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| History | none | Mobile | 100 | 100 | 0.7 s | 0.7 s | 0 | 10 ms | 269,727 B |
+| History | none | Desktop | 100 | 100 | 0.2 s | 0.2 s | 0 | 0 ms | 269,727 B |
+| History | set | Mobile | 100 | 100 | 0.6 s | 0.6 s | 0 | 10 ms | 271,069 B |
+| History | set | Desktop | 100 | 100 | 0.2 s | 0.2 s | 0 | 0 ms | 271,069 B |
+| Clinic 08 | none | Mobile | 100 | 100 | 0.6 s | 0.6 s | 0 | 10 ms | 267,614 B |
+| Clinic 08 | none | Desktop | 100 | 100 | 0.2 s | 0.2 s | 0 | 0 ms | 267,614 B |
+| Clinic 08 | set | Mobile | 100 | 100 | 0.6 s | 0.6 s | 0 | 10 ms | 268,945 B |
+| Clinic 08 | set | Desktop | 100 | 100 | 0.2 s | 0.2 s | 0 | 0 ms | 268,945 B |
+
+Summaries (scores, metrics, run warnings; none had warnings): `lighthouse/phase1-*-summary.json`. Branding adds about 1.3 KB of transfer and no measurable cost. No score fell below the baseline.
+
+What this does not show: the screenshot here is a 1x1 fixture, so it does not weigh on LCP the way a real PageSpeed full-page screenshot does. The earlier production run below (98 mobile) is the better guide for real reports. This is localhost, not Vercel.
+
+`npm run qa:report` on the same build, Chromium only (`QA_ENGINES=chromium`): 360 and 1280 px, with and without JavaScript, all "layout OK". Firefox and WebKit could not launch here.
+
+Reproduce:
+
+```sh
+npm run build
+npx tsx scripts/e2e-server.ts 3111 27555 &        # fixture app, in-memory database
+chrome-headless-shell --no-sandbox --remote-debugging-port=9222 about:blank &
+CHROME_DEBUG_PORT=9222 npm run qa:lighthouse -- http://127.0.0.1:3111/r/SLUG
+```
+
 ## Production • December 30, 2026
 
 [Woodland public report](https://audit-desk-ecru.vercel.app/r/KtSlsXX1vz7MuModETUPsQ), revision `6972ee3`, Vercel production and Atlas. Lighthouse 13.9.1 measured the full X-ray page using default mobile simulation and the desktop preset. These are single runs. Both categories cleared the 90 threshold.
