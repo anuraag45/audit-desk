@@ -84,3 +84,9 @@ The enquiry "Enquiry received" backfill (`npm run migrate-lead-statuses`) adds a
 - `AuditPage` (unique `{auditId, normalizedUrl}`, index `{auditId, state}`): per page title, description, h1, checks (max 25), state and reason. At most 30 rows per audit.
 - `BeforeAfterShare` (unique `slug`, unique `{fromAuditId, toAuditId}`): own public link state (`enabled`, `expiresAt`, `revokedAt`, `regeneratedAt`).
 - Mongoose drops empty objects when it saves a document, so stored `psiMetrics` can lack empty `audits` or `opportunities`; readers use `withPsiDefaults`.
+
+## Phase 3 part C
+
+- **ScheduledAudit** (new): `auditId, frequency, everyDays, anchorDay, timeZone, state, nextRunAt, lastRunAt, lastStatus, retryCount, maxRetries, lastError, runningUntil, liveFor, history[20]`. Indexes `{state, nextRunAt}`, `{auditId}`, unique sparse `{liveFor}` (one live schedule per audit). Created by `npm run migrate-phase3`.
+- **Audit**: new optional `competitorSlot` (1 to 3) with unique partial index `{competitorOf, competitorSlot}`. Competitors created before this change have no slot; they still count toward the cap in the pre-flight check, but only new ones are protected against simultaneous adds. `scheduleId` and `scheduledFor` (already present) are now written by scheduled runs.
+- Existing documents are never rewritten.

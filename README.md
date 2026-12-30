@@ -35,7 +35,7 @@ Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSl
 - **Outreach from any completed audit**: template drafts always, Gemini drafts when a key is set, from verified findings only. Nothing is ever sent by the app: you copy, or open your own mail app after approving. Do-not-contact list, recent-contact warning and an opt-out footer are enforced on the server. See [docs/outreach.md](docs/outreach.md).
 - **Follow-ups**: Overdue, Today, Upcoming and Completed views, snooze, reschedule, cancel, a "Schedule next" step after completing, and a sidebar badge with the overdue plus due-today count.
 - **Templates** with variables and starters, **CSV** export and import (preview, mapping, formula protection) and **report view estimates** (per audit and site-wide on Overview, labelled as estimates).
-- Planned later (phase 3): scheduling, comparison, more checks. Specified in `.kiro/specs/`, **not built yet**.
+- Phase 3 (branch `feature/phase-3-advanced-auditing`): extended checks, multi-page audits, comparison, competitors, report variants with A4 print, scheduled re-audits (`docs/scheduling.md`) and analytics are built. Real-site regression runs (task 3.22) and Firefox and WebKit runs are not done. See `docs/implementation-progress.md`.
 
 ### Client enquiries and follow-up
 
@@ -104,6 +104,8 @@ npm run typecheck && npm run lint && npm test && npm run build
 | `AUTH_SECRET` | yes | At least 32 random chars. Signs the HS256 session JWT. |
 | `ADMIN_EMAIL` | for seeding | Email of the admin account created by `npm run seed-admin`. |
 | `ADMIN_PASSWORD` | local only | Use 12 or more characters and at most 72 UTF-8 bytes. A blank value generates a password on first seed. Re-seeding uses the configured password. |
+| `CRON_SECRET` | optional | Bearer secret for the daily job `/api/cron/run-due` (see `docs/scheduling.md`). Without it the route answers 401 and you use Run now on the Schedules page. |
+| `PSI_DAILY_BUDGET` | optional | Daily PageSpeed calls scheduled runs may use before the 80 percent guard stops them. Default 100. |
 | `PAGESPEED_API_KEY` | optional | Without it PageSpeed Insights is rate-limited and often answers 429 (speed then shows "Could not verify"). |
 | `GEMINI_API_KEY` | optional | Without it the outreach draft endpoint answers "not configured". |
 | `GEMINI_MODEL` | optional | Gemini model for outreach drafts. Default `gemini-3.5-flash-lite`. See `docs/outreach.md`. |

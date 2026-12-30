@@ -135,3 +135,14 @@ Setup: production build, `scripts/e2e-server.ts` with in-memory MongoDB and FIXT
 | Clinic 07 | 3 | 100 / 100 in all 3 | 100 / 100 in all 3 | 0 in all | 0.6 to 0.7 s |
 
 `npm run qa:lighthouse` on the History report (one run each): mobile 100 / 100, desktop 100 / 100. The visual look of a normal load is unchanged; I did not compare fallback-font screenshots. Localhost only, not Vercel.
+
+## Phase 3 part C: report additions and the before/after page, December 31, 2026
+
+Setup as before: production build, `scripts/e2e-server.ts` with in-memory MongoDB and FIXTURE data, Chrome headless shell attached with `CHROME_DEBUG_PORT=9222` (one Chrome for all runs of this table), Lighthouse 13.9.1, default mobile simulation and desktop preset, `npm run qa:lighthouse` (the script now also accepts `/r/compare/<slug>`). Agency details, branding and a before/after link were set first, so the report shows every new section (executive summary, categories, metrics, page findings, before/after link, contact, branded header and footer). Report: "FIXTURE History Dental" (X-ray, 4 fixture pages, extended results).
+
+| Page | Run | Mobile perf | Mobile a11y | Desktop perf | Desktop a11y |
+|---|---|---|---|---|---|
+| `/r/[slug]` full report | 1, 2, 3 | 100, 100, 100 | 100, 100, 100 | 100, 100, 100 | 100, 100, 100 |
+| `/r/compare/[slug]` | 1, 2, 3 | 100, 100, 100 | 100, 100, 100 | 100, 100, 100 | 100, 100, 100 |
+
+The new sections are server rendered and add no client JavaScript; the only addition to the client bundle of `/r/[slug]` is the existing small print button. Raw JSON of run 1: `docs/lighthouse/phase3c-*.json`. The summary variant was not run through Lighthouse separately (it is a subset of the same components). These are localhost numbers on fixture data, not Vercel numbers.

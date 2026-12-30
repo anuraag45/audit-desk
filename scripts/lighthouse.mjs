@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
 const url = new URL(process.argv[2]);
-assert(/^\/r\/[\w-]{22}$/.test(url.pathname));
+assert(/^\/r\/(compare\/)?[\w-]{22}$/.test(url.pathname));
 mkdirSync('qa-results', {recursive:true});
 for (const mode of ['mobile','desktop']) {
   const file = 'qa-results/'+mode+'.json';

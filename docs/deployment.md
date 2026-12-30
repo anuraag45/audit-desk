@@ -29,3 +29,7 @@ Export with `mongodump --uri "$MONGODB_URI"` before each migration. Lost passwor
 | Every page redirects to login | `AUTH_SECRET` changed, or the password was changed in another browser. |
 | Speed shows "Could not verify" | No PageSpeed key, or Google answered 429. Retry from the audit menu. |
 | Health page says MongoDB unavailable | Atlas IP access list or a wrong `MONGODB_URI`. |
+
+## Phase 3 part C (scheduling)
+
+New variables: `CRON_SECRET` (needed only for the automatic daily job; without it the cron route answers 401 and you use Run now) and optional `PSI_DAILY_BUDGET`. `vercel.json` now contains one cron entry (`0 6 * * *`). Run `npm run migrate-phase3` (dry run first, then `-- --apply`) to create the new indexes. Details and sources in `docs/scheduling.md`. Rollback: remove the cron entry and redeploy; schedules stay in the database and keep working through Run now.

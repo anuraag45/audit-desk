@@ -291,3 +291,31 @@ Admin auth and session cookie, `requireSession()` on private routes, the SSRF-sa
 - Gemini structured output parameters must be re-checked against current docs when phase 2 task 2.8 starts (the `ai.google.dev` host redirects to `aistudio.google.com`).
 - Real-site regression runs (phase 3 task 3.22) depend on those sites being reachable and allowing the crawler.
 - `.env.local` has no `PAGESPEED_API_KEY` or `GEMINI_API_KEY`, so live PageSpeed and Gemini smoke runs need the owner to supply keys. Features degrade to `unknown` or template drafts without them. Tests use labelled local fake servers.
+
+## Phase 3 part C (FEAT-012)
+
+Built and verified: FEAT-011 leftovers (race-safe competitor cap, A4 print checks, Lighthouse on the before/after page), report variants with A4 print CSS, scheduled re-audits with one authenticated daily cron and a manual Run view, analytics page.
+
+- **Competitor cap:** unique partial index on `{competitorOf, competitorSlot}`; a competitor takes the first free slot of 3 at creation. Test: 6 simultaneous adds give exactly 3 (201) and 3 refusals (409).
+- **Reports:** `src/lib/report/view-model.ts` builds one model per variant; `src/components/report/sections.tsx` renders it. Public report (existing content unchanged) gains a print-only cover, executive summary, "About this business", key findings, other findings by priority, results by category, speed and quality metrics (lab and field separate), page findings, before/after link with counts (only while that link is public), suggested next steps and contact with the call to action. Variants: public `/r/[slug]`, summary `/r/[slug]?variant=summary`, internal `/print/audits/[id]/report` (session; private notes and recorded values, estimates labelled), before/after `/r/compare/[slug]` (part B). Print CSS added to `globals.css` after the original rules (`@page` A4 with 12 mm margins).
+- **PDF decision:** no server PDF (reasons in `docs/known-limitations.md`). The buttons say "Print or save as PDF". `npm run report:pdf` saves a real A4 PDF on the owner's machine.
+- **Scheduling:** see `docs/scheduling.md`. Vercel Hobby limits re-checked from the official pages on 2026-12-31 (once a day, within the scheduled UTC hour, 300 s).
+- **Analytics:** `/dashboard/analytics`, `src/lib/analytics/dashboard.ts`. Money is grouped by currency and never summed across currencies; no exchange rates are used. Estimates (open leads and prospects) and recorded values (won leads) are in separate sections.
+
+Results:
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 89 files, 1070 passed, 1 skipped (1013 before: 57 new). `src/lib/fetcher` tests 115 passed. `git diff` of `src/lib/fetcher`, `src/lib/checks`, `audit-runner.ts` and `speed-score.ts` is empty. |
+| Existing test edited | `tests/phase2-pages.test.ts`: the exact sidebar list now includes Schedules and Analytics (the brief asks for the Analytics entry). No other existing test changed. |
+| `npm run build` | compiled |
+| Chromium e2e, whole suite | 132 passed, 4 skipped by design, 0 failed (121 before, 11 new in `99x-phase3c`) |
+| A4 PDF page counts (Chromium `page.pdf()`) | summary 1, public full report 7 to 10 (depends on how much data the audit has), internal 4 to 7, before/after 3, competitor print view 2 |
+| axe, 360 / 768 / 1280 px | no violations on schedules, analytics (data and empty), internal report, public report and summary |
+| Lighthouse (localhost, fixture) | public report and before/after page: 100 / 100 mobile and 100 / 100 desktop, 3 runs each |
+| Firefox, WebKit | not run (cannot launch here) |
+
+Fixed while testing: the print-only cover was an `h1` and broke an existing "one h1" test (now a paragraph); the summary variant ran onto a second page once extended results existed (now compact, one page); the analytics table overflowed at 360 px (fixed layout).
+
+Gaps: the cron route has not run on Vercel; no real PageSpeed or Gemini call; real-site regression runs (3.22) not done; Firefox and WebKit not run; blank pages found by a size heuristic; no screenshots for the new pages added to `docs/screenshots`; analytics ranges are by record creation time.

@@ -107,3 +107,16 @@ All need a session. Mutating routes also need a same-origin request. Bodies are 
 | `DELETE /api/audits/[id]/competitors/[cid]` | removes a competitor from the table (archives its audit) |
 
 Public, no session: `/r/compare/[slug]` and `/r/compare/[slug]/screenshot?side=before|after` (404 when off, revoked, expired or unknown; 30 requests per minute per address).
+
+## Phase 3 part C routes
+
+| Route | Notes |
+|---|---|
+| `GET /api/cron/run-due` | Bearer `CRON_SECRET` only (constant-time compare, 401 when unset). Returns counts: `due, processed, succeeded, duplicates, retrying, failed, skippedByBudget, remainingDue`. |
+| `GET /api/schedules`, `POST /api/schedules` | Private. POST `{ auditId, frequency: weekly\|monthly\|custom, everyDays? (7 to 90, custom only), timeZone? }`. 409 when the audit already has a live schedule, is a competitor, archived or unfinished. |
+| `PATCH /api/schedules/[id]` | `{ action: pause\|resume\|cancel }` or `{ edit: { frequency, everyDays?, timeZone? } }`. 409 for a move the state machine refuses. |
+| `POST /api/schedules/[id]/run` | Manual run, same service as the cron. 409 when paused, cancelled or already running; 502 when the run failed (retry or final). |
+| `GET /api/audits/[id]/screenshot` | Private screenshot for the internal report. |
+| Public report `GET /r/[slug]?variant=summary` | One-page summary. Any other `variant` value, including `internal`, gives the normal public report. |
+| Internal report page `/print/audits/[id]/report` | Session checked in the page itself. Includes private notes and recorded values. |
+| `POST /api/audits/[id]/competitors` | The cap of 3 is now enforced by a unique index on `{competitorOf, competitorSlot}`, so simultaneous requests cannot exceed it (409 for the extra ones). |

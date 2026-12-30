@@ -91,3 +91,13 @@ New tests: `tests/overview-phase2-close.test.ts` (site-wide report figures, nav 
 Gemini in the browser suite: **skipped by design**. The e2e server is a production build, and `GEMINI_BASE_URL_OVERRIDE` is ignored when `NODE_ENV=production`, so no fake Gemini server can be attached, and no key is configured. The e2e outreach flows use template drafts (the no-key path). Gemini request, retry, quota, timeout and bad-JSON handling are covered with a local fake HTTP server in `tests/outreach/gemini-structured.test.ts`. A live Gemini call was never made.
 
 Bugs the phase 2 review found and fixed: Overview "Recent leads" showed an empty link for a manual lead with no contact name (axe `link-name`; now falls back to the business name and links to the lead); a `+tag` address (`dana+x@clinic.test`) was not matched by a listed `dana@clinic.test` (now matched when checking).
+
+## Phase 3 part C results (Chromium)
+
+New automated tests: `tests/api/competitors-race.test.ts` (6 simultaneous adds give exactly 3), `tests/report/view-model.test.ts` and `tests/api/report-variants.test.ts` (variants, sentinel strings never in a public variant), `tests/audit-v2/schedule.test.ts` (slots, month end, DST, missed periods, state machine, retry limit, quota guard, constant-time bearer check), `tests/api/schedules.test.ts` (cron 401 cases, idempotency, overlapping runs, bounded work and time budget, one outage one run, quota guard, retries then one notification, history cap, API auth), `tests/analytics/dashboard.test.ts` (each metric, zero denominators, currencies kept apart, date range).
+
+Browser spec `tests/e2e/99x-phase3c.spec.ts` (Chromium): public report sections without JavaScript, summary variant, **A4 PDFs through Playwright `page.pdf()`** with page counts and a blank page check, print media checks (no overflow, images at most 90 mm, no visible controls), internal report with session, before/after and competitor print view, schedules page with Run now and the daily job called with the right secret, analytics numbers recomputed from the leads API, axe and overflow at 360, 768 and 1280 px.
+
+PDF page counts are read from the PDF's page objects. The blank page check prints each page alone and requires it to be clearly larger than an empty A4 PDF. That finds an empty page, not a page with a stray border.
+
+`npm run report:pdf -- <public report address> [file.pdf]` saves a real A4 PDF locally (`scripts/report-pdf.mjs`). Checked: summary 1 page, full report 7 pages (fixture data).

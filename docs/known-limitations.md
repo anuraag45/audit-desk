@@ -40,3 +40,13 @@
 - Per-section regenerate in the composer, bulk lead routes and an import override for suppressed rows were not built.
 - Phase 3 (scheduling, comparison, new checks) does not exist.
 - Compliance: see the question list in [outreach.md](outreach.md). Nothing here is legal advice.
+
+## Phase 3 part C
+
+- **PDF:** no server-generated PDF. A headless Chromium (for example `@sparticuz/chromium`, tens of megabytes unpacked) inside a Hobby function would add a dependency, slow cold starts and risk the memory and size limits, and a PDF library would produce a different layout from the report. The report offers "Print or save as PDF" (the browser dialog, never labelled as a download) with A4 print CSS checked by real PDF page counts, and `npm run report:pdf -- <public report address> [file]` saves a real A4 PDF on your machine with the Chromium Playwright already installs. The internal variant needs your login, so print it from the browser.
+- **Page counts** come from Chromium only. Firefox and WebKit print engines were not run. Blank pages are detected with a size heuristic (a one-page PDF of the page must be clearly larger than an empty A4 PDF), not by rendering.
+- The public report's "screenshots" are the existing X-ray viewer; no second copy of the screenshot is added to it. The internal report shows the stored screenshot.
+- The before/after variant is the separate public page `/r/compare/[slug]` built in part B, with an added link and counts on the public report. It has no cover page.
+- Cron: not exercised on Vercel from here (see `docs/scheduling.md`). Schedules re-audit the homepage only. The "Scheduled re-audit failed" notice uses the existing "Audit failed" notification type so existing preference lists do not change.
+- Analytics: the date range is applied to when each record was created ("cohort"), not to when a status changed. Response rate counts replies logged inside the range only. Records with no currency stay in their own "Not set" group. Industry for audits is the audit type (dental or other), because audits have no industry field.
+- Competitor cap: competitors added before the slot index existed are counted by the pre-flight check only.
