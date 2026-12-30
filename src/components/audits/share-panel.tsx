@@ -7,7 +7,19 @@ import { useToast } from "@/components/ui/toast";
 import { InfoTip } from "@/components/ui/tooltip";
 import { apiFetch } from "@/lib/client/api-client";
 
-export type ShareProps = { id: string; businessName: string; slug: string; label: "public" | "disabled" | "expired"; revoked: boolean; expiresAt: string | null; timeZone: string };
+export type ShareProps = {
+  id: string;
+  businessName: string;
+  slug: string;
+  label: "public" | "disabled" | "expired";
+  revoked: boolean;
+  expiresAt: string | null;
+  timeZone: string;
+  /** Defaults to the audit report. The before/after link reuses this panel with its own endpoint and address. */
+  apiPath?: string;
+  publicPath?: string;
+  noun?: string;
+};
 type ShareView = { slug: string; label: ShareProps["label"]; revokedAt: string | null; expiresAt: string | null };
 
 const BTN = "inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper disabled:opacity-60";
@@ -25,7 +37,10 @@ export default function SharePanel(p: ShareProps) {
   const [error, setError] = useState("");
   const [dlg, setDlg] = useState<"regenerate" | "revoke" | null>(null);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
-  const url = () => `${location.origin}/r/${s.slug}`;
+  const apiPath = p.apiPath ?? `/api/audits/${p.id}/share`;
+  const publicBase = p.publicPath ?? "/r/";
+  const noun = p.noun ?? "report";
+  const url = () => `${location.origin}${publicBase}${s.slug}`;
   const live = s.label === "public";
 
   const apply = (v: ShareView) => setS({ slug: v.slug, label: v.label, revoked: !!v.revokedAt, expiresAt: v.expiresAt });
@@ -33,7 +48,7 @@ export default function SharePanel(p: ShareProps) {
   async function call(path: "PATCH" | "POST", body: object, ok: string) {
     setBusy(true);
     setError("");
-    const res = await apiFetch<{ share: ShareView }>(`/api/audits/${p.id}/share`, { method: path, body });
+    const res = await apiFetch<{ share: ShareView }>(apiPath, { method: path, body });
     setBusy(false);
     if (!res.ok || !res.data) {
       setError(res.error);
@@ -49,15 +64,15 @@ export default function SharePanel(p: ShareProps) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(url());
-      toast.success("Report link copied.");
+      toast.success("Link copied.");
     } catch {
       toast.error("Could not copy. Select the link in the field and copy it by hand.");
     }
   }
-  const nativeShare = () => navigator.share({ title: `Website audit: ${p.businessName}`, url: url() }).catch(() => undefined);
+  const nativeShare = () => navigator.share({ title: `${noun === "report" ? "Website audit" : "Website improvements"}: ${p.businessName}`, url: url() }).catch(() => undefined);
   const printReport = () => {
     // Opens the public page; the print dialog is the browser's. This is "print or save as PDF", not a download.
-    const w = window.open(`/r/${s.slug}`, "_blank", "noopener");
+    const w = window.open(`${publicBase}${s.slug}`, "_blank", "noopener");
     if (!w) toast.info("Open the report, then use your browser's Print command.");
   };
   async function saveExpiry() {
@@ -73,7 +88,7 @@ export default function SharePanel(p: ShareProps) {
       <p>
         Public link: <strong>{status}</strong>.{" "}
         {s.label === "public" && (s.expiresAt ? `It stops working on ${fmt(s.expiresAt)} (${p.timeZone}).` : "It has no expiry.")}
-        {s.label === "disabled" && "Visitors see a not found page, and the screenshot and enquiry form stop working too."}
+        {s.label === "disabled" && (noun === "report" ? "Visitors see a not found page, and the screenshot and enquiry form stop working too." : "Visitors see a not found page, and its screenshots stop working too.")}
         {s.label === "expired" && "Visitors see a not found page."}
       </p>
 
@@ -83,10 +98,10 @@ export default function SharePanel(p: ShareProps) {
             <button type="button" className={BTN} onClick={copy}>
               Copy link
             </button>
-            <a className={BTN} href={`/r/${s.slug}`} target="_blank" rel="noreferrer">
-              Open report<span className="sr-only"> (opens in a new tab)</span>
+            <a className={BTN} href={`${publicBase}${s.slug}`} target="_blank" rel="noreferrer">
+              {`Open ${noun}`}<span className="sr-only"> (opens in a new tab)</span>
             </a>
-            <a className={BTN} href={`/r/${s.slug}`} target="_blank" rel="noreferrer">
+            <a className={BTN} href={`${publicBase}${s.slug}`} target="_blank" rel="noreferrer">
               Preview as visitor<span className="sr-only"> (opens in a new tab)</span>
             </a>
             {canShare && (
@@ -141,7 +156,7 @@ export default function SharePanel(p: ShareProps) {
 
       <Dialog open={dlg === "regenerate"} onClose={() => setDlg(null)} title="Regenerate the public link?" describedBy="regen-desc">
         <p id="regen-desc" className="mt-3">
-          The report gets a new address and the old address stops working immediately. Anyone holding the old link will see a not found page. The link is switched on if it was off.
+          {`The ${noun} gets a new address`} and the old address stops working immediately. Anyone holding the old link will see a not found page. The link is switched on if it was off.
         </p>
         <DialogActions>
           <button type="button" className={BTN} onClick={() => setDlg(null)}>
@@ -161,7 +176,7 @@ export default function SharePanel(p: ShareProps) {
       </Dialog>
       <Dialog open={dlg === "revoke"} onClose={() => setDlg(null)} title="Revoke the public link?" describedBy="revoke-desc">
         <p id="revoke-desc" className="mt-3">
-          The report, its screenshot and its enquiry form stop working for everyone. A revoked link cannot be turned back on. Use Regenerate to make a new one later.
+          {noun === "report" ? "The report, its screenshot and its enquiry form stop working for everyone." : "The page and its screenshots stop working for everyone."} A revoked link cannot be turned back on. Use Regenerate to make a new one later.
         </p>
         <DialogActions>
           <button type="button" className={BTN} onClick={() => setDlg(null)}>

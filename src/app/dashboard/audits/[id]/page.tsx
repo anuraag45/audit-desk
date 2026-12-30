@@ -66,6 +66,12 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <DetailActions audit={actionAudit} />
       </section>
 
+      <nav aria-label="More about this audit" className="flex flex-wrap gap-2">
+        <Link href={`/dashboard/audits/${a.id}/pages`} className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
+          Pages of this site
+        </Link>
+      </nav>
+
       <section aria-labelledby="info-h">
         <h2 id="info-h" className={h2}>
           Business and audit
@@ -186,6 +192,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 </span>
                 <span>Speed score: {h.speedScore === null ? "Not recorded" : h.speedScore}</span>
                 {h.archived && <span className="border border-ink px-1">Archived</span>}
+                {h.id !== a.id && h.status === "complete" && a.status === "complete" && (
+                  <Link href={`/dashboard/audits/compare?a=${h.id}&b=${a.id}`} className="underline underline-offset-2">
+                    Compare with this audit
+                  </Link>
+                )}
               </li>
             ))}
           </ol>
