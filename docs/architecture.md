@@ -33,6 +33,10 @@ Audit Desk is one Next.js 16 App Router application (React 19, strict TypeScript
 
 Audits stream newline-delimited JSON from `POST /api/audits` while the checks run. PageSpeed runs in a separate request (`POST /api/audits/[id]/speed`, `maxDuration` 60) so a slow speed test never blocks the saved audit. Notifications for expiring reports are generated lazily when the shell polls, in bounded batches, because Hobby cron cannot run more than once a day.
 
-## What phase 1 does not include
+## Phase 2 additions
+
+Models `Prospect`, `Communication`, `FollowUp`, `EmailTemplate`, `OutreachDraft`, `Suppression`, `ReportView` (see [database.md](database.md)). Private phase 2 routes use `authorise(req, mutating)` in `src/lib/route-helpers.ts` (session first, then same-origin for changes) or `requireSession()` directly. Services in `src/lib/services/` hold the rules; outreach code is in `src/lib/outreach/` (payload of verified findings only, guard, footer, `mailto` builder) and Gemini calls go through `src/lib/gemini.ts` with a fixed host. Report views are written after the response with `after()` (`src/lib/analytics/`). The shell layout reads the overdue plus due-today follow-up count for the sidebar badge on each render of the layout (and after any `router.refresh()`), not by polling.
+
+## What phase 1 did not include (some now built in phase 2)
 
 Prospects, outreach drafts for audits, follow-ups, templates, analytics, CSV, scheduled audits, comparison, new check categories and multi-page crawling belong to phases 2 and 3 and are not built. Their specs are in `.kiro/specs/`.

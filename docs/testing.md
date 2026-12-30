@@ -72,3 +72,22 @@ Firefox and WebKit runs, real devices, screen readers, Safari. Phase 2 and 3 fea
 New unit and API tests: `tests/csv.test.ts` (parser, writer, formulas, limits), `tests/report-analytics.test.ts` (bots, daily hash, upsert, no raw IP, page hook, write failure), `tests/api/csv-import-export.test.ts`, `tests/api/outreach-followup.test.ts` (follow-up drafts, Gemini payload, outreach settings), `tests/api/person-data.test.ts`.
 
 Two things the browser tests found that unit tests had not: the wizard's file input handler does not exist until hydration, so tests wait for network idle before choosing a file (a user cannot hit this in practice because the page is interactive by then), and unrecognised column headings (`Firm`, `Mail`) were not guessed. `Mail` is now an alias for email. An unrecognised name column makes the wizard ask you to choose one.
+
+## Phase 2 close (December 30, 2026, Chromium only)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 66 files, 855 passed, 1 skipped (the live Gemini smoke test, no key). 844 passed before this feature. No existing test was edited. |
+| `npm run build` | compiled successfully |
+| `E2E_BROWSERS=chromium npm run test:e2e` | 109 passed, 1 failed, 4 skipped. The failure was `70-responsive` at 1280 px: "Execution context was destroyed" while measuring overflow after a late navigation. It passed at the other six widths in the same run. A `networkidle` wait was added before measuring and `70-responsive` was then run twice alone: 9 passed both times. The full suite was not repeated after that one-line change. Skips: the two screenshot specs (`E2E_SCREENSHOTS=1` only). |
+| Firefox, WebKit | **not run**: the browsers cannot launch here (missing system libraries, no `apt-get`). The suite is configured for them. The brief's "e2e on 3 browsers" is therefore **not met**. |
+| axe at 360, 390, 768, 1024, 1280, 1440, 1920 px | `99z-phase2-pages.spec.ts`: 18 phase 2 pages at each width, no horizontal overflow, no violations (WCAG 2.0 A/AA, 2.1 A/AA, 2.2 AA tags). |
+| `npm run qa:report` (Chromium) | all six lines "layout OK" (360 and 1280 px, with and without JavaScript). Firefox and WebKit: `browserType.launch: Host system is missing dependencies`. |
+| `npm run qa:lighthouse` | mobile performance 100, accessibility 100; desktop performance 100, accessibility 100 (fixture report, local production build) |
+
+New tests: `tests/overview-phase2-close.test.ts` (site-wide report figures, nav badge count), `tests/suppression-bypass.test.ts` (case, spaces, +tag, subdomain, look-alike domain, erased hash), two backfill cases in `tests/migrate-lead-statuses.test.ts`, e2e "Schedule next" and badge in `97-follow-ups`, `99z-phase2-pages`, `99y-screenshots-phase2` (opt-in).
+
+Gemini in the browser suite: **skipped by design**. The e2e server is a production build, and `GEMINI_BASE_URL_OVERRIDE` is ignored when `NODE_ENV=production`, so no fake Gemini server can be attached, and no key is configured. The e2e outreach flows use template drafts (the no-key path). Gemini request, retry, quota, timeout and bad-JSON handling are covered with a local fake HTTP server in `tests/outreach/gemini-structured.test.ts`. A live Gemini call was never made.
+
+Bugs the phase 2 review found and fixed: Overview "Recent leads" showed an empty link for a manual lead with no contact name (axe `link-name`; now falls back to the business name and links to the lead); a `+tag` address (`dana+x@clinic.test`) was not matched by a listed `dana@clinic.test` (now matched when checking).

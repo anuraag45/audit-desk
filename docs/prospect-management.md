@@ -30,3 +30,7 @@ List with search, filters (status, priority, source, tag, country, follow-up), s
 ## Where it is enforced
 
 Services in `src/lib/services/prospects.ts` and `compliance.ts`, routes under `src/app/api/prospects`. Tests: `tests/api/prospects.test.ts`, `tests/api/person-data.test.ts`, `tests/api/csv-import-export.test.ts`, `tests/e2e/95-prospects.spec.ts`, `tests/e2e/99-data.spec.ts`.
+
+## Phase 2 close notes
+
+Completing a follow-up on a prospect page offers "Schedule next". A prospect marked Do not contact refuses the new follow-up with a message. Screenshots: `docs/screenshots/phase-2/prospects-*.png`, `prospect-detail-*.png`.

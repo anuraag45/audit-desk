@@ -21,9 +21,22 @@
 - Carried over from before phase 1: the crawler reads server HTML only, TLS expiry is `unknown`, and two booking-link false positives are documented in the README.
 
 ## Phase 2 part C
-- Report views are estimates: a bot list cannot be complete, a shared address and browser counts once, a person on two days counts twice, and privacy tools can hide or change what is counted. Views before this release are not counted. The Overview page has no site-wide views figure (only the per-audit panel).
+- Report views are estimates: a bot list cannot be complete, a shared address and browser counts once, a person on two days counts twice, and privacy tools can hide or change what is counted. Views before this release are not counted. The Overview page shows a site-wide estimate (added at phase 2 close) next to the per-audit panel.
 - Lighthouse cannot measure the database write itself, because its user agent is on the bot list and the write is skipped. The write runs after the response, so it cannot change what Lighthouse measures. Timing with an ordinary browser agent and with a bot agent was the same within noise (see [lighthouse.md](lighthouse.md)).
 - CSV: the file travels as JSON text, there is no multipart upload. Excel in some locales writes `;` as the separator, which this importer does not detect (it would show one column). Save as "CSV UTF-8 (comma delimited)". Imported leads cannot be tied to an audit. Duplicate detection reads up to 50,000 existing records.
 - Import duplicate rule for leads compares email and phone only. A lead with neither is never a duplicate.
 - Follow-up drafts need a completed audit linked to the record.
 - Firefox and WebKit were not run (they cannot start in the development sandbox).
+
+## Phase 2 close
+
+- **Firefox and WebKit were not run** for any phase 2 flow, so "e2e on three browsers" is not met. Chromium only.
+- **Gemini was never called live** (no key in this environment) and is skipped in the browser suite; it is tested against a local fake server.
+- The sidebar follow-up badge updates when the layout re-renders (navigation that reloads the layout, `router.refresh()`), not on a timer.
+- "Schedule next" is offered on the Follow-ups page, prospect pages and lead pages; a follow-up linked only to an audit has no such step.
+- The suppression list matches the exact address (plus its plain form without a `+tag`) and the domain and its parent domains. It cannot know that two different addresses belong to one person.
+- Saved outreach drafts and communications have no automatic expiry.
+- Fonts now use `display: "optional"`: on a slow first load a page can stay in the fallback font for that view (see [lighthouse.md](lighthouse.md)).
+- Per-section regenerate in the composer, bulk lead routes and an import override for suppressed rows were not built.
+- Phase 3 (scheduling, comparison, new checks) does not exist.
+- Compliance: see the question list in [outreach.md](outreach.md). Nothing here is legal advice.

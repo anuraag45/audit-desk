@@ -61,3 +61,15 @@ IP addresses come from `x-forwarded-for`, which is only trustworthy behind Verce
 ## Personal data export and erase
 
 `GET /api/prospects/[id]/data-export` and `GET /api/leads/[id]/data-export` return one JSON file with everything stored about the person (record, communications, follow-ups, drafts), and write an `ActivityLog` entry without personal data. **Delete personal data** (typed confirmation) removes names, contact details, notes, communications, follow-ups and drafts, keeps a minimal shell and a hashed do-not-contact entry, and writes an `ActivityLog` entry. Lead status, deal value and currency stay, so pipeline totals do not change.
+
+## Phase 2 review (December 30, 2026)
+
+| Area | Result |
+|---|---|
+| Private routes authenticate | Checked with a script over every `src/app/api/**/route.ts`: all call `requireSession`, `authorise` or `getSession` except login, login-form, logout, the enquiry route and the branding logo, which are public on purpose. Every handler that changes data checks same-origin (`authorise(req, true)` or `requireSameOrigin`) except login, login-form, logout and the public enquiry. All dashboard pages call `getSession()` except the settings index (a redirect). e2e (`98-outreach`, `95-prospects`, `99-data`) fetch private pages and APIs without a session and expect 401 or a login redirect. |
+| Nothing auto-sends | No code path sends mail. The app builds a `mailto:` link only after approval, and your mail app sends. `mailto` builder refuses header injection (tests). |
+| CSV injection | Export neutralises cells starting with `=`, `+`, `-`, `@`, tab or CR. Import rejects such cells (except a `+` phone number). `tests/csv.test.ts`, `tests/api/csv-import-export.test.ts`, e2e `99-data`. |
+| Prompt injection | Gemini receives only verified structured findings and fixed fields, never HTML; business-controlled text is wrapped as untrusted data; output is scanned for guarantees, invented claims and forbidden phrases. `tests/outreach/prompt-guard.test.ts`. This lowers the risk, it cannot remove it: you review every draft. |
+| Suppression bypass | `tests/suppression-bypass.test.ts` tries other case, spaces, `+tag`, subdomain addresses, a subdomain audit, a look-alike domain, a lead whose prospect is do-not-contact and an erased (hashed) address. All blocked except the look-alike domain, which is correctly allowed. **Found and fixed:** a `+tag` address was not matched by a listed plain address. **Still possible:** a different address for the same person, or a listed `+tag` address checked against the plain form; the list matches what you typed plus the plain form of the address being checked. If the list check itself fails the server refuses (fail closed). |
+| Report views | No raw IP or user agent stored; 400 day TTL. |
+| Gemini key | Server-side only, fixed host, never in responses or logs (redaction tested). |

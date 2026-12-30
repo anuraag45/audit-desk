@@ -28,3 +28,7 @@ The audit page shows how many enquiries came from that report and which fixes we
 ## Where it is enforced
 
 `src/lib/services/leads.ts`, `compliance.ts`, routes under `src/app/api/leads`. Tests: `tests/api/leads.test.ts`, `leads-phase2.test.ts`, `enquiry.test.ts`, `person-data.test.ts`, `tests/e2e/96-leads.spec.ts`.
+
+## Phase 2 close notes
+
+Completing a follow-up on a lead page offers "Schedule next". Overview "Recent leads" now shows the business name for a manual lead that has no contact name, and links to the lead. Old enquiry leads can get an "Enquiry received" note through the migration ([migration-guide.md](migration-guide.md)). Screenshots: `docs/screenshots/phase-2/leads-board-*.png`, `lead-detail-*.png`.

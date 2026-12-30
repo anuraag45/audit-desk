@@ -223,6 +223,16 @@ Results (this feature):
 
 Not done in FEAT-008: Overview figure for report views, per-section regenerate, enquiry communication backfill, lead bulk routes, Firefox and WebKit runs, live Gemini smoke test (no key), follow-ups nav badge and "Schedule next" shortcut (2.13), the rest of 2.17, 2.19 and 2.20 (country list and most docs exist; a final phase report and screenshots with fixture data do not).
 
+### FEAT-009: phase 2 close (December 30, 2026)
+
+Built: Overview "Public report views (estimates)" group; follow-ups sidebar badge; "Schedule next" step after completing a follow-up; "Enquiry received" backfill in `migrate-lead-statuses` (dry run default, idempotent); font `display: "optional"` to remove a font-swap layout shift; suppression `+tag` bypass fix; Overview recent-leads link fix; 7-viewport axe spec for 18 phase 2 pages; phase 2 screenshots (FIXTURE data); docs for phase 2.
+
+Results: typecheck and lint clean; `npm test` 66 files, 855 passed, 1 skipped; build compiled; Chromium e2e 109 passed, 1 flaky failure (fixed, rerun of that file 9 passed twice), 4 skipped by design; Firefox and WebKit not run (cannot launch); `qa:report` Chromium OK; Lighthouse mobile and desktop 100 / 100 on 9 fresh-Chrome runs after the font change (details in `docs/lighthouse.md`).
+
+Tasks 2.13, 2.16, 2.17 and 2.20 ticked. **2.19 stays open** (Firefox, WebKit, fake Gemini in e2e). Phase 2 content head commit: PHASE2_HEAD_PLACEHOLDER.
+
+Remaining gaps: Firefox and WebKit runs, live Gemini call, per-section regenerate, lead bulk routes, import override for suppressed rows, real devices and screen readers, Vercel (not localhost) Lighthouse numbers.
+
 ## What already satisfies requirements (no rebuild)
 
 Admin auth and session cookie, `requireSession()` on private routes, the SSRF-safe fetcher, the five checks with `pass/fail/unknown`, live streamed audits, PageSpeed with a separate speed state, stored screenshots and X-ray viewer, journey, fix plans, server rendered `noindex` public report with print styles, enquiry to lead, lead list and notes, Gemini drafts for existing leads, rate limiter, QA scripts. Each spec lists exactly which requirement each of these supports (section 0 of each `requirements.md`).

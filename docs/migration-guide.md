@@ -56,3 +56,7 @@ Notification preferences gained two keys, `follow_up_due` and `follow_up_overdue
 The design also planned a backfill of an "Enquiry received" communication for leads that existed before phase 2. It was **not built**: it would write rows for every old lead, and the lead page already shows the lead's own creation date and notes. Leads created after phase 2 get the entry automatically. If you want it, say so and it can be added as a dry-run-first script.
 
 Rollback: old code ignores the new fields and collections, which can stay in place.
+
+## Phase 2 close: enquiry note backfill
+
+`npm run migrate-lead-statuses` now also adds the inbound note "Enquiry received" (dated at the lead's `createdAt`, app-written text only) to enquiry leads that do not have one. It checks for an existing note with that subject for each lead, so a second run adds nothing, and a dry run only counts them (`"Enquiry received" notes: would add N`). Leads with source `manual` or `import` are not touched. Back up first, as above. Rollback: delete communications with subject "Enquiry received" if you do not want them; nothing else depends on them.

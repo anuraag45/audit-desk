@@ -10,6 +10,7 @@ for (const w of VIEWPORTS) {
     for (const path of paths) {
       await page.goto(path);
       await expect(page.locator("main")).toBeVisible();
+      await page.waitForLoadState("networkidle"); // a late client navigation (poll, redirect) must settle before measuring
       await expectNoHorizontalOverflow(page);
       await expectNoAxeViolations(page);
     }

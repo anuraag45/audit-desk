@@ -108,3 +108,9 @@ Choose **Draft a follow-up** on a prospect or lead, or **Draft a follow-up messa
 ## Settings
 
 **Settings, Outreach** (`/dashboard/settings/outreach`) edits the opt-out line shown in every draft footer (10 to 300 characters, one line) and the recently-contacted window (1 to 90 days, default 14). The postal address and sender names still come from **Settings, Agency**. These are defaults, not legal advice. A draft saved before you changed the wording stays valid, and a draft is also accepted when its footer holds the built-in wording.
+
+## Phase 2 close notes
+
+- The Gemini usage guard and model setting are described in [admin-settings.md](admin-settings.md) and [free-tier-limits.md](free-tier-limits.md).
+- In the browser suite only template drafts are exercised. Gemini is covered by unit tests with a local fake server; no live call was made.
+- Sending is always yours: copy, or approve and open your mail app.

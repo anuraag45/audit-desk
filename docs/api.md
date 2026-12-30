@@ -83,3 +83,9 @@ Same rules: `requireSession()` (401), `requireSameOrigin()` on non-GET (403), st
 | `POST /api/outreach/generate` | New body field `kind: "outreach" | "follow_up"`. A follow-up needs `prospectId` or `leadId` (400 `follow_up_needs_record`) and a recorded outbound message (409 `no_history`). |
 
 Report views have no API: they are recorded by the public report page and read by the audit detail page.
+
+## Phase 2 close notes
+
+Private phase 2 routes (all need a session; changes also need a same-origin request): `/api/prospects` (and `/[id]`, `/from-audit`, `/[id]/convert`, `/[id]/opt-out`, `/[id]/erase`, `/[id]/data-export`), `/api/leads` (and `/[id]`, `/merge`, `/summary`, `/[id]/opt-out`, `/[id]/erase`, `/[id]/data-export`, `/[id]/draft`), `/api/follow-ups` (and `/[id]` with `action` complete, snooze, reschedule or cancel), `/api/communications`, `/api/templates` (and `/[id]`, `/[id]/duplicate`, `/[id]/preview`, `/starters`), `/api/suppression`, `/api/outreach/generate`, `/api/outreach/drafts` (and `/[id]`, `/[id]/approve`, `/[id]/contacted`), `/api/settings/outreach`, `/api/export/[type]`, `/api/import/{template,preview,commit}`. Public: `/r/[slug]`, `/r/[slug]/screenshot`, `/api/r/[slug]/enquiry`, `/api/branding/logo`, login and logout.
+
+Completing a follow-up (`PATCH /api/follow-ups/[id]` with `{"action":"complete"}`) returns the new state. The "Schedule next" step in the UI is an ordinary `POST /api/follow-ups` with the same linked record; there is no separate endpoint.

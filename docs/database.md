@@ -65,3 +65,14 @@ Read notifications are removed 90 days after they are read. Unread ones never ex
 - `outreachdrafts.settings.kind`: `outreach` (default, also for older drafts) or `follow_up`.
 - `leads.source` accepts `import` in addition to `enquiry`, `manual`, `prospect`. `prospects.source` already had `import`.
 - Storage estimate: one `reportviews` row is about 100 bytes. 1000 visitors a day on every report for 400 days would be 40 MB at most, far above what a solo agency sees.
+
+## Phase 2 close: growth and retention
+
+| Data | Growth | Bound |
+|---|---|---|
+| `reportviews` | one row per visitor token per audit per day | TTL 400 days on `at`; no IP or user agent stored |
+| `outreachdrafts` | one row each time you press Save | at most about 8 KB each (field caps); **no automatic expiry**. 1,000 saved drafts is at most about 8 MB. Delete a draft from the audit's draft history, or erase a prospect or lead, which removes its drafts. |
+| `communications`, `followups`, `prospects`, `leads` | one row per action you take | small rows; no automatic expiry because they are your client records |
+| `ratelimits` | one row per key and window | TTL on `expiresAt` |
+
+The enquiry "Enquiry received" backfill (`npm run migrate-lead-statuses`) adds at most one communication row per old enquiry lead.

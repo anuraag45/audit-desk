@@ -53,3 +53,11 @@ On a prospect or lead: **Download their data (JSON)** for an access request, **R
 ## Follow-up drafts and outreach settings (phase 2)
 
 **Draft a follow-up** on a prospect, a lead or an open follow-up. **Settings, Outreach** edits the footer opt-out line and the recently-contacted window. See [outreach.md](outreach.md).
+
+## Phase 2 close
+
+- **Follow-ups badge.** The Follow-ups item in the sidebar shows the number of open follow-ups that are overdue or due later today. No badge means none.
+- **Schedule next.** After you mark a follow-up done on the Follow-ups page, a prospect page or a lead page, a second step offers to schedule the next one (date, time, type, note) or skip it. The list refreshes when you close that step.
+- **Overview, Public report views (estimates).** Views, approximate unique views, enquiries and enquiries per unique view for the selected date range. They are rough: bots and your own previews are left out where they can be recognised, and one person on two days counts twice.
+- **Old enquiries.** If you ran the phase 2 migration with `--apply`, each old enquiry lead also shows an "Enquiry received" note dated when it arrived.
+- Screenshots (FIXTURE data, mobile and desktop): `docs/screenshots/phase-2/`.
