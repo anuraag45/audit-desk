@@ -187,3 +187,14 @@ mobile accessibility 100
 desktop performance 100
 desktop accessibility 100
 ```
+
+## Production public report, 2026-12-31
+
+Lighthouse 13.9.1 ran against the existing Woodland public report on auditdesk.vercel.app after deployment of merge 1a96739. One headless Chrome run per device, limited to performance and accessibility. The mobile run started at 16:41:12 UTC and desktop at 16:41:39 UTC.
+
+| Device | Performance | Accessibility | FCP | LCP | TBT | CLS | Speed Index |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mobile | 87 | 100 | 1.1 s | 2.6 s | 20 ms | 0 | 12.9 s |
+| Desktop | 100 | 100 | 0.3 s | 0.5 s | 0 ms | 0.004 | 1.1 s |
+
+Mobile performance fell below the 90 target. Both accessibility scores and desktop performance met it.
