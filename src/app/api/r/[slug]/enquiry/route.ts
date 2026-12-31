@@ -7,7 +7,9 @@ import { logActivity } from "@/lib/activity";
 import { createNotification } from "@/lib/notifications";
 import { isPubliclyVisible } from "@/lib/share";
 import { Audit } from "@/models/Audit";
+import { Communication } from "@/models/Communication";
 import { Lead } from "@/models/Lead";
+import { CHECK_NOTE_LABELS } from "@/lib/crm-constants";
 
 // PUBLIC on purpose: the report's reader is not signed in. Protection = unguessable slug,
 // Zod validation, and rate limits. It only ever creates a Lead; it reads nothing back.
@@ -28,6 +30,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   if (!audit || !isPubliclyVisible(audit.share)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const lead = await Lead.create({ auditId: audit._id, contactName: body.data.contactName, email: body.data.email, checkIds: body.data.checkIds });
+  // The enquiry also starts the lead's communication timeline. Text is app-owned; the visitor's own words are not stored here.
+  const asked = body.data.checkIds.map((id) => CHECK_NOTE_LABELS[id]).filter(Boolean);
+  await Communication.create({ entityType: "lead", entityId: lead._id, direction: "inbound", channel: "note", subject: "Enquiry received", body: asked.length ? `Asked for help with: ${asked.join(", ")}.` : "No specific fix was selected.", at: new Date() }).catch((err) => console.error("enquiry communication failed", err));
   await logActivity({ action: "lead.created", targetType: "lead", targetId: String(lead._id), summary: "New enquiry from a public report" });
   await createNotification({
     type: "new_lead",

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ColumnChart, HorizontalBars } from "@/components/charts/bars";
+import { siteAnalytics } from "@/lib/analytics/queries";
 import { GroupError, Metric } from "@/components/overview/metric";
+import { statusLabel } from "@/lib/crm-constants";
 import { getAgencyTimeZone, DEFAULT_TIME_ZONE } from "@/lib/agency";
 import { getSession } from "@/lib/auth";
 import { connectDb } from "@/lib/db";
@@ -12,7 +14,9 @@ import {
   countAllAudits,
   getAuditActivity,
   getAuditMetrics,
+  getFollowUpOverview,
   getLeadMetrics,
+  getProspectMetrics,
   getRecentActivity,
   getRecentAudits,
   getRecentLeads,
@@ -107,10 +111,11 @@ async function LeadGroup({ range, retryHref }: Ctx) {
         Leads
       </h2>
       <p className="text-sm text-ink-soft">Enquiries from public reports. These are separate from the audit counts above and are not added to them.</p>
-      <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-6">
+      <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <Metric label="Leads in range" value={m.total} definition={DEF.leads} />
         <Metric label="New" value={m.new} definition={DEF.new} />
         <Metric label="Contacted" value={m.contacted} definition={DEF.contacted} />
+        <Metric label="Qualified or later" value={m.qualified + m.proposal_sent + m.negotiation} note="Qualified, proposal sent, negotiation" definition="Leads in the range that are qualified, have a proposal sent, or are in negotiation." />
         <Metric label="Won" value={m.won} definition={DEF.won} />
         <Metric label="Lost" value={m.lost} definition={DEF.lost} />
         <Metric
@@ -125,15 +130,89 @@ async function LeadGroup({ range, retryHref }: Ctx) {
           <h3 className="text-base font-extrabold">Leads by status</h3>
           <HorizontalBars
             title="Leads by status"
-            rows={[
-              { label: "New", count: m.new },
-              { label: "Contacted", count: m.contacted },
-              { label: "Replied", count: m.replied },
-              { label: "Won", count: m.won },
-              { label: "Lost", count: m.lost },
-            ]}
+            rows={m.byStatus.map((r) => ({ label: statusLabel(r.status), count: r.count }))}
           />
         </div>
+      )}
+    </section>
+  );
+}
+
+async function PipelineGroup({ range, retryHref }: Ctx) {
+  const r = await safe("pipeline", async () => {
+    const leads = await getLeadMetrics(range);
+    return getProspectMetrics(range, leads.total);
+  });
+  if (!r) return <GroupError title="Prospect counts" retryHref={retryHref} />;
+  return (
+    <section aria-labelledby="pros-h">
+      <h2 id="pros-h" className="text-lg font-extrabold">
+        Prospects and pipeline
+      </h2>
+      <p className="text-sm text-ink-soft">A prospect that became a lead is counted once, as the lead.</p>
+      <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Metric label="Prospects" value={r.prospects} definition={DEF.prospects} />
+        <Metric label="Active leads" value={r.leads} definition={DEF.leads} />
+        <Metric label="In pipeline" value={r.pipeline} note={`${r.prospects} prospects + ${r.leads} leads`} definition={DEF.pipeline} />
+      </ul>
+      {r.prospects === 0 && (
+        <p className="mt-2 text-ink-soft">
+          No prospects in this range. <Link className="underline" href="/dashboard/prospects/new">Add one</Link> or save an audit as a prospect.
+        </p>
+      )}
+    </section>
+  );
+}
+
+async function ReportViewsGroup({ range, retryHref }: Ctx) {
+  const a = await safe("report views", () => siteAnalytics(range.from, range.to));
+  if (!a) return <GroupError title="Report views" retryHref={retryHref} />;
+  return (
+    <section aria-labelledby="rv-h">
+      <h2 id="rv-h" className="text-lg font-extrabold">
+        Public report views (estimates)
+      </h2>
+      <p className="text-sm text-ink-soft">Approximate figures. Bots and your own previews are left out where they can be recognised. These do not say who viewed a report.</p>
+      <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Metric label="Views (est.)" value={a.totalViews} definition={DEF.reportViews} />
+        <Metric label="Unique views (est.)" value={a.approxUniqueViews} definition={DEF.reportUnique} />
+        <Metric label="Enquiries" value={a.enquiries} definition={DEF.reportEnquiries} />
+        <Metric label="Enquiries per unique view (est.)" value={a.conversion === null ? "No data" : `${Math.round(a.conversion * 1000) / 10}%`} note={a.conversion === null ? "No counted views yet" : `${a.enquiries} of ${a.approxUniqueViews}`} definition={DEF.reportConversion} />
+      </ul>
+    </section>
+  );
+}
+
+async function FollowUpGroup({ tz, retryHref }: Ctx) {
+  const f = await safe("follow-ups", () => getFollowUpOverview(tz));
+  if (!f) return <GroupError title="Follow-ups" retryHref={retryHref} />;
+  return (
+    <section aria-labelledby="fu-h">
+      <h2 id="fu-h" className="text-lg font-extrabold">
+        Follow-ups
+      </h2>
+      <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Metric label="Overdue follow-ups" value={f.overdue} definition={DEF.overdue} />
+        <Metric label="Due today" value={f.dueToday} definition={DEF.dueToday} />
+      </ul>
+      <h3 className="mt-4 text-base font-extrabold">Upcoming</h3>
+      {f.upcoming.length === 0 ? (
+        <p className="mt-1 text-ink-soft">
+          No upcoming follow-ups. <Link className="underline" href="/dashboard/follow-ups">Open follow-ups</Link>.
+        </p>
+      ) : (
+        <ul className="mt-1 max-w-xl divide-y divide-ink/30 border-y-2 border-ink">
+          {f.upcoming.map((u) => (
+            <li key={u.id} className="py-2 text-sm">
+              <Link className="font-semibold underline underline-offset-2" href={u.href}>
+                {u.label}
+              </Link>
+              <p className="text-ink-soft">
+                {u.type}, {dateTime(u.effectiveDueAt, u.timeZone)} ({u.timeZone})
+              </p>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
@@ -198,7 +277,7 @@ async function RecentGroup({ includeArchived, tz, retryHref }: Ctx) {
           <ul className="mt-2 divide-y divide-ink/30 border-y-2 border-ink">
             {leads.map((l) => (
               <li key={l.id} className="py-2">
-                <Link className="font-semibold underline underline-offset-2" href="/dashboard/leads">
+                <Link className="font-semibold underline underline-offset-2" href={`/dashboard/leads/${l.id}`}>
                   {l.contactName}
                 </Link>
                 <p className="text-sm text-ink-soft">{l.businessName ?? "Audit no longer available"}</p>
@@ -284,6 +363,15 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
         <LeadGroup {...ctx} />
       </Suspense>
       <Suspense fallback={<Skeleton />}>
+        <PipelineGroup {...ctx} />
+      </Suspense>
+      <Suspense fallback={<Skeleton />}>
+        <ReportViewsGroup {...ctx} />
+      </Suspense>
+      <Suspense fallback={<Skeleton />}>
+        <FollowUpGroup {...ctx} />
+      </Suspense>
+      <Suspense fallback={<Skeleton />}>
         <RecentGroup {...ctx} />
       </Suspense>
       <section aria-labelledby="qa-h">
@@ -299,6 +387,16 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           <li>
             <Link href="/dashboard/leads" className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
               View leads
+            </Link>
+          </li>
+          <li>
+            <Link href="/dashboard/prospects/new" className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
+              Add prospect
+            </Link>
+          </li>
+          <li>
+            <Link href="/dashboard/follow-ups" className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
+              Follow-ups
             </Link>
           </li>
         </ul>

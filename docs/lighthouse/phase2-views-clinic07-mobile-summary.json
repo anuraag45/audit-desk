@@ -1,0 +1,18 @@
+{
+  "lighthouseVersion": "13.9.1",
+  "formFactor": "mobile",
+  "fetchTime": "2026-12-30T11:46:45.014Z",
+  "scores": {
+    "performance": 100,
+    "accessibility": 100
+  },
+  "metrics": {
+    "first-contentful-paint": 650.69455,
+    "largest-contentful-paint": 650.69455,
+    "total-blocking-time": 9,
+    "cumulative-layout-shift": 0,
+    "speed-index": 1179.2319220003105
+  },
+  "transferBytes": 268346,
+  "runWarnings": []
+}

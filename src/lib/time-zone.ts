@@ -59,3 +59,26 @@ export const addDays = ({ y, m, d }: Parts, days: number): Parts => {
 };
 
 export const formatDateKey = ({ y, m, d }: Parts) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+// "HH:MM" (24 h) -> minutes since midnight, or null when invalid.
+export function parseTimeInput(value: string | undefined): number | null {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value ?? "");
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+// The UTC instant for a wall-clock time in an IANA zone. A repeated time (clocks go back) resolves to its
+// first occurrence. A time that does not exist (clocks jump forward) resolves to the instant just after
+// the jump, so a reminder is never set earlier than asked.
+export function zonedTimeToUtc({ y, m, d }: Parts, minutes: number, timeZone: string): Date {
+  const guess = Date.UTC(y, m - 1, d, 0, minutes);
+  const DAY = 86_400_000;
+  const before = offsetMs(new Date(guess - DAY), timeZone);
+  const after = offsetMs(new Date(guess + DAY), timeZone);
+  const matches = (t: number) => {
+    const p = partsOf(new Date(t), timeZone);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) === guess;
+  };
+  const candidates = [...new Set([guess - before, guess - after])].sort((a, b) => a - b).filter(matches);
+  // No candidate means the wall time falls in the gap: use the offset in force before the jump.
+  return new Date(candidates[0] ?? guess - before);
+}

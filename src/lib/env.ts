@@ -9,6 +9,8 @@ const schema = z.object({
   ADMIN_EMAIL: z.string().email().optional(),
   PAGESPEED_API_KEY: z.string().min(1).optional(),
   GEMINI_API_KEY: z.string().min(1).optional(),
+  // Optional. Overrides the default model in src/lib/gemini.ts (see .env.example).
+  GEMINI_MODEL: z.string().regex(/^[A-Za-z0-9._-]{1,80}$/, "GEMINI_MODEL must be a model name such as gemini-3.5-flash-lite").optional(),
 });
 
 export type Env = z.infer<typeof schema>;

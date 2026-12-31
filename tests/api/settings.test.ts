@@ -304,7 +304,7 @@ describe("API health", () => {
 describe("notification preferences", () => {
   it("defaults to everything on, saves, and reads back", async () => {
     expect(Object.values(await (await getPrefs()).json()).every((v) => v === true)).toBe(true);
-    const all = { new_lead: false, audit_complete: true, audit_failed: true, speed_failed: true, gemini_failed: false, report_expiring: true };
+    const all = { new_lead: false, audit_complete: true, audit_failed: true, speed_failed: true, gemini_failed: false, report_expiring: true, follow_up_due: true, follow_up_overdue: true };
     expect((await putPrefs(json("http://x", "PUT", all))).status).toBe(200);
     expect(await (await getPrefs()).json()).toEqual(all);
     expect((await putPrefs(json("http://x", "PUT", { new_lead: false }))).status).toBe(400);

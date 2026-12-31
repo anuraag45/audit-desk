@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 2026-12-30. Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
+Last updated: 2026-12-31. Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
 
 ## Baseline (before any change)
 
@@ -110,6 +110,128 @@ Docs written: README updates and `docs/{architecture,database,api,user-guide,sec
 | Lighthouse (fixture reports, local) | 100 / 100 mobile, 100 / 100 desktop, with and without branding |
 
 Still open: task 1.20 on Firefox and WebKit.
+
+## Phase 2 progress log
+
+### FEAT-006: prospects, lead pipeline, follow-ups (2026-12-31, branch `feature/phase-2-client-acquisition`, stacked on phase 1 head `fb8d2e3`)
+
+Built (spec tasks 2.5, 2.6 and 2.12 complete; 2.1, 2.4, 2.10, 2.13, 2.17 and 2.18 partly, see `tasks.md`):
+
+- Models `Prospect`, `Communication`, `FollowUp`; `Lead` extended and backward compatible; two notification types (`follow_up_due`, `follow_up_overdue`).
+- Services in `src/lib/services/{prospects,leads,followups,communications}.ts`, Zod schemas in `src/lib/schemas-crm.ts`, constants shared with the browser in `src/lib/crm-constants.ts`.
+- APIs: prospects (list, create, edit, archive, delete, from audit, convert), leads (manual create, detail, delete, merge with preview, summary), follow-ups (create, list by view, complete, snooze, reschedule, cancel), communications.
+- Pages: `/dashboard/prospects`, `/new`, `/[id]`; `/dashboard/leads` (list, table, board views, summary, add lead), `/dashboard/leads/[id]`; `/dashboard/follow-ups`. "Save as prospect" on the audit detail page. Nav shows Prospects and Follow-ups.
+- Overview: prospects, active leads, people in pipeline, leads by all eight statuses, overdue and due-today follow-ups, next five upcoming follow-ups.
+- Enquiry route also writes an inbound "Enquiry received" communication. Response unchanged.
+- `scripts/migrate-lead-statuses.ts` (dry run default, idempotent, never overwrites).
+
+Decisions:
+
+| Decision | Reason |
+|---|---|
+| Duplicate prospect on email, domain or phone is a 409 with a "Create anyway" option | The spec text says "blocks" and "warns" in different places; one rule that can be overridden is safe and simple. |
+| The name and email of an enquiry lead cannot be edited | They are what the visitor submitted; the existing PATCH test also requires a 400 for email. |
+| Snooze counts from the later of now and the current due time | A snooze must never move a follow-up earlier. |
+| A wall time skipped by daylight saving resolves to just after the jump; a repeated time to its first occurrence | A reminder must never fire earlier than asked. |
+| Follow-up "Today" is the rest of today in the agency zone, Overdue is anything before now | The four open views never overlap. |
+| Board drag and drop is an extra over the "Move to" select | Keyboard users never need it. |
+| Notification preference schema now needs eight keys | New types must be switchable like the others. One existing test line was updated for this (`tests/api/settings.test.ts`, the expected preference object). |
+
+Results (this feature):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 52 files, 673 tests passed (584 before this feature) |
+| `npm run build` | compiled successfully |
+| `npm run test:e2e` (Chromium, whole suite) | 80 passed, 2 skipped, 0 failed |
+| New e2e specs | `95-prospects`, `96-leads`, `97-follow-ups`: flows plus axe and overflow at 360, 768, 1280 px on every new page |
+| Firefox, WebKit | not run (cannot launch here) |
+
+Not done in FEAT-006 (remaining phase 2 tasks): outreach drafts and Gemini (2.7 to 2.9, 2.11), templates (2.14), suppression list, opt-out and erase actions (2.2, parts of 2.4 and 2.10), CSV (2.15), report analytics (2.16), nav badge for follow-ups, `EmailTemplate`, `OutreachDraft`, `Suppression`, `ReportView` models, Lighthouse for the new pages. Do-not-contact is enforced on the prospect status only: follow-up creation, outbound communication and conversion are refused, and open follow-ups are cancelled.
+
+### FEAT-007: outreach drafts, templates, compliance (2026-12-31, branch `feature/phase-2-client-acquisition`)
+
+Built (spec tasks 2.2, 2.3, 2.4, 2.7, 2.8, 2.9, 2.10, 2.11 complete; 2.1, 2.14 partly, see `tasks.md`). Details for the owner are in `docs/outreach.md`.
+
+- Models `Suppression`, `EmailTemplate`, `OutreachDraft`; `Prospect.anonymisedAt`, `Lead.erasedAt`.
+- `src/lib/outreach/` (findings, prompt, guard, validate, footer, mailto, template draft), `src/lib/templates/` (variables, render, starters), services `suppression`, `compliance`, `templates`, `outreach`, `GEMINI_MODEL` and `generateStructured()` added to `src/lib/gemini.ts` (lead draft code unchanged; `LABELS` is now exported).
+- APIs: `/api/outreach/generate`, `/drafts`, `/drafts/[id]`, `/approve`, `/contacted`; `/api/templates` (CRUD, duplicate, preview, starters); `/api/suppression`; opt-out and erase for prospects and leads.
+- Pages: `/dashboard/outreach/new`, `/dashboard/templates`, `/dashboard/settings/suppression`. Draft outreach entry points on the audits list menu, audit detail, completion screen, prospect and lead. Templates in the nav.
+- Do-not-contact is enforced on the server at the composer page, generate, save, edit, approve and mark contacted, and fails closed.
+
+Decisions:
+
+| Decision | Reason |
+|---|---|
+| Template draft is the default writer and works with no key | `.env.local` has no `GEMINI_API_KEY`; the workflow must work and be labelled. |
+| Stay on `generateContent` with `responseMimeType` JSON, validate with Zod | The structured-output docs now show the Interactions API; the app's lead draft already uses `generateContent`. Zod makes the reply format safe either way. Unverified against a live key. |
+| Missing template values render as `[name missing]` and are flagged | A missing value must be visible, never silently empty. Approving then needs an acknowledgement. |
+| Model replies with any guard reason are rejected, owner edits are flagged | The model is untrusted; the owner is the reviewer. |
+| Recent contact (14 days) is a 409 the owner overrides with "Continue anyway" | Server-side, so the warning cannot be skipped by a stale page. |
+| Erase replaces the plain email suppression entry by its hash | Found by the e2e test: the opt-out entry kept the address after a deletion. |
+| One existing test was changed | `tests/phase2-pages.test.ts` lists the nav items exactly; it now expects Templates (required by "nav gets Templates only when built"). |
+
+Results (this feature):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 59 files, 793 passed, 1 skipped (673 before). The skip is `tests/gemini-live.test.ts`: no `GEMINI_API_KEY` in the environment, reason printed by the test. |
+| `npm run build` | compiled successfully |
+| `npm run test:e2e` (Chromium, whole suite) | 93 passed, 2 skipped, 0 failed |
+| New e2e spec | `98-outreach`: auth refusal, missing address, template draft flow with copy, approve and mark contacted, entry points, neutral introduction, suppression block, opt-out and erase, templates, saved template with missing values, completion screen link, axe and overflow at 360, 768, 1280 px |
+| Firefox, WebKit | not run (cannot launch here) |
+| Gemini | HTTP boundary tested against a labelled local fake server (200, fenced JSON, bad JSON, 429 with retry and quota, 5xx retry, 4xx, timeout, rate limit, rejected output). Live smoke test skipped: no key. |
+
+Not done in FEAT-007: editable footer wording and recent-contact window in Settings, per-section regenerate, follow-up drafts from recorded communications, Gemini in Playwright (the e2e server runs in production mode, where the fake-server override is ignored), Lighthouse for the new pages, CSV, report analytics, `migrate-phase2.ts`.
+
+### FEAT-008: report analytics, CSV, personal data, leftovers (2026-12-31, branch `feature/phase-2-client-acquisition`)
+
+Built (spec tasks 2.1, 2.14, 2.15, 2.18 ticked; 2.16 done except the Overview figure, see `tasks.md`).
+
+- **Report views:** model `ReportView`, `src/lib/analytics/{bots,visitor-hash,record-view,track,queries}.ts`, hook in `src/app/r/[slug]/page.tsx` (one `after()` upsert, errors swallowed, nothing recorded for revoked, disabled or expired reports), panel "Report views (estimates)" on the audit page. Daily-salted HMAC token, no IP or user agent stored, 400 day TTL.
+- **CSV:** `src/lib/csv.ts` parser and writer, export of audits, prospects, leads and follow-ups, two-step import of prospects and leads, page Settings, Import and export.
+- **Personal data:** `GET /api/{prospects,leads}/[id]/data-export` (JSON, logged) next to the existing opt-out and erase. Erase keeping aggregate counts is now tested.
+- **Leftovers:** (a) follow-up drafts (template and Gemini) from recorded communications, notes and verified findings, launched from prospect, lead and the follow-ups list; (b) Settings, Outreach (opt-out line, recent-contact window); (c) `migrate-lead-statuses` documented as the phase 2 migration; (d) per-section regenerate not built, documented in `docs/outreach.md`; (e) `docs/prospect-management.md` and `docs/lead-management.md`.
+
+Decisions:
+
+| Decision | Reason |
+|---|---|
+| Visitor token includes the UTC day, so unique counts are per day and the same person on two days counts twice | Brief: no fingerprinting, no tracking across days. The UI says so. |
+| An empty or missing user agent counts as a bot | Cannot tell, and real browsers always send one. |
+| The signed session cookie (signature only, no database read) marks an owner preview | Cheap on the public path. |
+| Import reads the file as JSON text, no multipart | One code path, the same size limit on both sides, easy to test. Documented. |
+| Import skips suppressed rows with no override | R4.3 allows an owner choice; the safe default was kept and the choice was not built. |
+| A cell that starts with `= + - @` is rejected on import, except a `+` phone number | Neutralising silently would store altered data. The invalid-row report says why. |
+| Commit needs `confirm: true` and the previewed row count, and re-validates | A stale preview cannot import more than the owner saw. |
+| Lead `source` gained `import` | Additive enum value. |
+| Follow-up drafts do not apply the recent-contact block | A follow-up is meant to follow soon. Do-not-contact and footer rules still apply. |
+| `LEAD_SOURCES` change, `Mail` alias and the footer check now accept the owner's wording or the built-in line | Needed by the features above. |
+
+Results (this feature):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 64 files, 844 passed, 1 skipped (793 before). No existing test was edited. |
+| `npm run build` | compiled successfully |
+| `npm run test:e2e` (Chromium, whole suite) | 101 passed, 2 skipped, 0 failed |
+| Lighthouse, public report after the hook | mobile 96, 100, 100 and 100, desktop 100, accessibility 100 everywhere. The 96 was the first cold run (CLS 0.12) and did not repeat; cause not found. Details in `docs/lighthouse.md`. |
+| Firefox, WebKit | not run (cannot launch here) |
+
+Not done in FEAT-008: Overview figure for report views, per-section regenerate, enquiry communication backfill, lead bulk routes, Firefox and WebKit runs, live Gemini smoke test (no key), follow-ups nav badge and "Schedule next" shortcut (2.13), the rest of 2.17, 2.19 and 2.20 (country list and most docs exist; a final phase report and screenshots with fixture data do not).
+
+### FEAT-009: phase 2 close (December 30, 2026)
+
+Built: Overview "Public report views (estimates)" group; follow-ups sidebar badge; "Schedule next" step after completing a follow-up; "Enquiry received" backfill in `migrate-lead-statuses` (dry run default, idempotent); font `display: "optional"` to remove a font-swap layout shift; suppression `+tag` bypass fix; Overview recent-leads link fix; 7-viewport axe spec for 18 phase 2 pages; phase 2 screenshots (FIXTURE data); docs for phase 2.
+
+Results: typecheck and lint clean; `npm test` 66 files, 855 passed, 1 skipped; build compiled; Chromium e2e 109 passed, 1 flaky failure (fixed, rerun of that file 9 passed twice), 4 skipped by design; Firefox and WebKit not run (cannot launch); `qa:report` Chromium OK; Lighthouse mobile and desktop 100 / 100 on 9 fresh-Chrome runs after the font change (details in `docs/lighthouse.md`).
+
+Tasks 2.13, 2.16, 2.17 and 2.20 ticked. **2.19 stays open** (Firefox, WebKit, fake Gemini in e2e). Phase 2 content head commit: `0da99a9` (the commit before this tracker edit; the branch head is the next commit).
+
+Remaining gaps: Firefox and WebKit runs, live Gemini call, per-section regenerate, lead bulk routes, import override for suppressed rows, real devices and screen readers, Vercel (not localhost) Lighthouse numbers.
 
 ## What already satisfies requirements (no rebuild)
 

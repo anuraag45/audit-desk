@@ -11,6 +11,8 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   speed_failed: "PageSpeed test failed",
   gemini_failed: "Gemini draft failed",
   report_expiring: "Public report expiring soon",
+  follow_up_due: "Follow-up due soon",
+  follow_up_overdue: "Follow-up overdue",
 };
 
 const READ_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;

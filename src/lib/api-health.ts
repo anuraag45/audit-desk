@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { getEnv } from "@/lib/env";
-import { GEMINI_MODEL } from "@/lib/gemini";
+import { resolveModel } from "@/lib/gemini";
 import { ApiEvent } from "@/models/ApiEvent";
 
 // Health view for Settings. Everything here is either a live check or a count of what THIS APP recorded.
@@ -34,7 +34,7 @@ async function providerHealth(provider: "pagespeed" | "gemini", configured: bool
   return {
     provider,
     configured,
-    model: provider === "gemini" ? GEMINI_MODEL : null,
+    model: provider === "gemini" ? resolveModel(process.env.GEMINI_MODEL) : null,
     calls24h,
     calls30d,
     failures30d,

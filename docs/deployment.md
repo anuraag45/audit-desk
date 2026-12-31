@@ -4,7 +4,7 @@ Target: Vercel Hobby plus MongoDB Atlas Free. The step-by-step Atlas, Google API
 
 ## Environment variables
 
-`MONGODB_URI`, `AUTH_SECRET` (32 or more characters) and, optionally, `PAGESPEED_API_KEY` and `GEMINI_API_KEY`. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are only used by `seed-admin` and `reset-admin-password` on your own machine. An empty value counts as not set. Phase 1 adds no new environment variable.
+`MONGODB_URI`, `AUTH_SECRET` (32 or more characters) and, optionally, `PAGESPEED_API_KEY` and `GEMINI_API_KEY`. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are only used by `seed-admin` and `reset-admin-password` on your own machine. An empty value counts as not set. Phase 1 adds no new environment variable. Phase 2 adds the optional `GEMINI_MODEL` (and the local-only `GEMINI_BASE_URL_OVERRIDE`, ignored in production). Run `npm run migrate-lead-statuses` (dry run first) after deploying if you want old enquiry leads to get a source, a first status history entry and an "Enquiry received" note; the app works without it.
 
 ## Release steps
 

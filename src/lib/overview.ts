@@ -1,5 +1,8 @@
 import { Audit } from "@/models/Audit";
+import { LEAD_STATUSES } from "@/lib/crm-constants";
 import { Lead } from "@/models/Lead";
+import { Prospect } from "@/models/Prospect";
+import { followUpCounts, nextFollowUps } from "@/lib/services/followups";
 import { ActivityLog } from "@/models/ActivityLog";
 import {
   addDays,
@@ -74,7 +77,20 @@ const createdIn = (range: OverviewRange) =>
 // Definitions are shown on the page next to each number (see METRIC_DEFINITIONS).
 
 export type AuditMetrics = { total: number; completed: number; failed: number; pending: number; thisMonth: number };
-export type LeadMetrics = { total: number; new: number; contacted: number; won: number; lost: number; replied: number; conversion: { won: number; denominator: number } };
+export type LeadMetrics = {
+  total: number;
+  new: number;
+  contacted: number;
+  won: number;
+  lost: number;
+  replied: number;
+  qualified: number;
+  proposal_sent: number;
+  negotiation: number;
+  /** Count for every status in display order, for the chart. */
+  byStatus: { status: string; count: number }[];
+  conversion: { won: number; denominator: number };
+};
 
 export const METRIC_DEFINITIONS = {
   total: "Audits created in the selected range. Archived audits are left out unless you include them.",
@@ -87,7 +103,15 @@ export const METRIC_DEFINITIONS = {
   contacted: "Leads in the range marked contacted.",
   won: "Leads in the range marked won.",
   lost: "Leads in the range marked lost.",
-  conversion: "Leads marked won divided by leads that have moved past new (contacted, replied, won or lost), in the range.",
+  conversion: "Leads marked won divided by leads that have moved past new (every other status, including lost), in the range. Archived leads are left out.",
+  prospects: "Prospects added in the range that are not archived and not yet converted. A converted prospect is counted as the lead it became, never twice.",
+  pipeline: "People in the pipeline in the range: prospects that are not converted plus leads, each person once. Archived records are left out.",
+  reportViews: "Estimate. Page loads of public reports in the range, excluding known bots, empty user agents, owner previews and revoked or expired reports. Not a count of people.",
+  reportUnique: "Estimate. Distinct daily visitor tokens summed over days, so one person on two days counts twice. No IP address or cookie is stored.",
+  reportEnquiries: "Enquiries received from public reports in the range, counted once each.",
+  reportConversion: "Estimate. Enquiries divided by approximate unique views. Treat it as a rough ratio, not a rate.",
+  overdue: "Open follow-ups whose due time (or snoozed-until time, when later) has passed. It ignores the date range.",
+  dueToday: "Open follow-ups due later today in the agency time zone. It ignores the date range.",
 } as const;
 
 export async function getAuditMetrics(range: OverviewRange, includeArchived: boolean, timeZone: string, now = new Date()): Promise<AuditMetrics> {
@@ -100,8 +124,10 @@ export async function getAuditMetrics(range: OverviewRange, includeArchived: boo
   return { total: byStatus.reduce((a, r) => a + r.n, 0), completed: n("complete"), failed: n("failed"), pending: n("pending"), thisMonth };
 }
 
+// Archived leads (including the source of a merge) are not part of the pipeline. archivedAt: null also matches
+// leads saved before phase 2, which have no such field.
 export async function getLeadMetrics(range: OverviewRange): Promise<LeadMetrics> {
-  const byStatus = await Lead.aggregate<{ _id: string; n: number }>([{ $match: createdIn(range) }, { $group: { _id: "$status", n: { $sum: 1 } } }]);
+  const byStatus = await Lead.aggregate<{ _id: string; n: number }>([{ $match: { archivedAt: null, ...createdIn(range) } }, { $group: { _id: "$status", n: { $sum: 1 } } }]);
   const n = (s: string) => byStatus.find((r) => r._id === s)?.n ?? 0;
   const total = byStatus.reduce((a, r) => a + r.n, 0);
   return {
@@ -109,10 +135,36 @@ export async function getLeadMetrics(range: OverviewRange): Promise<LeadMetrics>
     new: n("new"),
     contacted: n("contacted"),
     replied: n("replied"),
+    qualified: n("qualified"),
+    proposal_sent: n("proposal_sent"),
+    negotiation: n("negotiation"),
     won: n("won"),
     lost: n("lost"),
+    byStatus: LEAD_STATUSES.map((status) => ({ status, count: n(status) })),
     conversion: { won: n("won"), denominator: total - n("new") },
   };
+}
+
+// ---- Prospects and follow-ups (phase 2) ----
+
+export type ProspectMetrics = { prospects: number; byStatus: { status: string; count: number }[]; leads: number; pipeline: number };
+
+// A prospect that was converted is represented by its lead: it is excluded here and the lead is counted in
+// getLeadMetrics. So a converted prospect adds exactly 1 to the pipeline, not 2.
+export async function getProspectMetrics(range: OverviewRange, leadTotal: number): Promise<ProspectMetrics> {
+  const rows = await Prospect.aggregate<{ _id: string; n: number }>([
+    { $match: { archivedAt: null, status: { $ne: "converted" }, ...createdIn(range) } },
+    { $group: { _id: "$status", n: { $sum: 1 } } },
+  ]);
+  const prospects = rows.reduce((a, r) => a + r.n, 0);
+  return { prospects, byStatus: rows.map((r) => ({ status: r._id, count: r.n })), leads: leadTotal, pipeline: prospects + leadTotal };
+}
+
+export type FollowUpOverview = { overdue: number; dueToday: number; upcoming: { id: string; type: string; label: string; href: string; effectiveDueAt: Date; timeZone: string }[] };
+
+export async function getFollowUpOverview(timeZone: string, now = new Date()): Promise<FollowUpOverview> {
+  const [counts, upcoming] = await Promise.all([followUpCounts(now, timeZone), nextFollowUps(5, now)]);
+  return { overdue: counts.overdue, dueToday: counts.today, upcoming };
 }
 
 // ---- Charts ----
@@ -168,10 +220,15 @@ export async function getRecentAudits(includeArchived: boolean) {
 }
 
 export async function getRecentLeads() {
-  const leads = await Lead.find().sort({ createdAt: -1 }).limit(5).select("auditId contactName status createdAt").lean();
+  const leads = await Lead.find().sort({ createdAt: -1 }).limit(5).select("auditId contactName businessName status createdAt").lean();
   const audits = await Audit.find({ _id: { $in: leads.map((l) => l.auditId) } }).select("businessName").lean();
   const names = new Map(audits.map((a) => [String(a._id), a.businessName as string]));
-  return leads.map((l) => ({ id: String(l._id), contactName: l.contactName as string, status: l.status as string, createdAt: l.createdAt as Date, businessName: names.get(String(l.auditId)) ?? null }));
+  return leads.map((l) => ({ id: String(l._id), // Manual leads may have only a business name, so the link text always has something to read.
+    contactName: ((l.contactName as string | undefined) || (l.businessName as string | undefined) || "Unnamed lead") as string,
+    status: l.status as string,
+    createdAt: l.createdAt as Date,
+    businessName: names.get(String(l.auditId)) ?? ((l.businessName as string | undefined) || null),
+  }));
 }
 
 export async function getRecentActivity() {

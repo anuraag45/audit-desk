@@ -99,3 +99,39 @@ Same setup, page content was the Deland Smiles audit on the pre-design report pa
 ## Screenshots
 
 `docs/screenshots/`, taken with Playwright (headless shell) on the final build. 360 px uses `isMobile` + `hasTouch` at device scale 1; 1280 px is desktop. Full page unless the name says otherwise. See `docs/design/final-critique.md` for the review of these images and `README.md` (Verification) for what the scripts checked.
+
+## Phase 2 part C: after the report view hook, December 31, 2026
+
+Same method as phase 1 (production build, `scripts/e2e-server.ts`, in-memory MongoDB, FIXTURE reports, Chrome headless shell attached with `CHROME_DEBUG_PORT=9222`, Lighthouse 13.9.1, mobile default simulation and desktop preset, `npm run qa:lighthouse`). The public page now calls `trackReportView()` (reads the request headers and the session cookie, then schedules one upsert with `after()`).
+
+| Report | Run | Form factor | Performance | Accessibility | LCP | CLS | TBT |
+|---|---|---|---:|---:|---:|---:|---:|
+| History (X-ray) | 1 | Mobile | 96 | 100 | 0.6 s | 0.12 | 0 ms |
+| History (X-ray) | 1 | Desktop | 100 | 100 | 0.2 s | 0 | 0 ms |
+| History (X-ray) | 3 | Mobile | 100 | 100 | 0.6 s | 0 | 10 ms |
+| History (X-ray) | 3 | Desktop | 100 | 100 | 0.2 s | 0 | 0 ms |
+| Clinic 07 | 1 | Mobile | 100 | 100 | 0.7 s | 0 | 10 ms |
+| Clinic 07 | 1 | Desktop | 100 | 100 | 0.2 s | 0 | 0 ms |
+
+The script ran three times against a fresh server each time. The History report was measured once per run (runs 1 and 3 are summarised above, run 2 also scored 100 mobile and 100 desktop). **The first run scored 96 mobile because of a layout shift of 0.12 on that cold first load; runs 2 and 3 had CLS 0 and scored 100.** I did not find a cause. The hook adds no markup (it only reads headers and schedules work after the response), so I treat this as cold-start noise, but it is one observation and I cannot rule out a real intermittent shift. Every score is above the 90 threshold. Transfer size was 269,941 B against 269,727 B in the phase 1 run (about 0.2 KB more, within what a different slug and timestamps change).
+
+Lighthouse's user agent is on the bot list, so these runs skipped the database write. Two plain `curl` requests with an ordinary browser agent and with `Googlebot/2.1` took 17 ms and 11 ms to the first byte on the local server (one request each, so this is an indication, not a benchmark). Summaries: `lighthouse/phase2-views-*-summary.json`. This is localhost, not Vercel.
+
+## Phase 2 close: layout shift investigation, December 30, 2026
+
+Setup: production build, `scripts/e2e-server.ts` with in-memory MongoDB and FIXTURE reports, Chrome headless shell on a fresh profile per run, Lighthouse 13.9.1, default mobile simulation and desktop preset. Reports: "FIXTURE History Dental" (X-ray) and "FIXTURE Clinic 07". Raw rows: `docs/lighthouse/phase2-close-*.json`.
+
+**Before any change**, 6 runs on the History report, each with a fresh Chrome: mobile and desktop performance 100, accessibility 100 on all 12 results, CLS 0 every time, LCP 0.6 to 0.7 s. The earlier 0.12 did not reproduce in Lighthouse.
+
+**Cause found with a controlled run.** A Playwright mobile context (412 px, 4x CPU slowdown, 1.6 Mbit/s, 150 ms latency, fresh context each time) recorded `layout-shift` entries. Eight of eight runs showed the same 0.021 shift (0.020 plus 0.001) when the web fonts arrived: the header paragraph and the X-ray block below it moved. With font requests aborted the CLS was 0 (2 runs); with fonts delayed by 300 ms, 1 s and 2.5 s it was still 0.021 (2 runs each), so the shift follows the font swap whenever it happens. The app used `display: "swap"` for both fonts. Lighthouse's 0.12 on one cold run is consistent with the same mechanism at a worse moment, but I did not reproduce 0.12, so that link is inferred, not shown. In this sandbox the metric-adjusted fallback face also reports `error` (no Arial installed), so the shift may be smaller on machines that have it.
+
+**Fix** (`src/app/layout.tsx`): `display: "optional"` for both fonts. The fonts stay preloaded and are used when they are ready in the browser's short block period; otherwise that page view keeps the fallback font. Layout, markup and styles are unchanged. Trade-off: on a slow first visit the report can show in the fallback font once. After the change, the same throttled test gave CLS 0 in 9 of 9 runs (normal, 300 ms and 2.5 s font delay, 3 each).
+
+**After the fix**, Lighthouse, fresh Chrome per run:
+
+| Report | Runs | Mobile perf / a11y | Desktop perf / a11y | CLS | LCP mobile |
+|---|---:|---|---|---:|---|
+| History (X-ray) | 6 | 100 / 100 in all 6 | 100 / 100 in all 6 | 0 in all | 0.6 to 0.7 s |
+| Clinic 07 | 3 | 100 / 100 in all 3 | 100 / 100 in all 3 | 0 in all | 0.6 to 0.7 s |
+
+`npm run qa:lighthouse` on the History report (one run each): mobile 100 / 100, desktop 100 / 100. The visual look of a normal load is unchanged; I did not compare fallback-font screenshots. Localhost only, not Vercel.

@@ -7,6 +7,8 @@ import DetailActions from "@/components/audits/detail-actions";
 import NotesEditor from "@/components/audits/notes-editor";
 import { StatusPill } from "@/components/audits/status-pill";
 import { StatusChip } from "@/components/report/status-chip";
+import ReportAnalytics from "@/components/audits/report-analytics";
+import { auditAnalytics } from "@/lib/analytics/queries";
 import { getAgencyTimeZone } from "@/lib/agency";
 import { getSession } from "@/lib/auth";
 import { connectDb } from "@/lib/db";
@@ -26,7 +28,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (!id.success) notFound();
 
   await connectDb();
-  const [a, tz] = await Promise.all([getAuditDetail(id.data), getAgencyTimeZone()]);
+  const [a, tz, analytics] = await Promise.all([getAuditDetail(id.data), getAgencyTimeZone(), auditAnalytics(id.data).catch(() => null)]);
   if (!a) notFound();
 
   const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(d);
@@ -34,7 +36,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const phase = speedPhase(a.speedState, a.ageMs);
   const views = ORDER.map((cid) => checkView(cid, a.checks.find((c) => c.id === cid), phase));
   const publicOk = a.share.label === "public";
-  const actionAudit = { id: a.id, slug: a.slug, businessName: a.businessName, url: a.url, vertical: a.vertical, speedState: a.speedState, shareState: a.share.label, archived: a.archivedAt !== null };
+  const actionAudit = { status: a.status, id: a.id, slug: a.slug, businessName: a.businessName, url: a.url, vertical: a.vertical, speedState: a.speedState, shareState: a.share.label, archived: a.archivedAt !== null };
   const h2 = "text-lg font-extrabold";
 
   return (
@@ -195,6 +197,13 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </h2>
         <SharePanel id={a.id} businessName={a.businessName} slug={a.slug} label={a.share.label} revoked={a.share.revoked} expiresAt={a.share.expiresAt ? a.share.expiresAt.toISOString() : null} timeZone={tz} />
         {a.archivedAt && a.share.label === "public" && <p className="mt-1 text-sm text-ink-soft">This audit is archived, but its public link still works because it was not revoked.</p>}
+      </section>
+
+      <section aria-labelledby="analytics-h">
+        <h2 id="analytics-h" className={h2}>
+          Report views (estimates)
+        </h2>
+        {analytics ? <ReportAnalytics data={analytics} timeZone={tz} /> : <p className="mt-2 text-ink-soft">Report analytics could not be loaded. Reload the page to try again.</p>}
       </section>
 
       <section aria-labelledby="notes-h">

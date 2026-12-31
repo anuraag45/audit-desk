@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LEAD_STATUSES } from "@/lib/crm-constants";
 
 type Lead = { id: string; businessName: string | null; slug: string | null; contactName: string; email: string; checkIds: string[]; status: string; notes: string; createdAt: string };
-const STATUSES = ["new", "contacted", "replied", "won", "lost"];
+
+const STATUSES: readonly string[] = LEAD_STATUSES;
 
 export default function LeadsList() {
   const [filter, setFilter] = useState("");
@@ -79,7 +81,7 @@ function LeadRow({ lead }: { lead: Lead }) {
   return (
     <li className="rounded border p-3">
       <p>
-        <strong>{lead.businessName ?? "Unknown business"}</strong>, {lead.contactName} ({lead.email})
+        <a className="font-bold underline" href={`/dashboard/leads/${lead.id}`}>{lead.businessName || "Unknown business"}</a>, {lead.contactName} ({lead.email})
       </p>
       <p className="text-sm">
         {new Date(lead.createdAt).toLocaleString()} | asked about: {lead.checkIds.join(", ") || "nothing specific"}

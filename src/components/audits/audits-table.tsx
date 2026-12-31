@@ -52,6 +52,7 @@ export default function AuditsTable({ rows }: { rows: TableRow[] }) {
       {
         <>
           <MenuLink href={`/dashboard/audits/${r.id}`}>View details</MenuLink>
+          {r.status === "complete" && <MenuLink href={`/dashboard/outreach/new?auditId=${r.id}`}>Draft outreach</MenuLink>}
           {r.shareState === "public" ? (
             <>
               <MenuLink href={`/r/${r.slug}`} newTab>

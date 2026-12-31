@@ -33,6 +33,11 @@ const agencySchema = new Schema(
       bytes: { type: Number, max: 200 * 1024 },
       updatedAt: { type: Date },
     },
+    // Outreach defaults. Both optional: absent means the built-in opt-out line and 14 days.
+    outreach: {
+      optOutLine: { type: String, maxlength: 300 },
+      recentContactDays: { type: Number, min: 1, max: 90 },
+    },
     notificationPrefs: { type: Map, of: Boolean, default: {} },
   },
   { timestamps: true },

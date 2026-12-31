@@ -1,0 +1,122 @@
+[
+  {
+    "run": 1,
+    "label": "mobile",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.7 s",
+    "cls": 0,
+    "tbt": "10 ms",
+    "shifts": []
+  },
+  {
+    "run": 1,
+    "label": "desktop",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.2 s",
+    "cls": 0,
+    "tbt": "0 ms",
+    "shifts": []
+  },
+  {
+    "run": 2,
+    "label": "mobile",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.6 s",
+    "cls": 0,
+    "tbt": "10 ms",
+    "shifts": []
+  },
+  {
+    "run": 2,
+    "label": "desktop",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.2 s",
+    "cls": 0,
+    "tbt": "0 ms",
+    "shifts": []
+  },
+  {
+    "run": 3,
+    "label": "mobile",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.7 s",
+    "cls": 0,
+    "tbt": "10 ms",
+    "shifts": []
+  },
+  {
+    "run": 3,
+    "label": "desktop",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.2 s",
+    "cls": 0,
+    "tbt": "0 ms",
+    "shifts": []
+  },
+  {
+    "run": 4,
+    "label": "mobile",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.7 s",
+    "cls": 0,
+    "tbt": "10 ms",
+    "shifts": []
+  },
+  {
+    "run": 4,
+    "label": "desktop",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.2 s",
+    "cls": 0,
+    "tbt": "0 ms",
+    "shifts": []
+  },
+  {
+    "run": 5,
+    "label": "mobile",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.7 s",
+    "cls": 0,
+    "tbt": "10 ms",
+    "shifts": []
+  },
+  {
+    "run": 5,
+    "label": "desktop",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.2 s",
+    "cls": 0,
+    "tbt": "0 ms",
+    "shifts": []
+  },
+  {
+    "run": 6,
+    "label": "mobile",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.7 s",
+    "cls": 0,
+    "tbt": "10 ms",
+    "shifts": []
+  },
+  {
+    "run": 6,
+    "label": "desktop",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "0.2 s",
+    "cls": 0,
+    "tbt": "0 ms",
+    "shifts": []
+  }
+]

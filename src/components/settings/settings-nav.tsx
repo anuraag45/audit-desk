@@ -7,6 +7,9 @@ const TABS = [
   { href: "/dashboard/settings/account", label: "Account" },
   { href: "/dashboard/settings/agency", label: "Agency" },
   { href: "/dashboard/settings/branding", label: "Report branding" },
+  { href: "/dashboard/settings/suppression", label: "Do-not-contact list" },
+  { href: "/dashboard/settings/outreach", label: "Outreach" },
+  { href: "/dashboard/settings/data", label: "Import and export" },
   { href: "/dashboard/settings/notifications", label: "Notifications" },
   { href: "/dashboard/settings/health", label: "API health" },
 ];

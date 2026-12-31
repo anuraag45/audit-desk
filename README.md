@@ -28,7 +28,14 @@ Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSl
 - In-app notifications for enquiries, completed and failed audits, failed speed tests and Gemini drafts, and reports about to expire, with an unread badge, history and de-duplication.
 - Login and password change work without JavaScript. Credentials never appear in a URL.
 
-Planned phases (prospects, outreach, follow-ups, templates, analytics, CSV, scheduling, comparison, more checks) are specified in `.kiro/specs/` and are **not built yet**.
+### Client acquisition (phase 2)
+
+- **Prospects**: add by hand or from any audit, de-duplicated by website domain, email and phone; statuses from New to Converted or Do not contact; notes, linked audits, communication timeline, follow-ups, convert to lead. See [docs/prospect-management.md](docs/prospect-management.md).
+- **Leads**: manual and inbound, extended statuses (New, Contacted, Replied, Qualified, Proposal sent, Negotiation, Won, Lost), list, table and keyboard-accessible board, status history, deal value per currency, safe merge. See [docs/lead-management.md](docs/lead-management.md).
+- **Outreach from any completed audit**: template drafts always, Gemini drafts when a key is set, from verified findings only. Nothing is ever sent by the app: you copy, or open your own mail app after approving. Do-not-contact list, recent-contact warning and an opt-out footer are enforced on the server. See [docs/outreach.md](docs/outreach.md).
+- **Follow-ups**: Overdue, Today, Upcoming and Completed views, snooze, reschedule, cancel, a "Schedule next" step after completing, and a sidebar badge with the overdue plus due-today count.
+- **Templates** with variables and starters, **CSV** export and import (preview, mapping, formula protection) and **report view estimates** (per audit and site-wide on Overview, labelled as estimates).
+- Planned later (phase 3): scheduling, comparison, more checks. Specified in `.kiro/specs/`, **not built yet**.
 
 ### Client enquiries and follow-up
 
@@ -99,6 +106,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 | `ADMIN_PASSWORD` | local only | Use 12 or more characters and at most 72 UTF-8 bytes. A blank value generates a password on first seed. Re-seeding uses the configured password. |
 | `PAGESPEED_API_KEY` | optional | Without it PageSpeed Insights is rate-limited and often answers 429 (speed then shows "Could not verify"). |
 | `GEMINI_API_KEY` | optional | Without it the outreach draft endpoint answers "not configured". |
+| `GEMINI_MODEL` | optional | Gemini model for outreach drafts. Default `gemini-3.5-flash-lite`. See `docs/outreach.md`. |
 
 Env is validated by Zod in `src/lib/env.ts`, lazily, so `next build` works without secrets. An empty value counts as not set. Phase 1 added no environment variables.
 
@@ -113,6 +121,8 @@ Env is validated by Zod in `src/lib/env.ts`, lazily, so `next build` works witho
 | `npm run qa:report`, `qa:lighthouse`, `qa:clinics` | Public report checks, Lighthouse, real-site runs (see Verification below). |
 | `npm run seed-admin`, `reset-admin-password -- --confirm` | Create the admin, owner-only recovery. |
 | `npm run migrate-phase1 [-- --apply]` | Backfill new audit fields (dry run by default). |
+| `npm run migrate-lead-statuses [-- --apply]` | Phase 2 migration: lead `source`, first `statusHistory` entry, "Enquiry received" note for old enquiry leads (dry run by default, idempotent). |
+| `npm run e2e:screenshots` | Refresh `docs/screenshots/phase-1` and `phase-2` (FIXTURE data, Chromium). |
 | `npm run dev-seed-xray-demo` | Local visual demo audit (local database only). |
 
 ## Architecture

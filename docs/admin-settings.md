@@ -57,3 +57,9 @@ One switch per type: new enquiry or lead, audit completed, audit failed, PageSpe
 - **PageSpeed Insights and Gemini**: whether a key is configured (never the key), the Gemini model name, calls in the last 24 hours and 30 days, failures, last success, last failure with a short redacted reason. These counts are **recorded by this app. They are not your provider quota.** Check the provider dashboards for the real quota.
 - **Test connection**: one real request per click, which uses free quota. Limited to 3 per hour per provider. Disabled when no key is set.
 - Events are kept for 30 days (TTL index on `ApiEvent`).
+
+## Phase 2 close: settings
+
+- **Settings, Outreach**: opt-out line and recently-contacted window (1 to 90 days). **Settings, Do-not-contact list**: add or remove emails and domains. **Settings, Import and export**: CSV.
+- Environment: `GEMINI_API_KEY` (optional) and `GEMINI_MODEL` (optional, default `gemini-3.5-flash-lite`; change it if Google renames the model). Without a key, template drafts still work.
+- **Gemini usage guard** (app side, not provider quota): 10 Gemini drafts per hour and 40 per day per user, 25 s timeout, up to 2 retries for HTTP 429 or 5xx, quota and timeout shown as a message with the template draft as the fallback. The older lead draft route has its own limit.

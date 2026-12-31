@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AuditsIcon, BellIcon, CloseIcon, CollapseIcon, LeadsIcon, Logo, MenuIcon, OverviewIcon, PlusIcon, SettingsIcon, UserIcon } from "./icons";
+import { AuditsIcon, BellIcon, CloseIcon, CollapseIcon, FollowUpsIcon, LeadsIcon, Logo, MenuIcon, OverviewIcon, PlusIcon, ProspectsIcon, SettingsIcon, TemplatesIcon, UserIcon } from "./icons";
 import { SessionExpiredDialog } from "./session-expired";
 import { NOTIFICATIONS_CHANGED } from "@/components/notifications/mark-read";
 import { ToastProvider } from "@/components/ui/toast";
 import { NAV_ITEMS, breadcrumbs, isActive, type NavIcon } from "./nav";
 
-const ICONS: Record<NavIcon, () => ReactNode> = { overview: OverviewIcon, audits: AuditsIcon, leads: LeadsIcon, settings: SettingsIcon };
+const ICONS: Record<NavIcon, () => ReactNode> = { overview: OverviewIcon, audits: AuditsIcon, leads: LeadsIcon, prospects: ProspectsIcon, followups: FollowUpsIcon, templates: TemplatesIcon, settings: SettingsIcon };
 
 // ---- collapse preference, kept in localStorage and read without an effect (no flash, no hydration mismatch) ----
 const COLLAPSE_KEY = "ad.nav.collapsed";
@@ -42,7 +42,7 @@ function useCollapsed() {
   return [collapsed, toggle] as const;
 }
 
-function NavList({ pathname, collapsed = false, onNavigate }: { pathname: string; collapsed?: boolean; onNavigate?: () => void }) {
+function NavList({ pathname, collapsed = false, onNavigate, followUps = null }: { pathname: string; collapsed?: boolean; onNavigate?: () => void; followUps?: number | null }) {
   return (
     <ul className="space-y-1">
       {NAV_ITEMS.map((item) => {
@@ -58,6 +58,12 @@ function NavList({ pathname, collapsed = false, onNavigate }: { pathname: string
             >
               <Icon />
               <span className={collapsed ? "sr-only" : ""}>{item.label}</span>
+              {item.icon === "followups" && followUps ? (
+                <span className={`ml-auto min-w-6 border-2 border-ink px-1 text-center text-xs font-bold leading-5 text-ink ${collapsed ? "absolute right-1 top-1 ml-0" : ""}`}>
+                  <span aria-hidden>{followUps > 99 ? "99+" : followUps}</span>
+                  <span className="sr-only"> ({followUps} overdue or due today)</span>
+                </span>
+              ) : null}
               {collapsed && (
                 <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-30 ml-2 hidden -translate-y-1/2 whitespace-nowrap border-2 border-ink bg-paper px-2 py-1 text-sm text-ink group-hover:block group-focus-visible:block">
                   {item.label}
@@ -189,10 +195,11 @@ function useUnreadCount(initial: number | null) {
   return count;
 }
 
-export default function ShellClient({ email, displayName, unread, children }: { email: string; displayName: string; unread: number | null; children: ReactNode }) {
+export default function ShellClient({ email, displayName, unread, followUps = null, children }: { email: string; displayName: string; unread: number | null; followUps?: number | null; children: ReactNode }) {
   const pathname = usePathname();
   const [collapsed, toggleCollapsed] = useCollapsed();
   const drawer = useRef<HTMLDialogElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const unreadCount = useUnreadCount(unread);
   const crumbs = breadcrumbs(pathname);
   const closeDrawer = useCallback(() => drawer.current?.close(), []);
@@ -223,7 +230,7 @@ export default function ShellClient({ email, displayName, unread, children }: { 
           <Brand collapsed={collapsed} />
         </div>
         <nav aria-label="Main" className="flex-1 px-0 py-2">
-          <NavList pathname={pathname} collapsed={collapsed} />
+          <NavList pathname={pathname} collapsed={collapsed} followUps={followUps} />
         </nav>
         <div className="p-2">
           <button
@@ -241,6 +248,7 @@ export default function ShellClient({ email, displayName, unread, children }: { 
       <dialog
         ref={drawer}
         aria-label="Navigation"
+        onClose={() => menuButton.current?.focus()}
         className="m-0 h-full max-h-none w-72 max-w-[85vw] border-r-2 border-ink bg-paper-2 p-0 text-ink backdrop:bg-black/50 lg:hidden"
         onClick={(e) => e.target === drawer.current && closeDrawer()}
       >
@@ -252,14 +260,14 @@ export default function ShellClient({ email, displayName, unread, children }: { 
             </button>
           </div>
           <nav aria-label="Main" className="flex-1 py-2">
-            <NavList pathname={pathname} onNavigate={closeDrawer} />
+            <NavList pathname={pathname} onNavigate={closeDrawer} followUps={followUps} />
           </nav>
         </div>
       </dialog>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-ink bg-paper px-3 py-2 sm:px-6">
-          <button type="button" onClick={() => drawer.current?.showModal()} className="flex min-h-11 min-w-11 items-center justify-center border-2 border-ink text-ink hover:bg-ink hover:text-paper lg:hidden" aria-label="Open menu">
+          <button ref={menuButton} type="button" onClick={() => drawer.current?.showModal()} className="flex min-h-11 min-w-11 items-center justify-center border-2 border-ink text-ink hover:bg-ink hover:text-paper lg:hidden" aria-label="Open menu">
             <MenuIcon />
           </button>
           <nav aria-label="Breadcrumb" className="min-w-0 flex-1 basis-40">

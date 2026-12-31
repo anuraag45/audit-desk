@@ -1,5 +1,6 @@
 "use client";
 
+import SaveAsProspect from "@/components/crm/save-as-prospect";
 import { useAuditActions, type ActionAudit } from "./audit-actions";
 
 const BTN = "inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper disabled:opacity-60";
@@ -19,6 +20,12 @@ export default function DetailActions({ audit }: { audit: ActionAudit }) {
             {audit.speedState === "pending" ? "Run speed test" : "Retry speed test"}
           </button>
         )}
+        {audit.status === "complete" && (
+          <a className={BTN} href={`/dashboard/outreach/new?auditId=${audit.id}`}>
+            Draft outreach
+          </a>
+        )}
+        <SaveAsProspect auditId={audit.id} />
         <button type="button" className={BTN} onClick={() => actions.edit(audit)}>
           Edit
         </button>

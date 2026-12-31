@@ -88,12 +88,20 @@ test("display name persists and shows in the account menu; unsaved changes warn"
   expect(msg).toContain("unsaved");
 });
 
-test("agency profile: validation, save and persistence", async ({ page }) => {
-  await page.goto("/dashboard/settings/agency");
-  await page.fill("#email", "not-an-email");
+test("agency profile: validation, save and persistence", async ({ page }, testInfo) => {
+  let loadScripts!: () => void;
+  const scriptsReady = new Promise<void>((resolve) => { loadScripts = resolve; });
+  await page.route("**/_next/static/**/*.js", async (route) => { await scriptsReady; await route.continue(); });
+  await page.goto("/dashboard/settings/agency", { waitUntil: "commit" });
+  try {
+    await page.fill("#email", "not-an-email");
+  } finally {
+    loadScripts();
+  }
+  const agencyName = testInfo.repeatEachIndex ? `Fixture Web Studio ${testInfo.repeatEachIndex}` : "Fixture Web Studio";
   await page.click('button:has-text("Save agency profile")');
   await expect(page.locator("#email-error")).toBeVisible();
-  await page.fill("#name", "Fixture Web Studio");
+  await page.fill("#name", agencyName);
   await page.fill("#email", "hello@fixture-studio.example");
   await page.fill("#website", "https://fixture-studio.example");
   await page.fill("#phone", "+1 555 010 2000");
@@ -102,7 +110,7 @@ test("agency profile: validation, save and persistence", async ({ page }) => {
   await page.click('button:has-text("Save agency profile")');
   await expect(page.getByText("Agency profile saved").first()).toBeVisible();
   await page.reload();
-  await expect(page.locator("#name")).toHaveValue("Fixture Web Studio");
+  await expect(page.locator("#name")).toHaveValue(agencyName);
   await expect(page.locator("#timeZone")).toHaveValue("Europe/London");
 });
 
