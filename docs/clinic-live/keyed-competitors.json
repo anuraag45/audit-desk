@@ -1,0 +1,659 @@
+{
+  "audit": {
+    "id": "6b35411b864ff3d62f73fa46",
+    "businessName": "DeLand Smiles",
+    "url": "https://www.delandsmiles.com/"
+  },
+  "competitors": [
+    {
+      "id": "6b35411f864ff3d62f73fa48",
+      "businessName": "Woodland Dental Care",
+      "url": "https://woodlanddentalcarefl.com/",
+      "status": "complete",
+      "speedState": "pending",
+      "hasExtended": false,
+      "hasMobileMetrics": false
+    },
+    {
+      "id": "6b354128864ff3d62f73fa4a",
+      "businessName": "Batten Dental",
+      "url": "https://battendental.com/",
+      "status": "complete",
+      "speedState": "pending",
+      "hasExtended": false,
+      "hasMobileMetrics": false
+    }
+  ],
+  "table": {
+    "subjects": [
+      {
+        "id": "6b35411b864ff3d62f73fa46",
+        "businessName": "DeLand Smiles",
+        "url": "https://www.delandsmiles.com/"
+      },
+      {
+        "id": "6b35411f864ff3d62f73fa48",
+        "businessName": "Woodland Dental Care",
+        "url": "https://woodlanddentalcarefl.com/"
+      },
+      {
+        "id": "6b354128864ff3d62f73fa4a",
+        "businessName": "Batten Dental",
+        "url": "https://battendental.com/"
+      }
+    ],
+    "rows": [
+      {
+        "id": "speed_mobile",
+        "label": "Mobile speed",
+        "what": "Lighthouse performance score from one simulated mobile test (lab). It varies between runs.",
+        "cells": [
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          },
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          },
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          }
+        ]
+      },
+      {
+        "id": "speed_desktop",
+        "label": "Desktop speed",
+        "what": "Lighthouse performance score from one simulated desktop test (lab). Only present when a desktop run was made.",
+        "cells": [
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          },
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          },
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          }
+        ]
+      },
+      {
+        "id": "accessibility",
+        "label": "Accessibility score",
+        "what": "Lighthouse accessibility score from the mobile run, when that category was requested. It cannot find every accessibility problem.",
+        "cells": [
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          },
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          },
+          {
+            "kind": "score",
+            "value": null,
+            "note": "Not measured"
+          }
+        ]
+      },
+      {
+        "id": "seo",
+        "label": "SEO checks",
+        "what": "Title and description, crawlability, canonical link, main heading and social tags.",
+        "cells": [
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "meta",
+                "name": "Title and description",
+                "status": "pass",
+                "evidence": "Title is 50 characters and meta description is 146 characters, both within the suggested ranges."
+              },
+              {
+                "id": "crawl",
+                "name": "Crawlability",
+                "status": "pass",
+                "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page."
+              },
+              {
+                "id": "seo.canonical",
+                "name": "Canonical link",
+                "status": "pass",
+                "evidence": "One canonical link on the same site (/)."
+              },
+              {
+                "id": "seo.h1",
+                "name": "Main heading (h1)",
+                "status": "fail",
+                "evidence": "No h1 heading with text in the HTML the server sent."
+              },
+              {
+                "id": "seo.social_tags",
+                "name": "Open Graph and Twitter tags",
+                "status": "pass",
+                "evidence": "All four required Open Graph tags present. Twitter card tag: no."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "meta",
+                "name": "Title and description",
+                "status": "fail",
+                "evidence": "Meta description is short (39 characters, suggested 70 to 160). Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+              },
+              {
+                "id": "crawl",
+                "name": "Crawlability",
+                "status": "pass",
+                "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page."
+              },
+              {
+                "id": "seo.canonical",
+                "name": "Canonical link",
+                "status": "pass",
+                "evidence": "One canonical link on the same site (/)."
+              },
+              {
+                "id": "seo.h1",
+                "name": "Main heading (h1)",
+                "status": "pass",
+                "evidence": "One h1: \"Dentist in Deland, FL: A hometown dentist. A whole new approach to care.\"."
+              },
+              {
+                "id": "seo.social_tags",
+                "name": "Open Graph and Twitter tags",
+                "status": "pass",
+                "evidence": "All four required Open Graph tags present. Twitter card tag: yes."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "meta",
+                "name": "Title and description",
+                "status": "pass",
+                "evidence": "Title is 37 characters and meta description is 143 characters, both within the suggested ranges."
+              },
+              {
+                "id": "crawl",
+                "name": "Crawlability",
+                "status": "pass",
+                "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page."
+              },
+              {
+                "id": "seo.canonical",
+                "name": "Canonical link",
+                "status": "pass",
+                "evidence": "One canonical link on the same site (/)."
+              },
+              {
+                "id": "seo.h1",
+                "name": "Main heading (h1)",
+                "status": "pass",
+                "evidence": "One h1: \"Comprehensive Dental Care In Deland FL\"."
+              },
+              {
+                "id": "seo.social_tags",
+                "name": "Open Graph and Twitter tags",
+                "status": "warning",
+                "evidence": "Missing Open Graph tags: og:image. Twitter card tag: yes."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "contact",
+        "label": "Contact",
+        "what": "Visible ways to get in touch: contact page, phone, email, WhatsApp.",
+        "cells": [
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "business.contact_page",
+                "name": "Contact page link",
+                "status": "pass",
+                "evidence": "Contact page link found: /contact-us/."
+              },
+              {
+                "id": "business.phone",
+                "name": "Phone number link",
+                "status": "pass",
+                "evidence": "Tap-to-call phone link found: 3 tel: links."
+              },
+              {
+                "id": "business.email",
+                "name": "Email link",
+                "status": "unknown",
+                "evidence": "Email link not found in the HTML the server sent. It may still exist if scripts add it."
+              },
+              {
+                "id": "business.whatsapp",
+                "name": "WhatsApp link",
+                "status": "unknown",
+                "evidence": "WhatsApp link not found in the HTML the server sent. It may still exist if scripts add it."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "business.contact_page",
+                "name": "Contact page link",
+                "status": "pass",
+                "evidence": "Contact page link found: make-appointment, make-appointment?offer=npcex."
+              },
+              {
+                "id": "business.phone",
+                "name": "Phone number link",
+                "status": "pass",
+                "evidence": "Tap-to-call phone link found: 7 tel: links."
+              },
+              {
+                "id": "business.email",
+                "name": "Email link",
+                "status": "unknown",
+                "evidence": "Email link not found in the HTML the server sent. It may still exist if scripts add it."
+              },
+              {
+                "id": "business.whatsapp",
+                "name": "WhatsApp link",
+                "status": "unknown",
+                "evidence": "WhatsApp link not found in the HTML the server sent. It may still exist if scripts add it."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "business.contact_page",
+                "name": "Contact page link",
+                "status": "pass",
+                "evidence": "Contact page link found: /contact-us/, /contact-us."
+              },
+              {
+                "id": "business.phone",
+                "name": "Phone number link",
+                "status": "pass",
+                "evidence": "Tap-to-call phone link found: 5 tel: links."
+              },
+              {
+                "id": "business.email",
+                "name": "Email link",
+                "status": "unknown",
+                "evidence": "Email link not found in the HTML the server sent. It may still exist if scripts add it."
+              },
+              {
+                "id": "business.whatsapp",
+                "name": "WhatsApp link",
+                "status": "unknown",
+                "evidence": "WhatsApp link not found in the HTML the server sent. It may still exist if scripts add it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "booking",
+        "label": "Booking and enquiry",
+        "what": "Contact form, online booking link or chat widget (the existing contact check).",
+        "cells": [
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "contact",
+                "name": "Contact and booking options",
+                "status": "pass",
+                "evidence": "Found by our crawler: booking link (link \"request an appointment\")."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "contact",
+                "name": "Contact and booking options",
+                "status": "pass",
+                "evidence": "Found by our crawler: booking link (link \"request an appointment\")."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "contact",
+                "name": "Contact and booking options",
+                "status": "pass",
+                "evidence": "Found by our crawler: contact form (1); booking link (link \"request an appointment\", link \"request appointment\")."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "public",
+        "label": "Public information",
+        "what": "Opening hours, location and reviews in structured data or links.",
+        "cells": [
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "business.hours",
+                "name": "Opening hours in structured data",
+                "status": "pass",
+                "evidence": "Opening hours in JSON-LD found: openingHours in JSON-LD."
+              },
+              {
+                "id": "business.location",
+                "name": "Location indicator",
+                "status": "pass",
+                "evidence": "Location indicator found: address in JSON-LD, map embed (google.com/maps)."
+              },
+              {
+                "id": "business.reviews",
+                "name": "Reviews indicator",
+                "status": "unknown",
+                "evidence": "Reviews indicator not found in the HTML the server sent. It may still exist if scripts add it."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "business.hours",
+                "name": "Opening hours in structured data",
+                "status": "pass",
+                "evidence": "Opening hours in JSON-LD found: openingHours in JSON-LD."
+              },
+              {
+                "id": "business.location",
+                "name": "Location indicator",
+                "status": "pass",
+                "evidence": "Location indicator found: address in JSON-LD."
+              },
+              {
+                "id": "business.reviews",
+                "name": "Reviews indicator",
+                "status": "pass",
+                "evidence": "Reviews indicator found: links to search.google.com/local/reviews."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "business.hours",
+                "name": "Opening hours in structured data",
+                "status": "pass",
+                "evidence": "Opening hours in JSON-LD found: openingHours in JSON-LD."
+              },
+              {
+                "id": "business.location",
+                "name": "Location indicator",
+                "status": "pass",
+                "evidence": "Location indicator found: address in JSON-LD, map embed (google.com/maps)."
+              },
+              {
+                "id": "business.reviews",
+                "name": "Reviews indicator",
+                "status": "unknown",
+                "evidence": "Reviews indicator not found in the HTML the server sent. It may still exist if scripts add it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "structured",
+        "label": "Structured data",
+        "what": "LocalBusiness structured data (the existing schema check).",
+        "cells": [
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "schema",
+                "name": "Structured data",
+                "status": "pass",
+                "evidence": "Found schema.org type(s): LocalBusiness, MedicalBusiness, Dentist."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "schema",
+                "name": "Structured data",
+                "status": "pass",
+                "evidence": "Found schema.org type(s): Dentist."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "schema",
+                "name": "Structured data",
+                "status": "pass",
+                "evidence": "Found schema.org type(s): Dentist."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "quality",
+        "label": "Page quality",
+        "what": "Mobile viewport, one main heading, canonical link and page language.",
+        "cells": [
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "mobile.viewport",
+                "name": "Viewport tag",
+                "status": "pass",
+                "evidence": "Viewport \"initial-scale=1.0,width=device-width\" allows zoom."
+              },
+              {
+                "id": "seo.h1",
+                "name": "Main heading (h1)",
+                "status": "fail",
+                "evidence": "No h1 heading with text in the HTML the server sent."
+              },
+              {
+                "id": "seo.canonical",
+                "name": "Canonical link",
+                "status": "pass",
+                "evidence": "One canonical link on the same site (/)."
+              },
+              {
+                "id": "a11y.lang",
+                "name": "Page language",
+                "status": "pass",
+                "evidence": "lang=\"en\"."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "mobile.viewport",
+                "name": "Viewport tag",
+                "status": "pass",
+                "evidence": "Viewport \"width=device-width, initial-scale=1, maximum-scale=5\" allows zoom."
+              },
+              {
+                "id": "seo.h1",
+                "name": "Main heading (h1)",
+                "status": "pass",
+                "evidence": "One h1: \"Dentist in Deland, FL: A hometown dentist. A whole new approach to care.\"."
+              },
+              {
+                "id": "seo.canonical",
+                "name": "Canonical link",
+                "status": "pass",
+                "evidence": "One canonical link on the same site (/)."
+              },
+              {
+                "id": "a11y.lang",
+                "name": "Page language",
+                "status": "pass",
+                "evidence": "lang=\"en\"."
+              }
+            ]
+          },
+          {
+            "kind": "checks",
+            "items": [
+              {
+                "id": "mobile.viewport",
+                "name": "Viewport tag",
+                "status": "pass",
+                "evidence": "Viewport \"width=device-width, initial-scale=1\" allows zoom."
+              },
+              {
+                "id": "seo.h1",
+                "name": "Main heading (h1)",
+                "status": "pass",
+                "evidence": "One h1: \"Comprehensive Dental Care In Deland FL\"."
+              },
+              {
+                "id": "seo.canonical",
+                "name": "Canonical link",
+                "status": "pass",
+                "evidence": "One canonical link on the same site (/)."
+              },
+              {
+                "id": "a11y.lang",
+                "name": "Page language",
+                "status": "pass",
+                "evidence": "lang=\"en-US\"."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "findings": [
+    {
+      "competitor": "Woodland Dental Care",
+      "competitorId": "6b35411f864ff3d62f73fa48",
+      "findings": {
+        "strengths": [
+          {
+            "kind": "strength",
+            "text": "DeLand Smiles passes \"Title and description\" and Woodland Dental Care does not (source: static HTML of the home page of both sites).",
+            "sources": [
+              {
+                "auditId": "6b35411b864ff3d62f73fa46",
+                "checkId": "meta",
+                "label": "DeLand Smiles: Title and description"
+              },
+              {
+                "auditId": "6b35411f864ff3d62f73fa48",
+                "checkId": "meta",
+                "label": "Woodland Dental Care: Title and description"
+              }
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "kind": "opportunity",
+            "text": "Woodland Dental Care passes \"Main heading (h1)\" and DeLand Smiles does not (source: static HTML of the home page of both sites).",
+            "sources": [
+              {
+                "auditId": "6b35411b864ff3d62f73fa46",
+                "checkId": "seo.h1",
+                "label": "DeLand Smiles: Main heading (h1)"
+              },
+              {
+                "auditId": "6b35411f864ff3d62f73fa48",
+                "checkId": "seo.h1",
+                "label": "Woodland Dental Care: Main heading (h1)"
+              }
+            ]
+          }
+        ],
+        "notCompared": 6
+      }
+    },
+    {
+      "competitor": "Batten Dental",
+      "competitorId": "6b354128864ff3d62f73fa4a",
+      "findings": {
+        "strengths": [
+          {
+            "kind": "strength",
+            "text": "DeLand Smiles passes \"Open Graph and Twitter tags\" and Batten Dental does not (source: static HTML of the home page of both sites).",
+            "sources": [
+              {
+                "auditId": "6b35411b864ff3d62f73fa46",
+                "checkId": "seo.social_tags",
+                "label": "DeLand Smiles: Open Graph and Twitter tags"
+              },
+              {
+                "auditId": "6b354128864ff3d62f73fa4a",
+                "checkId": "seo.social_tags",
+                "label": "Batten Dental: Open Graph and Twitter tags"
+              }
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "kind": "opportunity",
+            "text": "Batten Dental passes \"Main heading (h1)\" and DeLand Smiles does not (source: static HTML of the home page of both sites).",
+            "sources": [
+              {
+                "auditId": "6b35411b864ff3d62f73fa46",
+                "checkId": "seo.h1",
+                "label": "DeLand Smiles: Main heading (h1)"
+              },
+              {
+                "auditId": "6b354128864ff3d62f73fa4a",
+                "checkId": "seo.h1",
+                "label": "Batten Dental: Main heading (h1)"
+              }
+            ]
+          }
+        ],
+        "notCompared": 6
+      }
+    }
+  ],
+  "remaining": 1
+}

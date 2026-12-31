@@ -1,0 +1,20 @@
+{
+  "page": "/r/[slug]",
+  "data": "FIXTURE History Dental",
+  "formFactor": "mobile",
+  "lighthouseVersion": "13.9.1",
+  "fetchTime": "2026-12-30T14:50:37.803Z",
+  "scores": {
+    "performance": 100,
+    "accessibility": 100
+  },
+  "metrics": {
+    "first-contentful-paint": "0.8\u00a0s",
+    "largest-contentful-paint": "0.8\u00a0s",
+    "cumulative-layout-shift": "0",
+    "total-blocking-time": "10\u00a0ms",
+    "speed-index": "1.4\u00a0s"
+  },
+  "totalByteWeight": 280287,
+  "runWarnings": []
+}

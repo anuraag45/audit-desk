@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 2026-12-31. Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
+Last updated: 2026-12-31 (review fixes after phase 3). Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
 
 ## Baseline (before any change)
 
@@ -24,8 +24,8 @@ Kiro's spec gates (requirements, design, tasks) are pre-approved by the owner's 
 | Phase | Specs | Implementation | Verified |
 |---|---|---|---|
 | 1. Foundation | written | built (FEAT-002 to FEAT-005). Open: task 1.20 stays unticked until the suite has run on Firefox and WebKit | Chromium: yes. Firefox and WebKit: not run, not runnable in this sandbox |
-| 2. Client acquisition | written | not started | no |
-| 3. Advanced auditing | written | not started | no |
+| 2. Client acquisition | written | built (FEAT-006 to FEAT-009). Task 2.19 open | Chromium: yes. Firefox and WebKit: not run |
+| 3. Advanced auditing | written | built (FEAT-010 to FEAT-013). Open: 3.22 (no real PageSpeed run; crawl on one site only) and 3.23 (Firefox and WebKit) | Chromium, axe and Lighthouse: yes. Firefox and WebKit: not run. Real PageSpeed: not run (no key) |
 
 Task checklists are in each `tasks.md`. A task is ticked only after its tests pass.
 
@@ -233,6 +233,32 @@ Tasks 2.13, 2.16, 2.17 and 2.20 ticked. **2.19 stays open** (Firefox, WebKit, fa
 
 Remaining gaps: Firefox and WebKit runs, live Gemini call, per-section regenerate, lead bulk routes, import override for suppressed rows, real devices and screen readers, Vercel (not localhost) Lighthouse numbers.
 
+## Phase 3 progress log
+
+### FEAT-010: rich check results and extended checks (2026-12-30, branch `feature/phase-3-advanced-auditing`, stacked on phase 2 head `37d1791`)
+
+Built: `src/lib/audit-v2/` with `types.ts` (RichCheck, Zod contract, bounds), `severity.ts`, `adapter.ts` (wraps the five legacy checks, nothing rewritten), `score.ts` (`SCORE_VERSION` "1"), `psi-metrics.ts`, `define.ts`, `run.ts` and `checks/{seo,accessibility,mobile,configuration,performance,business,technology}.ts`; `POST /api/audits/[id]/extended`; the speed route additionally stores `psiMetrics.mobile`; Audit model fields `extendedAt`, `scoreVersion`, `auditScore`, `coverage`, `psiMetrics` (`extended` already existed); audit detail "Extended checks" section (private only); `docs/audit-checks.md`; `scripts/extended-real-run.ts`.
+
+Decisions: new checks go in `Audit.extended[]` (not `checks[]`, and no `checksV2` or `auditVersion` field: the feature file's wording was superseded by the 2026-12-30 decision and the spec). The public report is unchanged. Unchanged by design and verified with `git diff`: `src/lib/fetcher`, `src/lib/checks`, `src/lib/audit-runner.ts`, `src/lib/psi.ts`, `src/lib/speed-score.ts` and all existing tests.
+
+Results: `npm run typecheck` and `npm run lint` clean; `npm test` 72 files, 924 passed, 1 skipped (855 before, 69 new in `tests/audit-v2/` and `tests/api/extended.test.ts`); `npm run build` compiled. Real sites (delandsmiles.com, woodlanddentalcarefl.com, battendental.com home pages, 2 requests each per run): see `docs/real-site-runs.md`.
+
+Tasks ticked in `.kiro/specs/phase-3-advanced-auditing/tasks.md`: 3.1, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10. Not ticked: 3.2 (schedule fields and `scripts/migrate-phase3.ts` not built), 3.3 (`psi-metrics.ts` and its fixture tests exist, but `fetchPsi` has no `strategy` option yet), 3.4 and everything after 3.10.
+
+Gaps: Lighthouse accessibility, contrast and tap-target checks are `unknown` until a PSI run requests those categories (the speed route asks for performance only); no desktop PageSpeed run; TLS expiry unknown; the new detail section has had no browser, axe, or screen reader pass; no Playwright run for this feature; old audits have no `psiMetrics` until the speed test is re-run.
+
+## Phase 3 part B (FEAT-011)
+
+Built and verified: FEAT-010 leftovers (additive `fetchPsi` `strategy` and `categories`, route `POST /api/audits/[id]/lighthouse`, desktop block and run buttons in Extended checks, schedule fields on Audit, `scripts/migrate-phase3.ts`), multi-page crawler with pages screen, comparison with history chart, public before and after link, competitors (max 3) with print view.
+
+Results: `npm run typecheck` and `npm run lint` clean; `npm test` 83 files, 1013 passed, 1 skipped (924 before: 89 new); fetcher tests 115 passed and `git diff` of `src/lib/fetcher`, `src/lib/checks`, `audit-runner.ts`, `speed-score.ts` and every existing test file is empty; `npm run build` compiled. Playwright on Chromium: 121 passed (all earlier specs plus `99w-phase3b.spec.ts`), axe with no violations at 360, 768 and 1280 px for the audit detail (Extended checks section), pages, compare, competitors, print view and the signed-out public before and after page (also without JavaScript). Firefox and WebKit cannot launch here and were not run. Real site: one limited crawl (3 pages, 5 requests, run twice) of woodlanddentalcarefl.com, see `docs/real-site-runs.md`.
+
+Existing code touched (additive, no existing test edited): `src/lib/psi.ts` (options), `Audit` model (fields, indexes), `audit-create.ts` (type of `lineage`), `queries/audits.ts`, `services/audits.ts`, `overview.ts` and `csv-export.ts` (leave competitor audits out), `share-panel.tsx` (optional props, same defaults and wording for audit reports), `nav.ts` (breadcrumb labels), `e2e-seed.ts` (fixtures; the two History audits now have status complete).
+
+Tasks ticked: 3.2, 3.3, 3.4, 3.11, 3.12, 3.13, 3.14, 3.15, 3.17.
+
+Gaps: no real PageSpeed run was made (no key), so the new accessibility, desktop and comparison numbers are verified only with labelled fixtures; comparison, competitors and the public before/after page were not run against real sites; the crawl ran on one site only; no public share for competitors; no per-page PageSpeed; the competitor cap can be exceeded by two simultaneous adds; the audits list hides competitor audits, which are reached from the competitors page; the crawl budget is 35 s, not 45 s; Firefox and WebKit not run; no Lighthouse run on the new public page yet; printed A4 output of the before/after page and competitor print view not checked in a PDF run (task 3.18).
+
 ## What already satisfies requirements (no rebuild)
 
 Admin auth and session cookie, `requireSession()` on private routes, the SSRF-safe fetcher, the five checks with `pass/fail/unknown`, live streamed audits, PageSpeed with a separate speed state, stored screenshots and X-ray viewer, journey, fix plans, server rendered `noindex` public report with print styles, enquiry to lead, lead list and notes, Gemini drafts for existing leads, rate limiter, QA scripts. Each spec lists exactly which requirement each of these supports (section 0 of each `requirements.md`).
@@ -265,3 +291,89 @@ Admin auth and session cookie, `requireSession()` on private routes, the SSRF-sa
 - Gemini structured output parameters must be re-checked against current docs when phase 2 task 2.8 starts (the `ai.google.dev` host redirects to `aistudio.google.com`).
 - Real-site regression runs (phase 3 task 3.22) depend on those sites being reachable and allowing the crawler.
 - `.env.local` has no `PAGESPEED_API_KEY` or `GEMINI_API_KEY`, so live PageSpeed and Gemini smoke runs need the owner to supply keys. Features degrade to `unknown` or template drafts without them. Tests use labelled local fake servers.
+
+## Phase 3 part C (FEAT-012)
+
+Built and verified: FEAT-011 leftovers (race-safe competitor cap, A4 print checks, Lighthouse on the before/after page), report variants with A4 print CSS, scheduled re-audits with one authenticated daily cron and a manual Run view, analytics page.
+
+- **Competitor cap:** unique partial index on `{competitorOf, competitorSlot}`; a competitor takes the first free slot of 3 at creation. Test: 6 simultaneous adds give exactly 3 (201) and 3 refusals (409).
+- **Reports:** `src/lib/report/view-model.ts` builds one model per variant; `src/components/report/sections.tsx` renders it. Public report (existing content unchanged) gains a print-only cover, executive summary, "About this business", key findings, other findings by priority, results by category, speed and quality metrics (lab and field separate), page findings, before/after link with counts (only while that link is public), suggested next steps and contact with the call to action. Variants: public `/r/[slug]`, summary `/r/[slug]?variant=summary`, internal `/print/audits/[id]/report` (session; private notes and recorded values, estimates labelled), before/after `/r/compare/[slug]` (part B). Print CSS added to `globals.css` after the original rules (`@page` A4 with 12 mm margins).
+- **PDF decision:** no server PDF (reasons in `docs/known-limitations.md`). The buttons say "Print or save as PDF". `npm run report:pdf` saves a real A4 PDF on the owner's machine.
+- **Scheduling:** see `docs/scheduling.md`. Vercel Hobby limits re-checked from the official pages on 2026-12-31 (once a day, within the scheduled UTC hour, 300 s).
+- **Analytics:** `/dashboard/analytics`, `src/lib/analytics/dashboard.ts`. Money is grouped by currency and never summed across currencies; no exchange rates are used. Estimates (open leads and prospects) and recorded values (won leads) are in separate sections.
+
+Results:
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 89 files, 1070 passed, 1 skipped (1013 before: 57 new). `src/lib/fetcher` tests 115 passed. `git diff` of `src/lib/fetcher`, `src/lib/checks`, `audit-runner.ts` and `speed-score.ts` is empty. |
+| Existing test edited | `tests/phase2-pages.test.ts`: the exact sidebar list now includes Schedules and Analytics (the brief asks for the Analytics entry). No other existing test changed. |
+| `npm run build` | compiled |
+| Chromium e2e, whole suite | 132 passed, 4 skipped by design, 0 failed (121 before, 11 new in `99x-phase3c`) |
+| A4 PDF page counts (Chromium `page.pdf()`) | summary 1, public full report 7 to 10 (depends on how much data the audit has), internal 4 to 7, before/after 3, competitor print view 2 |
+| axe, 360 / 768 / 1280 px | no violations on schedules, analytics (data and empty), internal report, public report and summary |
+| Lighthouse (localhost, fixture) | public report and before/after page: 100 / 100 mobile and 100 / 100 desktop, 3 runs each |
+| Firefox, WebKit | not run (cannot launch here) |
+
+Fixed while testing: the print-only cover was an `h1` and broke an existing "one h1" test (now a paragraph); the summary variant ran onto a second page once extended results existed (now compact, one page); the analytics table overflowed at 360 px (fixed layout).
+
+Gaps: the cron route has not run on Vercel; no real PageSpeed or Gemini call; real-site regression runs (3.22) not done; Firefox and WebKit not run; blank pages found by a size heuristic; no screenshots for the new pages added to `docs/screenshots`; analytics ranges are by record creation time.
+
+## Phase 3 close (FEAT-013, December 30, 2026)
+
+### Branch head commits
+
+| Branch | Head | Stacked on |
+|---|---|---|
+| `main` | `88e16da` (unchanged) | |
+| `feature/phase-1-foundation` | `fb8d2e3` | `main` |
+| `feature/phase-2-client-acquisition` | `37d1791` | phase 1 head `fb8d2e3` |
+| `feature/phase-3-advanced-auditing` | the commit that adds this section (last content commit before it: `d1b6879`; check with `git log -1 feature/phase-3-advanced-auditing`) | phase 2 head `37d1791` |
+
+Merge order and retargeting: see [deployment.md](deployment.md). Nothing was pushed, merged or deployed by this work.
+
+### Done in this pass
+
+- Real-site regression through the app pipeline on an isolated in-memory database (`scripts/regression-run.mjs`): standard audit and extended checks on delandsmiles.com, woodlanddentalcarefl.com and battendental.com, 5 requests per site, nothing submitted. Results identical to earlier runs except speed, which is unknown (no key). See [real-site-runs.md](real-site-runs.md).
+- Section 8 end to end list mapped to specs in [testing.md](testing.md); every item was already covered. New opt-in spec `99zz-screenshots-phase3` writes 20 mobile and desktop screenshots of phase 3 pages (FIXTURE data) to `docs/screenshots/phase-3`.
+- Fix found while reviewing those screenshots: the last date label of the history chart was cut off at the right edge (`src/components/compare/history-chart.tsx`, first and last labels now anchored inward).
+- Final Lighthouse (100 / 100 mobile and desktop on the public report and the before and after page) and `qa:report` (all "layout OK"), see [lighthouse.md](lighthouse.md).
+- Docs: README (features, env vars, scripts, docs links), deployment guide rewritten (env vars, `CRON_SECRET`, merge order, migrations in order with dry run first, backup, rollback per phase, troubleshooting, recovery, privacy), phase 3 sections in architecture, user guide, API, known limitations, free-tier limits, roadmap.
+- Secret check: `git diff main...HEAD` searched for Google keys, credentialed MongoDB URIs, private keys, AWS and GitHub tokens, bearer literals and JWTs, and every tracked file searched for the `.env.local` values (without printing them). Only placeholder URIs in tests (`user:...@cluster0.abcde...`, `db.example.com`) matched. The one `.env.local` value found in a tracked file is the local, credential-free database address already documented in the README on `main`.
+
+### Final verification
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm test` | 89 files, 1070 passed, 1 skipped (live Gemini smoke test, no key). The 388 baseline tests all pass. |
+| `npm run build` | compiled |
+| `E2E_BROWSERS=chromium npm run test:e2e` | 132 passed, 6 skipped (opt-in screenshot specs), 0 failed, 7.2 min |
+| Firefox, WebKit | cannot launch (details in [testing.md](testing.md)) |
+| Lighthouse, `qa:report` | 100 / 100 on all four runs; all "layout OK" (Chromium) |
+
+### Unfinished, precisely
+
+1. Firefox and WebKit runs of the whole suite and of `qa:report` (tasks 1.20, 2.19, 3.23). Blocked by the sandbox: Firefox needs NSS 3.126 or newer (system 3.124), WebKit needs glibc with DT_RELR (system 2.34), and the system is read-only. Needs a Debian or Ubuntu machine with `npx playwright install --with-deps`.
+2. Real PageSpeed mobile and desktop runs on the three clinics, and therefore real values for Lighthouse accessibility, contrast, tap targets and `perf.*` (task 3.22). Needs a `PAGESPEED_API_KEY`.
+3. 3-page crawl of delandsmiles.com and battendental.com (only woodlanddentalcarefl.com was crawled), and comparison, competitors and the before and after page on real sites (fixtures only).
+4. The daily cron has not run on Vercel.
+5. Live Gemini call (no key); a fake Gemini server cannot be attached to the production build the e2e suite runs (task 2.19).
+6. Screen reader and real device testing.
+
+
+## Review fixes after phase 3 (2026-12-31)
+
+Changes from the review of phases 1 to 3, one commit each:
+- Revoking an audit's report link (`revokeShare`, or archiving with "also revoke") now also revokes every before/after link that shows that audit. Regenerating the report link does not bring them back; each is regenerated on its own.
+- `deleteAudit` is refused while a lead holds the audit in `auditId` or `linkedAuditIds`, and while a follow-up links to nothing but this audit. Otherwise it removes the audit's competitor audits, schedule, pages, crawl run, report views, outreach drafts and before/after links, takes the id out of `Prospect.auditIds` and clears it on follow-ups that also link to a prospect or lead. The activity log lists what was removed. The audit document is deleted last.
+- A schedule whose audit is already gone (left by older versions) is cancelled on its next run with the reason in its history. It no longer retries or notifies.
+- The speed route and the scheduled re-audit share `src/lib/services/speed.ts`. The scheduled path now also raises the `speed_failed` notification, as the route does.
+- New tests: cross-origin 403 on `leads/[id]/erase`, `prospects/[id]/erase` and `schedules/[id]/run`; the `privateNotes` projection of the public report page. Each fails when its fix is reverted (checked by mutation).
+
+Results on this branch: typecheck clean, lint clean, `vitest run` 94 files, 1085 passed and 1 skipped before the last test-only edits (the two edited files re-run: 6 passed), `next build` succeeds. Playwright, Lighthouse and the Firefox and WebKit runs were not repeated.
+
+## Follow-up on the stacked branches
+
+Phase 2 adds single-section replacement in structured drafts. Phase 3 protects contacted drafts and competitor dependencies, puts removal counts first in activity summaries, retries comparison revocation before the parent write and repeats selected pages. Revocation uses separate writes and may require an owner retry. See testing.md for evidence and pending gates.

@@ -27,7 +27,8 @@ export type AuditList = { items: AuditRow[]; total: number; page: number; pageSi
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function buildAuditFilter(q: AuditListQuery, timeZone: string): Record<string, unknown> {
-  const f: Record<string, unknown> = {};
+  // Competitor audits (phase 3) belong to another audit's competitor table and are reached from there.
+  const f: Record<string, unknown> = { competitorOf: { $exists: false } };
   if (q.archived === "active") f.archivedAt = null;
   else if (q.archived === "archived") f.archivedAt = { $ne: null };
   if (q.status) f.status = q.status;

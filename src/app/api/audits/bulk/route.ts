@@ -15,6 +15,10 @@ export async function POST(req: Request) {
   if (!body.success) return NextResponse.json({ error: "Invalid input", issues: body.error.issues.map((i) => i.message) }, { status: 400 });
 
   await connectDb();
-  const updated = await setArchived([...new Set(body.data.ids)], body.data.action === "archive", body.data.alsoRevoke);
-  return NextResponse.json({ updated });
+  try {
+    const updated = await setArchived([...new Set(body.data.ids)], body.data.action === "archive", body.data.alsoRevoke);
+    return NextResponse.json({ updated });
+  } catch {
+    return NextResponse.json({ error: "The archive update did not finish. Check the audit and its public links, then retry." }, { status: 503 });
+  }
 }

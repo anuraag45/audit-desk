@@ -29,7 +29,7 @@ function finish(header: string[], rows: (string | number | boolean | null)[][]):
 export async function buildExport(type: ExportType, o: Opts): Promise<ExportResult> {
   const limit = MAX_EXPORT_ROWS + 1; // one extra row tells us the export was cut
   if (type === "audits") {
-    const docs = await Audit.find(o.includeArchived ? {} : { archivedAt: null })
+    const docs = await Audit.find({ competitorOf: { $exists: false }, ...(o.includeArchived ? {} : { archivedAt: null }) })
       .select("businessName url vertical status speedState speedScore passCount failCount unknownCount slug share archivedAt createdAt updatedAt privateNotes")
       .sort({ createdAt: -1 })
       .limit(limit)

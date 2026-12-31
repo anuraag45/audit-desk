@@ -1,4 +1,6 @@
-# Security (phase 1)
+# Security
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 ## Review checklist and result
 
@@ -73,3 +75,10 @@ IP addresses come from `x-forwarded-for`, which is only trustworthy behind Verce
 | Suppression bypass | `tests/suppression-bypass.test.ts` tries other case, spaces, `+tag`, subdomain addresses, a subdomain audit, a look-alike domain, a lead whose prospect is do-not-contact and an erased (hashed) address. All blocked except the look-alike domain, which is correctly allowed. **Found and fixed:** a `+tag` address was not matched by a listed plain address. **Still possible:** a different address for the same person, or a listed `+tag` address checked against the plain form; the list matches what you typed plus the plain form of the address being checked. If the list check itself fails the server refuses (fail closed). |
 | Report views | No raw IP or user agent stored; 400 day TTL. |
 | Gemini key | Server-side only, fixed host, never in responses or logs (redaction tested). |
+
+## Phase 3 part C
+
+- `/api/cron/run-due` is the only route without a session. It accepts a bearer token that is hashed and compared with `timingSafeEqual`, refuses when `CRON_SECRET` is unset, ignores query strings and cookies, and returns counts only. Tests: missing, wrong, truncated, longer, wrong scheme, query-string secret, unset secret.
+- Schedule routes use `requireSession` and `requireSameOrigin`, Zod with `.strict()`, and share the audit rate limit for Run now. Scheduled audits go through `runAuditWithEvents` and therefore `fetchSafe`; `src/lib/fetcher` is unchanged.
+- Report variants are built by one pure function (`src/lib/report/view-model.ts`). The public input type has no field for private notes or values; they enter only through a separate argument and only for the `internal` variant, which is served from a session-checked page. Tests plant sentinel strings and check the model, the rendered HTML of every public variant and the public route.
+- Error text stored on schedules passes through the existing secret redaction and is capped at 200 characters.

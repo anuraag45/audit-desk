@@ -1,4 +1,6 @@
-# User guide (phase 1)
+# User guide
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 Written for the single owner of the app. Screenshots of every page are in [screenshots/phase-1](screenshots/phase-1) (FIXTURE data only).
 
@@ -61,3 +63,15 @@ On a prospect or lead: **Download their data (JSON)** for an access request, **R
 - **Overview, Public report views (estimates).** Views, approximate unique views, enquiries and enquiries per unique view for the selected date range. They are rough: bots and your own previews are left out where they can be recognised, and one person on two days counts twice.
 - **Old enquiries.** If you ran the phase 2 migration with `--apply`, each old enquiry lead also shows an "Enquiry received" note dated when it arrived.
 - Screenshots (FIXTURE data, mobile and desktop): `docs/screenshots/phase-2/`.
+
+## Advanced auditing (phase 3)
+
+Screenshots (FIXTURE data, mobile and desktop): `docs/screenshots/phase-3/`.
+
+- **Extended checks.** On an audit page, **Extended checks** runs about 38 more checks on the home page (SEO, accessibility, mobile, HTTPS, performance, business details, technology). Each shows pass, warning, fail, unknown or not applicable with its evidence. The **Audit Desk score** is our own summary with its coverage; it is not a Lighthouse score. With a PageSpeed key you can also run **mobile and desktop Lighthouse**; without one those results stay unknown. See [audit-checks.md](audit-checks.md).
+- **Pages of this site.** Read the home page, chosen pages or a limited crawl (up to 10 pages). robots.txt is obeyed; skipped pages and duplicate titles, descriptions and h1 are listed. Close the tab and press Continue later.
+- **Compare.** **Compare with this audit** shows what was resolved, what is new, what could not be measured, and metrics that moved beyond normal variation, with a score history. **Create a public before and after link** makes a separate page for the client that you can turn off, give an expiry, regenerate or revoke.
+- **Competitors.** Add up to 3 competitor websites to an audit and compare measured data. A print view is available. No claims are made about the competitors' businesses.
+- **Report variants.** Public full report, one-page summary (`?variant=summary`) and an internal report with private notes (signed in only). **Print or save as PDF** uses A4 print styles. `npm run report:pdf` saves a PDF of a public report on your machine.
+- **Schedules.** From an audit page, re-audit the same site every week, month or N days. The **Schedules** page lists what is due, with **Run now**, **Pause** and **Cancel schedule**. Automatic runs happen once a day when `CRON_SECRET` is set. See [scheduling.md](scheduling.md).
+- **Analytics.** Audits, leads, conversion and deal values for a date range. Money is shown per currency and never added across currencies.

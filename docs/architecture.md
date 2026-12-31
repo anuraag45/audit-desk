@@ -1,4 +1,6 @@
-# Architecture (phase 1)
+# Architecture
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 Audit Desk is one Next.js 16 App Router application (React 19, strict TypeScript, Tailwind 4) with MongoDB through Mongoose 9. It runs on Vercel Hobby with MongoDB Atlas Free. There is no separate backend, queue or worker.
 
@@ -23,7 +25,7 @@ Audit Desk is one Next.js 16 App Router application (React 19, strict TypeScript
 
 ## App shell
 
-`src/app/dashboard/layout.tsx` renders the sidebar (collapsible, preference in `localStorage`), a mobile drawer on a native `<dialog>`, breadcrumbs, the account menu, the notification bell and the New audit button. The bell polls `GET /api/notifications` every 60 seconds while the tab is visible and refreshes on focus. Navigation shows only built pages: Overview, Audits, Leads, Settings.
+`src/app/dashboard/layout.tsx` renders the sidebar (collapsible, preference in `localStorage`), a mobile drawer on a native `<dialog>`, breadcrumbs, the account menu, the notification bell and the New audit button. The bell polls `GET /api/notifications` every 60 seconds while the tab is visible and refreshes on focus. Navigation shows only built pages. At the phase 3 close: Overview, Audits, Prospects, Leads, Follow-ups, Templates, Schedules, Analytics, Settings.
 
 ## Public report and sharing
 
@@ -37,6 +39,10 @@ Audits stream newline-delimited JSON from `POST /api/audits` while the checks ru
 
 Models `Prospect`, `Communication`, `FollowUp`, `EmailTemplate`, `OutreachDraft`, `Suppression`, `ReportView` (see [database.md](database.md)). Private phase 2 routes use `authorise(req, mutating)` in `src/lib/route-helpers.ts` (session first, then same-origin for changes) or `requireSession()` directly. Services in `src/lib/services/` hold the rules; outreach code is in `src/lib/outreach/` (payload of verified findings only, guard, footer, `mailto` builder) and Gemini calls go through `src/lib/gemini.ts` with a fixed host. Report views are written after the response with `after()` (`src/lib/analytics/`). The shell layout reads the overdue plus due-today follow-up count for the sidebar badge on each render of the layout (and after any `router.refresh()`), not by polling.
 
-## What phase 1 did not include (some now built in phase 2)
+## Phase 3 additions
 
-Prospects, outreach drafts for audits, follow-ups, templates, analytics, CSV, scheduled audits, comparison, new check categories and multi-page crawling belong to phases 2 and 3 and are not built. Their specs are in `.kiro/specs/`.
+Models `AuditRun` (crawl state and lock), `AuditPage` (one row per crawled page), `BeforeAfterShare` (public before and after link) and `ScheduledAudit`, plus optional Audit fields for extended results, score, PageSpeed metrics, competitors and schedules (see [database.md](database.md)). Domain code is in `src/lib/audit-v2/`: `run.ts` and `checks/` (extended checks, stored in `Audit.extended[]` so the five original checks and their enum stay unchanged), `score.ts`, `psi-metrics.ts`, `crawl.ts`, `compare.ts`, `competitors.ts`, `schedule.ts`. Reports are built from one view model per variant (`src/lib/report/view-model.ts`, `src/components/report/sections.tsx`) and stay server rendered. The crawler and extended checks use the same protected fetcher as the original audit.
+
+Long operations stay request-sized: a crawl advances in 35 s steps through repeated `POST /api/audits/[id]/pages/run` calls with a lock, and PageSpeed and Lighthouse runs each have their own request. Scheduled re-audits run from one daily Vercel cron call to `/api/cron/run-due` (bearer `CRON_SECRET`, at most 3 schedules and 150 s per call) or from Run now; both use the same service. Analytics reads the existing collections (`src/lib/analytics/dashboard.ts`).
+
+What is still not built is listed in [known-limitations.md](known-limitations.md) and [implementation-progress.md](implementation-progress.md).

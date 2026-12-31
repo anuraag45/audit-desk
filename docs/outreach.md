@@ -90,7 +90,7 @@ This is a list of questions for you to check with a lawyer or the regulator. It 
 
 ## Known limits
 
-- Per-section regenerate is not built, by decision: Regenerate rewrites the whole draft, and every section stays editable by hand. It was left out because a single-section call needs its own prompt contract and validation, and the owner reviews every draft anyway.
+- Select a section and choose Regenerate section to replace just that field. This uses a full generation request and its normal quota. Other edits and the fixed footer stay in place. Review the result again before approving. Free-form templates support whole-message generation only.
 - A follow-up draft needs a completed audit linked to the prospect or lead (the draft stores the audit it refers to). A prospect with no audit cannot get one.
 - A live Gemini smoke test exists but has not been run with a real key here (`GEMINI_API_KEY` is not set locally).
 - The Playwright suite runs the template mode only. The Gemini paths are tested at the HTTP boundary with a labelled local fake server.

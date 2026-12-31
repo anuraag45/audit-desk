@@ -1,0 +1,354 @@
+{
+  "ok": true,
+  "comparison": {
+    "before": {
+      "id": "6b35411b864ff3d62f73fa46",
+      "createdAt": "2026-12-30T17:36:27.772Z"
+    },
+    "after": {
+      "id": "6b35412a864ff3d62f73fa4c",
+      "createdAt": "2026-12-30T17:36:42.545Z"
+    },
+    "checks": {
+      "resolved": [],
+      "new": [],
+      "unchanged": [
+        {
+          "id": "a11y.img_alt",
+          "name": "Image alt text",
+          "category": "accessibility",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "a11y.lang",
+          "name": "Page language",
+          "category": "accessibility",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "business.contact_page",
+          "name": "Contact page link",
+          "category": "business",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "business.hours",
+          "name": "Opening hours in structured data",
+          "category": "business",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "business.location",
+          "name": "Location indicator",
+          "category": "business",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "business.phone",
+          "name": "Phone number link",
+          "category": "business",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "business.policy_links",
+          "name": "Privacy and terms links",
+          "category": "business",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "business.social",
+          "name": "Social profile links",
+          "category": "business",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "config.http_redirect",
+          "name": "HTTP redirects to HTTPS",
+          "category": "configuration",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "config.https",
+          "name": "Served over HTTPS",
+          "category": "configuration",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "config.mixed_content",
+          "name": "Mixed content",
+          "category": "configuration",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "config.tls",
+          "name": "Certificate accepted by normal TLS",
+          "category": "configuration",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "contact",
+          "name": "Contact and booking options",
+          "category": "business",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "crawl",
+          "name": "Crawlability",
+          "category": "seo",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "meta",
+          "name": "Title and description",
+          "category": "seo",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "mobile.responsive_images",
+          "name": "Responsive images",
+          "category": "mobile",
+          "from": "warning",
+          "to": "warning",
+          "severity": "low"
+        },
+        {
+          "id": "mobile.viewport",
+          "name": "Viewport tag",
+          "category": "mobile",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "schema",
+          "name": "Structured data",
+          "category": "seo",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "seo.canonical",
+          "name": "Canonical link",
+          "category": "seo",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "seo.h1",
+          "name": "Main heading (h1)",
+          "category": "seo",
+          "from": "fail",
+          "to": "fail",
+          "severity": "high"
+        },
+        {
+          "id": "seo.heading_order",
+          "name": "Heading order",
+          "category": "seo",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "seo.internal_links",
+          "name": "Internal link text",
+          "category": "seo",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "seo.social_tags",
+          "name": "Open Graph and Twitter tags",
+          "category": "seo",
+          "from": "pass",
+          "to": "pass"
+        },
+        {
+          "id": "tech.analytics",
+          "name": "Analytics indicator",
+          "category": "technology",
+          "from": "pass",
+          "to": "pass"
+        }
+      ],
+      "previouslyUnavailable": [],
+      "nowUnavailable": [
+        {
+          "id": "perf.cls",
+          "name": "Layout shift (lab CLS)",
+          "category": "performance",
+          "from": "pass",
+          "to": "unknown"
+        },
+        {
+          "id": "perf.fcp",
+          "name": "First Contentful Paint (lab)",
+          "category": "performance",
+          "from": "fail",
+          "to": "unknown",
+          "severity": "medium"
+        },
+        {
+          "id": "perf.speed_index",
+          "name": "Speed Index (lab)",
+          "category": "performance",
+          "from": "warning",
+          "to": "unknown",
+          "severity": "low"
+        },
+        {
+          "id": "perf.tbt",
+          "name": "Total Blocking Time (lab)",
+          "category": "performance",
+          "from": "pass",
+          "to": "unknown"
+        },
+        {
+          "id": "speed",
+          "name": "Mobile speed",
+          "category": "performance",
+          "from": "fail",
+          "to": "unknown",
+          "severity": "high"
+        }
+      ],
+      "methodsDiffer": [],
+      "stillUnavailable": 14
+    },
+    "metrics": [
+      {
+        "id": "mobile_performance",
+        "label": "Mobile performance score (lab)",
+        "kind": "lab",
+        "unit": "score",
+        "before": null,
+        "after": null,
+        "delta": null,
+        "verdict": "unavailable",
+        "note": "Not measured in either audit."
+      },
+      {
+        "id": "desktop_performance",
+        "label": "Desktop performance score (lab)",
+        "kind": "lab",
+        "unit": "score",
+        "before": null,
+        "after": null,
+        "delta": null,
+        "verdict": "unavailable",
+        "note": "Not measured in either audit."
+      },
+      {
+        "id": "accessibility",
+        "label": "Lighthouse accessibility score (mobile run)",
+        "kind": "lab",
+        "unit": "score",
+        "before": null,
+        "after": null,
+        "delta": null,
+        "verdict": "unavailable",
+        "note": "Not measured in either audit."
+      },
+      {
+        "id": "lcp_lab",
+        "label": "Largest Contentful Paint (mobile, lab)",
+        "kind": "lab",
+        "unit": "ms",
+        "before": null,
+        "after": null,
+        "delta": null,
+        "verdict": "unavailable",
+        "note": "Not measured in either audit."
+      },
+      {
+        "id": "cls_lab",
+        "label": "Cumulative Layout Shift (mobile, lab)",
+        "kind": "lab",
+        "unit": "cls",
+        "before": null,
+        "after": null,
+        "delta": null,
+        "verdict": "unavailable",
+        "note": "Not measured in either audit."
+      },
+      {
+        "id": "lcp_field",
+        "label": "Largest Contentful Paint (real users, field)",
+        "kind": "field",
+        "unit": "ms",
+        "before": null,
+        "after": null,
+        "delta": null,
+        "verdict": "unavailable",
+        "note": "Not measured in either audit."
+      },
+      {
+        "id": "cls_field",
+        "label": "Cumulative Layout Shift (real users, field)",
+        "kind": "field",
+        "unit": "cls",
+        "before": null,
+        "after": null,
+        "delta": null,
+        "verdict": "unavailable",
+        "note": "Not measured in either audit."
+      }
+    ],
+    "conditionsDiffer": [],
+    "improvedCount": 0,
+    "worseCount": 0,
+    "countsComparable": true
+  },
+  "before": {
+    "id": "6b35411b864ff3d62f73fa46",
+    "slug": "kFiyJkmf1_LeQuxltJJgXQ",
+    "businessName": "DeLand Smiles",
+    "createdAt": "2026-12-30T17:36:27.772Z",
+    "finalUrl": "https://www.delandsmiles.com/",
+    "hasFinalShot": false,
+    "shareLabel": "public"
+  },
+  "after": {
+    "id": "6b35412a864ff3d62f73fa4c",
+    "slug": "Q0ocK1POXz5WpFrPnet4Fw",
+    "businessName": "DeLand Smiles",
+    "createdAt": "2026-12-30T17:36:42.545Z",
+    "finalUrl": "https://www.delandsmiles.com/",
+    "hasFinalShot": false,
+    "shareLabel": "public"
+  },
+  "history": [
+    {
+      "id": "6b35411b864ff3d62f73fa46",
+      "createdAt": "2026-12-30T17:36:27.772Z",
+      "mobile": null,
+      "desktop": null,
+      "accessibility": null,
+      "auditScore": null,
+      "scoreVersion": null
+    },
+    {
+      "id": "6b35412a864ff3d62f73fa4c",
+      "createdAt": "2026-12-30T17:36:42.545Z",
+      "mobile": null,
+      "desktop": null,
+      "accessibility": null,
+      "auditScore": null,
+      "scoreVersion": null
+    }
+  ],
+  "businessName": "DeLand Smiles"
+}

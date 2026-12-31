@@ -7,6 +7,9 @@ import DetailActions from "@/components/audits/detail-actions";
 import NotesEditor from "@/components/audits/notes-editor";
 import { StatusPill } from "@/components/audits/status-pill";
 import { StatusChip } from "@/components/report/status-chip";
+import ExtendedResults from "@/components/audits/extended-results";
+import { CreateSchedule } from "@/components/schedules/schedule-actions";
+import { ScheduledAudit } from "@/models/ScheduledAudit";
 import ReportAnalytics from "@/components/audits/report-analytics";
 import { auditAnalytics } from "@/lib/analytics/queries";
 import { getAgencyTimeZone } from "@/lib/agency";
@@ -15,6 +18,10 @@ import { connectDb } from "@/lib/db";
 import { checkView, speedPhase } from "@/lib/report/journey";
 import { getAuditDetail } from "@/lib/queries/audit-detail";
 import { objectIdSchema } from "@/lib/schemas";
+import { toRichChecks } from "@/lib/audit-v2/adapter";
+import { withPsiDefaults } from "@/lib/audit-v2/psi-metrics";
+import { readExtended } from "@/lib/audit-v2/types";
+import { Audit } from "@/models/Audit";
 
 export const metadata: Metadata = { title: "Audit | Audit Desk" };
 
@@ -30,7 +37,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   await connectDb();
   const [a, tz, analytics] = await Promise.all([getAuditDetail(id.data), getAgencyTimeZone(), auditAnalytics(id.data).catch(() => null)]);
   if (!a) notFound();
+  // Phase 3 extended results live beside the legacy checks and are read separately (the detail query drops them).
+  const ext = await Audit.findById(id.data).select("extended extendedAt scoreVersion auditScore coverage psiMetrics psiMetricsDesktop checks createdAt psi.fetchedAt").lean<{ extended?: unknown; extendedAt?: Date; scoreVersion?: string; auditScore?: number; coverage?: number; psiMetrics?: unknown; psiMetricsDesktop?: unknown; checks: never[]; createdAt: Date; psi?: { fetchedAt?: string } | null } | null>();
 
+  const hasSchedule = !!(await ScheduledAudit.exists({ auditId: id.data, liveFor: { $exists: true } }));
+  const isCompetitor = !!(await Audit.exists({ _id: id.data, competitorOf: { $exists: true } }));
   const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(d);
   const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: tz }).format(d);
   const phase = speedPhase(a.speedState, a.ageMs);
@@ -59,6 +70,18 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </h2>
         <DetailActions audit={actionAudit} />
       </section>
+
+      <nav aria-label="More about this audit" className="flex flex-wrap gap-2">
+        <Link href={`/dashboard/audits/${a.id}/pages`} className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
+          Pages of this site
+        </Link>
+        <Link href={`/dashboard/audits/${a.id}/competitors`} className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
+          Competitors
+        </Link>
+        <Link href={`/print/audits/${a.id}/report`} className="inline-flex min-h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-ink hover:text-paper">
+          Internal report
+        </Link>
+      </nav>
 
       <section aria-labelledby="info-h">
         <h2 id="info-h" className={h2}>
@@ -107,6 +130,36 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </li>
           ))}
         </ul>
+      </section>
+
+      {ext && (
+        <ExtendedResults
+          v={{
+            id: a.id,
+            checks: readExtended(ext.extended),
+            legacy: toRichChecks({ checks: ext.checks, createdAt: ext.createdAt, psi: ext.psi }),
+            extendedAt: ext.extendedAt ? ext.extendedAt.toISOString() : null,
+            score: { value: typeof ext.auditScore === "number" ? ext.auditScore : null, coverage: typeof ext.coverage === "number" ? ext.coverage : null, version: ext.scoreVersion ?? null },
+            psiMetrics: withPsiDefaults(ext.psiMetrics),
+            psiDesktop: withPsiDefaults(ext.psiMetricsDesktop),
+            when: (iso) => when(new Date(iso)),
+          }}
+        />
+      )}
+
+      <section aria-labelledby="sched-h">
+        <h2 id="sched-h" className={h2}>
+          Scheduled re-audits
+        </h2>
+        {hasSchedule ? (
+          <p className="mt-2">
+            This audit has a schedule. <Link href="/dashboard/schedules" className="font-semibold underline underline-offset-4">Open schedules</Link> to pause, run or cancel it.
+          </p>
+        ) : a.status === "complete" && !isCompetitor && !a.archivedAt ? (
+          <CreateSchedule auditId={a.id} timeZone={tz} />
+        ) : (
+          <p className="mt-2 text-ink-soft">Only finished, active audits of your own prospects can be scheduled.</p>
+        )}
       </section>
 
       <section aria-labelledby="speed-h">
@@ -165,6 +218,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 </span>
                 <span>Speed score: {h.speedScore === null ? "Not recorded" : h.speedScore}</span>
                 {h.archived && <span className="border border-ink px-1">Archived</span>}
+                {h.id !== a.id && h.status !== "failed" && a.status !== "failed" && (
+                  <Link href={`/dashboard/audits/compare?a=${h.id}&b=${a.id}`} className="underline underline-offset-2">
+                    Compare with this audit
+                  </Link>
+                )}
               </li>
             ))}
           </ol>

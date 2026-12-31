@@ -48,9 +48,13 @@ Vercel Hobby facts used (read 2026-12-30): cron jobs run at most once per day wi
 ## Deploy and rollback outline (per phase, owner approves each)
 
 1. Merge in order after review. Vercel builds each merge.
-2. Run `npm run migrate:phase<N> -- --dry-run`, read the counts, then `--apply` against the production database only with the owner's go-ahead. Migrations are additive and idempotent.
+2. Back up Atlas (`mongodump`), run the phase migration as a dry run (`npm run migrate-phase1`, `npm run migrate-lead-statuses`, `npm run migrate-phase3`), read the counts, then repeat with `-- --apply` against the production database only with the owner's go-ahead. Migrations are additive and idempotent. Full steps in [deployment.md](deployment.md).
 3. Rollback: redeploy the previous Vercel deployment (instant rollback). New fields are ignored by older code. New collections can stay. No data is deleted by any migration.
 
 ## Verification gates before closing a phase
 
 Typecheck, lint, full test run, production build, Playwright on Chromium, Firefox and WebKit against an isolated database, axe on new pages, Lighthouse mobile and desktop on the public report (baseline 98 mobile, 100 desktop performance, 100 accessibility), responsive review at 360, 390, 768, 1024, 1280 and 1440px, security review, database compatibility review, free-tier review, docs and tracker updated.
+
+## Status at the phase 3 close (December 30, 2026)
+
+All three phases are built on their branches and verified on Chromium. Open for every phase: Firefox and WebKit runs (cannot launch in the development sandbox). Open for phase 3: real PageSpeed and Lighthouse runs (no key), cron on Vercel. Details and branch head commits in [implementation-progress.md](implementation-progress.md).

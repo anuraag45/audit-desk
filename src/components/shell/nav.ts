@@ -1,5 +1,5 @@
 // Only sections that exist are listed. Add Analytics here when their pages ship, so the sidebar never links to something unbuilt.
-export type NavIcon = "overview" | "audits" | "prospects" | "leads" | "followups" | "templates" | "settings";
+export type NavIcon = "overview" | "audits" | "prospects" | "leads" | "followups" | "templates" | "schedules" | "analytics" | "settings";
 export type NavItem = { href: string; label: string; icon: NavIcon; exact?: boolean };
 
 export const NAV_ITEMS: NavItem[] = [
@@ -9,13 +9,15 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard/leads", label: "Leads", icon: "leads" },
   { href: "/dashboard/follow-ups", label: "Follow-ups", icon: "followups" },
   { href: "/dashboard/templates", label: "Templates", icon: "templates" },
+  { href: "/dashboard/schedules", label: "Schedules", icon: "schedules" },
+  { href: "/dashboard/analytics", label: "Analytics", icon: "analytics" },
   { href: "/dashboard/settings", label: "Settings", icon: "settings" },
 ];
 
 export const isActive = (item: NavItem, pathname: string) =>
   item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-const SEGMENT_LABELS: Record<string, string> = { leads: "Leads", audits: "Audits", prospects: "Prospects", "follow-ups": "Follow-ups", templates: "Templates", suppression: "Do-not-contact list", new: "New audit",
+const SEGMENT_LABELS: Record<string, string> = { leads: "Leads", audits: "Audits", prospects: "Prospects", "follow-ups": "Follow-ups", templates: "Templates", suppression: "Do-not-contact list", new: "New audit", pages: "Pages", competitors: "Competitors", compare: "Compare audits", schedules: "Schedules", analytics: "Analytics",
   settings: "Settings",
   account: "Account",
   agency: "Agency",

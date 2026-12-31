@@ -11,15 +11,17 @@
     "test": "vitest run",
     "reset-admin-password": "tsx --env-file=.env.local scripts/reset-admin-password.ts",
     "migrate-phase1": "tsx --env-file=.env.local scripts/migrate-phase1.ts",
+    "migrate-phase3": "tsx --env-file=.env.local scripts/migrate-phase3.ts",
     "migrate-lead-statuses": "tsx --env-file=.env.local scripts/migrate-lead-statuses.ts",
     "seed-admin": "tsx --env-file=.env.local scripts/seed-admin.ts",
     "dev-seed-xray-demo": "tsx --env-file=.env.local scripts/dev-seed-xray-demo.ts",
     "qa:report": "node scripts/report-qa.mjs",
     "qa:clinics": "node scripts/clinics.mjs",
     "qa:lighthouse": "node scripts/lighthouse.mjs",
+    "report:pdf": "node scripts/report-pdf.mjs",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "qa:dashboard": "E2E_BROWSERS=chromium playwright test -c tests/e2e/playwright.config.ts 20-dashboard 70-responsive",
-    "e2e:screenshots": "E2E_SCREENSHOTS=1 E2E_BROWSERS=chromium playwright test -c tests/e2e/playwright.config.ts 80-screenshots 99y-screenshots"
+    "e2e:screenshots": "E2E_SCREENSHOTS=1 E2E_BROWSERS=chromium playwright test -c tests/e2e/playwright.config.ts 80-screenshots 99y-screenshots 99zz-screenshots"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.8",

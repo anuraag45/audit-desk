@@ -35,7 +35,17 @@ Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSl
 - **Outreach from any completed audit**: template drafts always, Gemini drafts when a key is set, from verified findings only. Nothing is ever sent by the app: you copy, or open your own mail app after approving. Do-not-contact list, recent-contact warning and an opt-out footer are enforced on the server. See [docs/outreach.md](docs/outreach.md).
 - **Follow-ups**: Overdue, Today, Upcoming and Completed views, snooze, reschedule, cancel, a "Schedule next" step after completing, and a sidebar badge with the overdue plus due-today count.
 - **Templates** with variables and starters, **CSV** export and import (preview, mapping, formula protection) and **report view estimates** (per audit and site-wide on Overview, labelled as estimates).
-- Planned later (phase 3): scheduling, comparison, more checks. Specified in `.kiro/specs/`, **not built yet**.
+
+### Advanced auditing (phase 3)
+
+- **Extended checks** on top of the five original ones: SEO (h1, canonical, heading order, social tags, link text), accessibility, mobile, HTTPS and redirects, performance metrics from PageSpeed, business indicators and technology. Each result is pass, warning, fail, unknown or not applicable, with evidence and severity. The Audit Desk score shows its coverage and leaves unknown checks out. See [docs/audit-checks.md](docs/audit-checks.md).
+- **Mobile and desktop Lighthouse runs** from the audit page when a PageSpeed key is set. Without a key these results stay unknown.
+- **Multi-page audits**: a limited crawl that obeys robots.txt and shows each page, pages skipped by robots and duplicate titles, descriptions and h1.
+- **Comparison** of two audits of one site (resolved, new, unchanged, not measurable) with a score history chart and table, and an optional **public before and after page** that can be revoked.
+- **Competitors**: up to 3 per audit, compared on measured data only, with a print view.
+- **Report variants**: public full report, one-page summary (`?variant=summary`) and an internal report with private notes, all with A4 print styles ("Print or save as PDF").
+- **Scheduled re-audits**: weekly, monthly or every N days, run by one authenticated daily cron and a Run now button. See [docs/scheduling.md](docs/scheduling.md).
+- **Analytics**: audits, leads, conversion and deal values per currency (never combined).
 
 ### Client enquiries and follow-up
 
@@ -63,7 +73,9 @@ Open the [Woodland Dental Care report](https://audit-desk-ecru.vercel.app/r/KtSl
 
 ## Release verification
 
-**Phase 1 (this branch), December 30, 2026:** typecheck and lint clean, **584 Vitest tests in 45 files** (388 before phase 1), production build, a Playwright suite on Chromium (Firefox and WebKit configured but not runnable in the development sandbox), and Lighthouse 100 performance and 100 accessibility on mobile and desktop for fixture reports with and without branding. Details and raw numbers: [docs/testing.md](docs/testing.md), [docs/lighthouse.md](docs/lighthouse.md). Screenshots: [docs/screenshots/phase-1](docs/screenshots/phase-1).
+**Phase 3 close (`feature/phase-3-advanced-auditing`), December 30, 2026:** typecheck and lint clean, **1070 Vitest tests passed in 89 files** (1 skipped: live Gemini smoke test, no key), production build, Playwright on Chromium **132 passed, 6 skipped (opt-in screenshot specs), 0 failed**, Lighthouse 100 performance and 100 accessibility on mobile and desktop for the fixture public report and before and after page. Firefox and WebKit are configured but cannot launch in the development sandbox and are not verified. Real-site regression: [docs/real-site-runs.md](docs/real-site-runs.md) (no PageSpeed key, so speed results are unknown in that run). Screenshots: [docs/screenshots/phase-3](docs/screenshots/phase-3).
+
+**Phase 1, December 30, 2026:** typecheck and lint clean, **584 Vitest tests in 45 files** (388 before phase 1), production build, a Playwright suite on Chromium (see the later [Ubuntu results](docs/testing.md#ubuntu-browser-results) for Firefox and WebKit), and Lighthouse 100 performance and 100 accessibility on mobile and desktop for fixture reports with and without branding. Details and raw numbers: [docs/testing.md](docs/testing.md), [docs/lighthouse.md](docs/lighthouse.md). Screenshots: [docs/screenshots/phase-1](docs/screenshots/phase-1).
 
 **Earlier release:**
 
@@ -104,6 +116,8 @@ npm run typecheck && npm run lint && npm test && npm run build
 | `AUTH_SECRET` | yes | At least 32 random chars. Signs the HS256 session JWT. |
 | `ADMIN_EMAIL` | for seeding | Email of the admin account created by `npm run seed-admin`. |
 | `ADMIN_PASSWORD` | local only | Use 12 or more characters and at most 72 UTF-8 bytes. A blank value generates a password on first seed. Re-seeding uses the configured password. |
+| `CRON_SECRET` | optional | Bearer secret for the daily job `/api/cron/run-due` (see `docs/scheduling.md`). Without it the route answers 401 and you use Run now on the Schedules page. |
+| `PSI_DAILY_BUDGET` | optional | Daily PageSpeed calls scheduled runs may use before the 80 percent guard stops them. Default 100. |
 | `PAGESPEED_API_KEY` | optional | Without it PageSpeed Insights is rate-limited and often answers 429 (speed then shows "Could not verify"). |
 | `GEMINI_API_KEY` | optional | Without it the outreach draft endpoint answers "not configured". |
 | `GEMINI_MODEL` | optional | Gemini model for outreach drafts. Default `gemini-3.5-flash-lite`. See `docs/outreach.md`. |
@@ -118,11 +132,14 @@ Env is validated by Zod in `src/lib/env.ts`, lazily, so `next build` works witho
 | `npm run typecheck`, `lint`, `test` | Static checks and Vitest (no browser). |
 | `npm run test:e2e` | Playwright suite (needs `npm run build` first). Starts its own in-memory MongoDB with FIXTURE data. `E2E_BROWSERS=chromium` limits browsers. |
 | `npm run qa:dashboard` | Dashboard numbers and responsive checks, Chromium. |
-| `npm run qa:report`, `qa:lighthouse`, `qa:clinics` | Public report checks, Lighthouse, real-site runs (see Verification below). |
+| `npm run qa:report`, `qa:lighthouse`, `qa:clinics` | Public report checks, Lighthouse, real-site runs with speed tests against a deployment (`qa:clinics` needs a PageSpeed key; see Verification below). |
 | `npm run seed-admin`, `reset-admin-password -- --confirm` | Create the admin, owner-only recovery. |
 | `npm run migrate-phase1 [-- --apply]` | Backfill new audit fields (dry run by default). |
+| `npm run migrate-phase3 [-- --apply]` | Phase 3 migration: creates the indexes for schedules, competitors, crawl pages and before and after links. Never edits a document (dry run by default, idempotent). |
 | `npm run migrate-lead-statuses [-- --apply]` | Phase 2 migration: lead `source`, first `statusHistory` entry, "Enquiry received" note for old enquiry leads (dry run by default, idempotent). |
-| `npm run e2e:screenshots` | Refresh `docs/screenshots/phase-1` and `phase-2` (FIXTURE data, Chromium). |
+| `npm run e2e:screenshots` | Refresh `docs/screenshots/phase-1`, `phase-2` and `phase-3` (FIXTURE data, Chromium). |
+| `npm run report:pdf -- URL [file.pdf]` | Save a public report as an A4 PDF on your machine with Chromium. |
+| `node scripts/regression-run.mjs URL` | Real-site regression (3 clinics) through a local fixture server; see `docs/real-site-runs.md`. |
 | `npm run dev-seed-xray-demo` | Local visual demo audit (local database only). |
 
 ## Architecture
@@ -297,10 +314,12 @@ npm run qa:lighthouse -- https://YOUR-APP/r/SLUG
 
 ## Deploy to Vercel with Atlas
 
+Release order, migrations, backups and rollback per phase are in [docs/deployment.md](docs/deployment.md).
+
 1. Create a dedicated [Atlas](https://cloud.mongodb.com/) project and Free cluster. Under Database Access add a unique password user with readWrite only on `audit-desk`. In Network Access → IP Access List, add the deployment egress IPs if known. The requested `0.0.0.0/0` permits connection attempts from every IPv4 address to the project. Use it only if required and keep credentials private.
 2. Under Connect → Drivers choose Node.js. Set `MONGODB_URI` in ignored `.env.local` with the encoded credentials and database path `/audit-desk` before the query string. Generate a fresh secret with `openssl rand -base64 32`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` locally. Clear conflicting shell variables, run `npm run seed-admin` against Atlas and keep the login in a password manager.
 3. Enable [PageSpeed Insights API](https://console.cloud.google.com/apis/library/pagespeedonline.googleapis.com) in a free Google Cloud project. Create a key in Credentials and restrict it to this API. Use a separate free-tier [Gemini key](https://aistudio.google.com/apikey). Keep both in `.env.local`.
-4. In [Vercel New Project](https://vercel.com/new) select a Hobby workspace, import `anuraag45/audit-desk`, select Next.js and keep the root directory. Set Production variables `MONGODB_URI`, `AUTH_SECRET`, `PAGESPEED_API_KEY` and `GEMINI_API_KEY`. Admin credentials are local to seeding. Keep production secrets out of untrusted previews.
+4. In [Vercel New Project](https://vercel.com/new) select a Hobby workspace, import `anuraag45/audit-desk`, select Next.js and keep the root directory. Set Production variables `MONGODB_URI`, `AUTH_SECRET`, `PAGESPEED_API_KEY`, `GEMINI_API_KEY` and, for the daily scheduled re-audits, `CRON_SECRET` (`openssl rand -base64 32`). Admin credentials are local to seeding. Keep production secrets out of untrusted previews.
 5. Deploy the reviewed revision and verify its commit. Redeploy after any variable changes. Sign in at `/login`, create an audit, watch speed finish, open the public report in a signed-out window and submit a controlled enquiry. Verify the lead status filter and review the editable Gemini draft without sending. Run the QA commands above against that deployment.
 
 ## Known limitations
@@ -325,7 +344,18 @@ The detector accepts contact paths. The phrase “booking link” does not estab
 
 ## Docs
 
-- Phase 1: [architecture](docs/architecture.md), [database](docs/database.md), [api](docs/api.md), [user guide](docs/user-guide.md), [admin settings](docs/admin-settings.md), [security](docs/security.md), [deployment](docs/deployment.md), [testing](docs/testing.md), [lighthouse](docs/lighthouse.md), [known limitations](docs/known-limitations.md), [free-tier limits](docs/free-tier-limits.md), [migration guide](docs/migration-guide.md), [progress](docs/implementation-progress.md), [roadmap](docs/implementation-roadmap.md).
+- Product and operations: [user guide](docs/user-guide.md), [admin settings](docs/admin-settings.md), [audit checks](docs/audit-checks.md), [outreach](docs/outreach.md), [prospect management](docs/prospect-management.md), [lead management](docs/lead-management.md), [scheduling](docs/scheduling.md).
+- Engineering: [architecture](docs/architecture.md), [database](docs/database.md), [api](docs/api.md), [security](docs/security.md), [deployment](docs/deployment.md), [migration guide](docs/migration-guide.md), [testing](docs/testing.md), [lighthouse](docs/lighthouse.md), [real-site runs](docs/real-site-runs.md), [known limitations](docs/known-limitations.md), [free-tier limits](docs/free-tier-limits.md).
+- Tracking: [roadmap](docs/implementation-roadmap.md), [progress](docs/implementation-progress.md). Specs in `.kiro/specs/phase-{1,2,3}-*`.
 - `docs/real-site-runs.md`: raw real-site audit output and curl cross-check.
 - `docs/lighthouse.md`: Lighthouse scores and screenshot notes. Screenshots in `docs/screenshots/`.
 - `docs/design/critique.md` (the two mockups), `docs/design/final-critique.md` (review of the built report, with before/after), `docs/design/outside-code.md` (outside code candidates and the decision).
+
+## Manual release checks for the stacked changes
+
+- [ ] **NVDA or VoiceOver — not done.** Check divider values, expand each journey stop and confirm the fix-plan count is announced.
+- [ ] **Safari — not done.** Open the report, expand stops and check the fix plan at 200% zoom.
+- [ ] **Phone — not done.** Drag both ways, rotate, scroll alongside the divider and tap a pin.
+- [ ] **Browser print dialog — not done.** Preview A4, save a PDF and check page breaks, findings and the hidden enquiry form.
+
+The earlier manual results above apply to earlier builds. See the [per-site verification lists](docs/real-site-runs.md#keyed-regression-and-manual-verification-lists).

@@ -16,6 +16,12 @@ import SpeedRefresh from "./speed-refresh";
 import { BrandFooter, BrandHeader } from "@/components/report/branding";
 import { readAgency } from "@/lib/settings-store";
 import { trackReportView } from "@/lib/analytics/track";
+import { getAgencyTimeZone } from "@/lib/agency";
+import { buildReportModel } from "@/lib/report/view-model";
+import { loadBeforeAfter, loadReportPages } from "@/lib/services/report-data";
+import { ReportExtras, ReportCover, ExecutiveSummary, KeyFindings, NextSteps, Contacts } from "@/components/report/sections";
+import PrintButton from "@/components/competitors/print-button";
+import Link from "next/link";
 
 // Public, unguessable link: keep it out of search results (the X-Robots-Tag header is set in next.config.ts).
 export const metadata: Metadata = {
@@ -27,16 +33,18 @@ type Check = CheckLike;
 type Crawler = { token: string; vendor: string; access: string };
 type AiInfo = { search: Crawler[]; training: Crawler[]; note: string } | null;
 
-export default function ReportPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function ReportPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
-      <Report params={params} />
+      <Report params={params} searchParams={searchParams} />
     </main>
   );
 }
 
-async function Report({ params }: { params: Promise<{ slug: string }> }) {
+async function Report({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const slug = slugSchema.safeParse((await params).slug);
+  // Only "summary" is a public variant. Anything else (including "internal") is the normal report.
+  const variant = (await searchParams)?.variant === "summary" ? "summary" : "public";
   if (!slug.success) notFound(); // wrong shape: do not even query the database
   await connectDb();
   // Lookup by the unique slug index. The base64 screenshots are megabytes, so they are dropped inside
@@ -68,19 +76,49 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
   );
   const viewOf = (id: string) => views.find((v) => v.id === id)!;
   const listItem = (checkId: string): ListItem => ({ title: viewOf(checkId).title, state: viewOf(checkId).state, stopId: stopOfCheck(checkId) });
+  const tz = await getAgencyTimeZone().catch(() => "UTC");
+  const model = buildReportModel(
+    { audit, agency: brand, pages: variant === "public" ? await loadReportPages(String(audit._id)).catch(() => []) : [], beforeAfter: variant === "public" ? await loadBeforeAfter(String(audit._id)).catch(() => null) : null },
+    variant,
+  );
   const isDemo = audit.businessName.startsWith("DEV DEMO");
   const findings = stops.flatMap((s) => s.checks.filter((c) => c.state !== "pass").map((c) => ({ ...c, stop: s.label })));
 
+  if (variant === "summary") {
+    return (
+      <article className="summary-page" data-variant="summary">
+        {brand && <BrandHeader settings={brand} />}
+        <header className="max-w-3xl">
+          <p className="text-sm font-semibold text-ink-soft">Website audit summary</p>
+          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{audit.businessName}</h1>
+          <p className="mt-1 break-all text-ink-soft">{audit.finalUrl || audit.url}</p>
+        </header>
+        <ExecutiveSummary m={model} />
+        <KeyFindings m={model} compact />
+        <NextSteps m={model} />
+        <Contacts m={model} />
+        <p className="no-print mt-8 flex flex-wrap items-center gap-4">
+          <PrintButton />
+          <Link href={`/r/${slug.data}`} className="font-semibold underline underline-offset-4">
+            Full report
+          </Link>
+        </p>
+        <p className="mt-6 max-w-prose text-sm text-ink-soft">{JS_CAVEAT}</p>
+      </article>
+    );
+  }
+
   return (
-    <article>
+    <article data-variant="public">
       <noscript>
         <style>{`
           article [role="region"], article .print-fixes { display: block }
-          article form, article .xray-instructions, article [aria-expanded] .no-print, article .xray-handle { display: none }
+          article form, article .print-button, article .xray-instructions, article [aria-expanded] .no-print, article .xray-handle { display: none }
         `}</style>
         <p className="no-print">All steps are expanded. Enable JavaScript to interact with the report or send an enquiry.</p>
       </noscript>
       {phase === "pending" && <SpeedRefresh />}
+      <ReportCover m={model} tz={tz} />
       {brand && <BrandHeader settings={brand} />}
       <header className="max-w-3xl">
         <p className="text-sm font-semibold text-ink-soft">
@@ -94,6 +132,12 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
             <p className="mt-4 max-w-prose text-lg font-medium">{summary.subtext}</p>
           </>
         )}
+        <p className="no-print print-button mt-4 flex flex-wrap items-center gap-4">
+          <PrintButton />
+          <Link href={`/r/${slug.data}?variant=summary`} className="font-semibold underline underline-offset-4">
+            One-page summary
+          </Link>
+        </p>
         <p className="mt-4 max-w-prose text-sm text-ink-soft">
           This is an automated check of what our crawler could read on your public website. It does not predict search
           rankings or whether AI tools will recommend you.
@@ -164,6 +208,8 @@ async function Report({ params }: { params: Promise<{ slug: string }> }) {
       </section>
 
       <p className="mt-6 max-w-prose text-sm text-ink-soft">{JS_CAVEAT}</p>
+
+      {checks.length > 0 && <ReportExtras m={model} tz={tz} />}
 
       <FixPlan slug={slug.data} options={options} />
       {brand && <BrandFooter settings={brand} />}

@@ -39,7 +39,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const exists = await Audit.exists({ _id: id.data });
   if (!exists) return bad({ error: "Not found" }, 404);
   if (Object.keys(fields).length > 0) await Audit.updateOne({ _id: id.data }, { $set: fields });
-  if (archived !== undefined) await setArchived([id.data], archived, alsoRevoke);
+  try {
+    if (archived !== undefined) await setArchived([id.data], archived, alsoRevoke);
+  } catch {
+    return NextResponse.json({ error: "The archive update did not finish. Check the audit and its public links, then retry." }, { status: 503 });
+  }
 
   const audit = await Audit.findById(id.data).select("-psi").lean();
   return NextResponse.json({ audit });

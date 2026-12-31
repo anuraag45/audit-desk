@@ -1,4 +1,6 @@
-# API (phase 1)
+# API
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 All routes are Next.js route handlers under `src/app/api`. Private routes need the `session` cookie (401 otherwise). State-changing private routes also need a same-origin request (403 otherwise). Errors are JSON `{ "error": "..." }` with no stack traces or secrets. These are internal routes for the dashboard, not a public API.
 
@@ -89,3 +91,35 @@ Report views have no API: they are recorded by the public report page and read b
 Private phase 2 routes (all need a session; changes also need a same-origin request): `/api/prospects` (and `/[id]`, `/from-audit`, `/[id]/convert`, `/[id]/opt-out`, `/[id]/erase`, `/[id]/data-export`), `/api/leads` (and `/[id]`, `/merge`, `/summary`, `/[id]/opt-out`, `/[id]/erase`, `/[id]/data-export`, `/[id]/draft`), `/api/follow-ups` (and `/[id]` with `action` complete, snooze, reschedule or cancel), `/api/communications`, `/api/templates` (and `/[id]`, `/[id]/duplicate`, `/[id]/preview`, `/starters`), `/api/suppression`, `/api/outreach/generate`, `/api/outreach/drafts` (and `/[id]`, `/[id]/approve`, `/[id]/contacted`), `/api/settings/outreach`, `/api/export/[type]`, `/api/import/{template,preview,commit}`. Public: `/r/[slug]`, `/r/[slug]/screenshot`, `/api/r/[slug]/enquiry`, `/api/branding/logo`, login and logout.
 
 Completing a follow-up (`PATCH /api/follow-ups/[id]` with `{"action":"complete"}`) returns the new state. The "Schedule next" step in the UI is an ordinary `POST /api/follow-ups` with the same linked record; there is no separate endpoint.
+
+## Phase 3 part B routes
+
+All need a session. Mutating routes also need a same-origin request. Bodies are parsed with Zod.
+
+| Route | Purpose |
+|---|---|
+| `POST /api/audits/[id]/extended` | (part A) runs the extended checks on the audit's home page (at most 2 requests) and stores them in `extended[]` with the Audit Desk score. Returns `{extended, score, requests, legacy}`. 30 per hour per user |
+| `POST /api/audits/[id]/lighthouse` `{strategy}` | extra PageSpeed run (performance, accessibility, best-practices). Mobile fills `psiMetrics`, desktop `psiMetricsDesktop`. 502 with the reason when PSI fails, nothing stored. Shares the speed limit (30 per hour) |
+| `GET /api/audits/[id]/pages` | run state, pages, site results, duplicate groups |
+| `POST /api/audits/[id]/pages` `{mode, urls?, maxPages?, reset?}` | creates the run (no network access). 409 when a run exists and `reset` is not true. Answers `rejected` addresses |
+| `POST /api/audits/[id]/pages/run` | reads pages for up to 35 s. `{done, processed, remaining}`. 409 `locked` while another request holds the run. 60 per hour |
+| `GET /api/audits/[id]/compare?with=` | comparison JSON and history. 409 `incompatible` with `reasons` |
+| `POST /api/comparisons` `{a, b}` | creates (201) or returns (200) the before/after link for the pair |
+| `GET\|PATCH\|POST /api/comparisons/[id]/share` | same contract as the audit share route: enable, expiry, regenerate, revoke |
+| `GET\|POST /api/audits/[id]/competitors` | table and findings; add a competitor (409 over 3, for the audited site itself, or a duplicate) |
+| `DELETE /api/audits/[id]/competitors/[cid]` | removes a competitor from the table (archives its audit) |
+
+Public, no session: `/r/compare/[slug]` and `/r/compare/[slug]/screenshot?side=before|after` (404 when off, revoked, expired or unknown; 30 requests per minute per address).
+
+## Phase 3 part C routes
+
+| Route | Notes |
+|---|---|
+| `GET /api/cron/run-due` | Bearer `CRON_SECRET` only (constant-time compare, 401 when unset). Returns counts: `due, processed, succeeded, duplicates, retrying, failed, skippedByBudget, remainingDue`. |
+| `GET /api/schedules`, `POST /api/schedules` | Private. POST `{ auditId, frequency: weekly\|monthly\|custom, everyDays? (7 to 90, custom only), timeZone? }`. 409 when the audit already has a live schedule, is a competitor, archived or unfinished. |
+| `PATCH /api/schedules/[id]` | `{ action: pause\|resume\|cancel }` or `{ edit: { frequency, everyDays?, timeZone? } }`. 409 for a move the state machine refuses. |
+| `POST /api/schedules/[id]/run` | Manual run, same service as the cron. 409 when paused, cancelled or already running; 502 when the run failed (retry or final). |
+| `GET /api/audits/[id]/screenshot` | Private screenshot for the internal report. |
+| Public report `GET /r/[slug]?variant=summary` | One-page summary. Any other `variant` value, including `internal`, gives the normal public report. |
+| Internal report page `/print/audits/[id]/report` | Session checked in the page itself. Includes private notes and recorded values. |
+| `POST /api/audits/[id]/competitors` | The cap of 3 is now enforced by a unique index on `{competitorOf, competitorSlot}`, so simultaneous requests cannot exceed it (409 for the extra ones). |

@@ -1,0 +1,684 @@
+{
+  "host": "battendental.com",
+  "url": "https://battendental.com/",
+  "ranAt": "2026-12-30T12:37:10.616Z",
+  "requests": 2,
+  "fetchedOk": true,
+  "score": {
+    "version": "1",
+    "value": 86,
+    "coverage": 0.63,
+    "measured": 25,
+    "unknown": 15,
+    "notApplicable": 0
+  },
+  "legacy": [
+    {
+      "id": "meta",
+      "name": "Title and description",
+      "category": "seo",
+      "status": "pass",
+      "evidence": "Title is 37 characters and meta description is 143 characters, both within the suggested ranges.",
+      "explanation": "Whether the page title and meta description exist and have a useful length.",
+      "recommendation": "Keep titles and descriptions specific to each page.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T07:33:21.181Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "crawl",
+      "name": "Crawlability",
+      "category": "seo",
+      "status": "pass",
+      "evidence": "robots.txt found and does not block the whole site; sitemap found; no noindex found on the home page.",
+      "explanation": "Whether robots.txt, the sitemap and indexing directives let search engines read the site.",
+      "recommendation": "Nothing to fix here.",
+      "service": "SEO",
+      "source": "robots",
+      "measuredAt": "2026-12-30T07:33:21.181Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "schema",
+      "name": "Structured data",
+      "category": "seo",
+      "status": "pass",
+      "evidence": "Found schema.org type(s): Dentist.",
+      "explanation": "Whether the page declares the practice as a LocalBusiness in structured data.",
+      "recommendation": "Keep it up to date when address, phone or hours change.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T07:33:21.181Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "speed",
+      "name": "Mobile speed",
+      "category": "performance",
+      "status": "fail",
+      "severity": "high",
+      "severityReason": "Mobile performance is below the good thresholds, which affects visitors on phones.",
+      "evidence": "mobile performance score 65/100 (needs improvement); Largest Contentful Paint 2.1 s (good). This is a single simulated mobile test (lab data) and can vary between runs.",
+      "explanation": "Mobile performance score and Largest Contentful Paint from PageSpeed Insights.",
+      "recommendation": "Reduce image sizes, defer unused scripts and improve the largest above-the-fold element so the main content shows within 2.5 seconds.",
+      "service": "Web development",
+      "source": "psi-mobile",
+      "measuredAt": "2026-12-30T07:33:21.181Z",
+      "limitations": [
+        "Lab data from one simulated mobile run. It varies between runs and is not field data."
+      ]
+    },
+    {
+      "id": "contact",
+      "name": "Contact and booking options",
+      "category": "business",
+      "status": "pass",
+      "evidence": "Found by our crawler: contact form (1); booking link (link \"request an appointment\", link \"request appointment\").",
+      "explanation": "Whether a visitor can send an enquiry, book online or chat from the home page.",
+      "recommendation": "Check that messages and bookings are answered quickly, including out of hours.",
+      "service": "AI chatbot or voice agent",
+      "source": "html",
+      "measuredAt": "2026-12-30T07:33:21.181Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    }
+  ],
+  "extended": [
+    {
+      "id": "seo.canonical",
+      "name": "Canonical link",
+      "category": "seo",
+      "status": "pass",
+      "evidence": "One canonical link on the same site (/).",
+      "explanation": "A canonical link tells search engines which address of a page to list when several addresses show the same content.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [],
+      "thresholdSource": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls"
+    },
+    {
+      "id": "seo.h1",
+      "name": "Main heading (h1)",
+      "category": "seo",
+      "status": "pass",
+      "evidence": "One h1: \"Comprehensive Dental Care In Deland FL\".",
+      "explanation": "The h1 is the main heading of the page. One clear h1 states the topic.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": []
+    },
+    {
+      "id": "seo.heading_order",
+      "name": "Heading order",
+      "category": "seo",
+      "status": "warning",
+      "severity": "low",
+      "severityReason": "Skipped heading levels make the outline harder to follow for screen reader users.",
+      "evidence": "2 places where a heading jumps down more than one level, in 28 headings.",
+      "explanation": "Headings should go down one level at a time (h2 then h3), so the page outline makes sense.",
+      "recommendation": "Change heading levels so each one is at most one level below the previous.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [],
+      "thresholdSource": "https://dequeuniversity.com/rules/axe/4.11/heading-order"
+    },
+    {
+      "id": "seo.social_tags",
+      "name": "Open Graph and Twitter tags",
+      "category": "seo",
+      "status": "warning",
+      "severity": "low",
+      "severityReason": "Missing Open Graph tags only change how a shared link looks.",
+      "evidence": "Missing Open Graph tags: og:image. Twitter card tag: yes.",
+      "explanation": "Open Graph tags control the title, image and address shown when the page is shared on social networks and messengers.",
+      "recommendation": "Add the missing tags (an SEO plugin usually does this) so shared links show a title and image.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ],
+      "thresholdSource": "https://ogp.me/"
+    },
+    {
+      "id": "seo.internal_links",
+      "name": "Internal link text",
+      "category": "seo",
+      "status": "warning",
+      "severity": "low",
+      "severityReason": "Generic link text carries little meaning for search engines and screen reader users.",
+      "evidence": "3 of 36 internal links have empty or generic text, for example (empty).",
+      "explanation": "Links to other pages on the site should say where they lead. Empty or generic text such as \"click here\" does not.",
+      "recommendation": "Rewrite link text to say where the link goes, for example \"Dental implants\" instead of \"Read more\".",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [],
+      "thresholdSource": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable"
+    },
+    {
+      "id": "a11y.lang",
+      "name": "Page language",
+      "category": "accessibility",
+      "status": "pass",
+      "evidence": "lang=\"en-US\".",
+      "explanation": "The lang attribute on the html element lets screen readers pick the right pronunciation.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Automated checks find only a minority of accessibility problems. This is not a conformance statement."
+      ],
+      "thresholdSource": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+    },
+    {
+      "id": "a11y.img_alt",
+      "name": "Image alt text",
+      "category": "accessibility",
+      "status": "pass",
+      "evidence": "20 images, all with an alt attribute (19 empty for decoration).",
+      "explanation": "Every informative image needs a text alternative. Decorative images use an empty alt. One result shared with SEO, counted once.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Automated checks find only a minority of accessibility problems. This is not a conformance statement.",
+        "We cannot judge whether the alt text is accurate."
+      ],
+      "thresholdSource": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+    },
+    {
+      "id": "a11y.form_labels",
+      "name": "Form field labels",
+      "category": "accessibility",
+      "status": "pass",
+      "evidence": "5 form fields, all with a label.",
+      "explanation": "Each form field needs a label that assistive technology can read. A placeholder alone does not count.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Automated checks find only a minority of accessibility problems. This is not a conformance statement."
+      ],
+      "thresholdSource": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+    },
+    {
+      "id": "a11y.lighthouse",
+      "name": "Lighthouse accessibility score (lab)",
+      "category": "accessibility",
+      "status": "unknown",
+      "evidence": "No Lighthouse accessibility score is stored. The speed test requests the performance category only.",
+      "explanation": "Lighthouse's own accessibility score from the stored mobile PageSpeed run. Shown separately from the Audit Desk score.",
+      "recommendation": "Run Lighthouse accessibility by hand (Chrome DevTools) if needed.",
+      "service": "Web development",
+      "source": "psi-mobile",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Lab result from one Lighthouse run through PageSpeed Insights, not a field measurement.",
+        "No PageSpeed result is stored for this audit.",
+        "Automated checks find only a minority of accessibility problems. This is not a conformance statement."
+      ]
+    },
+    {
+      "id": "a11y.contrast",
+      "name": "Colour contrast (Lighthouse audit)",
+      "category": "accessibility",
+      "status": "unknown",
+      "evidence": "The color-contrast audit is not in the stored PageSpeed result.",
+      "explanation": "Whether Lighthouse found text with too little contrast. We do not measure contrast ourselves.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "psi-mobile",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Lab result from one Lighthouse run through PageSpeed Insights, not a field measurement.",
+        "No PageSpeed result is stored for this audit.",
+        "Automated checks find only a minority of accessibility problems. This is not a conformance statement."
+      ]
+    },
+    {
+      "id": "mobile.viewport",
+      "name": "Viewport tag",
+      "category": "mobile",
+      "status": "pass",
+      "evidence": "Viewport \"width=device-width, initial-scale=1\" allows zoom.",
+      "explanation": "The viewport meta tag makes the page fit a phone screen and must not stop visitors from zooming.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [],
+      "thresholdSource": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html"
+    },
+    {
+      "id": "mobile.responsive_images",
+      "name": "Responsive images",
+      "category": "mobile",
+      "status": "pass",
+      "evidence": "18 of 19 bitmap images have srcset or sit in a picture element.",
+      "explanation": "Images with srcset let phones download a smaller file. Informational only.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Informational heuristic, not a standard."
+      ],
+      "thresholdSource": "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images"
+    },
+    {
+      "id": "mobile.tap_targets",
+      "name": "Tap target size (Lighthouse audit)",
+      "category": "mobile",
+      "status": "unknown",
+      "evidence": "No tap target audit is in the stored PageSpeed result.",
+      "explanation": "Whether Lighthouse found buttons or links that are too small or too close together on a phone. We do not measure this ourselves.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "psi-mobile",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Lab result from one Lighthouse run through PageSpeed Insights.",
+        "No PageSpeed result is stored for this audit."
+      ]
+    },
+    {
+      "id": "config.https",
+      "name": "Served over HTTPS",
+      "category": "configuration",
+      "status": "pass",
+      "evidence": "The page was reached at https://battendental.com over HTTPS.",
+      "explanation": "Visitors should reach the site over an encrypted connection.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "http",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [],
+      "thresholdSource": "https://web.dev/articles/why-https-matters"
+    },
+    {
+      "id": "config.http_redirect",
+      "name": "HTTP redirects to HTTPS",
+      "category": "configuration",
+      "status": "pass",
+      "evidence": "http:// leads to https://battendental.com/ (HTTP 200).",
+      "explanation": "Typing the http:// address should lead to the https:// page.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "http",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [],
+      "thresholdSource": "https://web.dev/articles/why-https-matters"
+    },
+    {
+      "id": "config.tls",
+      "name": "Certificate accepted by normal TLS",
+      "category": "configuration",
+      "status": "pass",
+      "evidence": "An https request completed with certificate verification on, so the chain was accepted. Expiry date: unknown.",
+      "explanation": "Whether a browser-grade TLS handshake succeeds. We use the same certificate verification as any HTTPS client.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "tls",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "The fetcher does not expose the certificate, so we cannot read the expiry date or issuer."
+      ],
+      "thresholdSource": "https://web.dev/articles/why-https-matters"
+    },
+    {
+      "id": "config.tls_expiry",
+      "name": "Certificate expiry date",
+      "category": "configuration",
+      "status": "unknown",
+      "evidence": "Not measurable: the protected fetcher does not expose the peer certificate.",
+      "explanation": "When the certificate expires.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "tls",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Check the expiry in a browser (padlock, certificate details) or ask the host."
+      ]
+    },
+    {
+      "id": "config.mixed_content",
+      "name": "Mixed content",
+      "category": "configuration",
+      "status": "pass",
+      "evidence": "No http:// images, scripts, stylesheets or frames in the served HTML.",
+      "explanation": "An https page should not load scripts, styles, frames or images over http.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Only resources written in the served HTML are seen. Resources added by JavaScript or CSS are not.",
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ],
+      "thresholdSource": "https://developer.mozilla.org/en-US/docs/Web/Security/Mixed_content"
+    },
+    {
+      "id": "perf.cls",
+      "name": "Layout shift (lab CLS)",
+      "category": "performance",
+      "status": "unknown",
+      "evidence": "No PageSpeed metrics are stored for this audit. Run the speed test again to record them.",
+      "explanation": "How much content jumps while the page loads, measured in the lab.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "psi-mobile",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Lab data: one simulated Lighthouse run on emulated mobile hardware. It varies between runs and is not what real visitors experienced."
+      ]
+    },
+    {
+      "id": "perf.fcp",
+      "name": "First Contentful Paint (lab)",
+      "category": "performance",
+      "status": "unknown",
+      "evidence": "No PageSpeed metrics are stored for this audit. Run the speed test again to record them.",
+      "explanation": "When the first text or image appears, measured in the lab.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "psi-mobile",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Lab data: one simulated Lighthouse run on emulated mobile hardware. It varies between runs and is not what real visitors experienced."
+      ]
+    },
+    {
+      "id": "perf.tbt",
+      "name": "Total Blocking Time (lab)",
+      "category": "performance",
+      "status": "unknown",
+      "evidence": "No PageSpeed metrics are stored for this audit. Run the speed test again to record them.",
+      "explanation": "How long the page is too busy to respond to taps, measured in the lab. Stands in for responsiveness in the lab only.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "psi-mobile",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Lab data: one simulated Lighthouse run on emulated mobile hardware. It varies between runs and is not what real visitors experienced."
+      ]
+    },
+    {
+      "id": "perf.speed_index",
+      "name": "Speed Index (lab)",
+      "category": "performance",
+      "status": "unknown",
+      "evidence": "No PageSpeed metrics are stored for this audit. Run the speed test again to record them.",
+      "explanation": "How quickly the visible page fills in, measured in the lab.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "psi-mobile",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Lab data: one simulated Lighthouse run on emulated mobile hardware. It varies between runs and is not what real visitors experienced."
+      ]
+    },
+    {
+      "id": "perf.field",
+      "name": "Real-user Core Web Vitals (field)",
+      "category": "performance",
+      "status": "unknown",
+      "evidence": "No PageSpeed metrics are stored for this audit. Run the speed test again to record them.",
+      "explanation": "What real Chrome visitors experienced over 28 days (75th percentile), from the Chrome UX Report through PageSpeed Insights. Separate from lab numbers.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "crux",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Field data: real Chrome users, 75th percentile, rolling 28 days. Only exists when the page or site has enough traffic."
+      ]
+    },
+    {
+      "id": "business.contact_page",
+      "name": "Contact page link",
+      "category": "business",
+      "status": "pass",
+      "evidence": "Contact page link found: /contact-us/, /contact-us.",
+      "explanation": "A visible link to a contact or appointment page.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "AI chatbot or voice agent",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.phone",
+      "name": "Phone number link",
+      "category": "business",
+      "status": "pass",
+      "evidence": "Tap-to-call phone link found: 5 tel: links.",
+      "explanation": "A tel: link lets mobile visitors call with one tap.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.email",
+      "name": "Email link",
+      "category": "business",
+      "status": "unknown",
+      "evidence": "Email link not found in the HTML the server sent. It may still exist if scripts add it.",
+      "explanation": "A mailto: link for visitors who prefer email.",
+      "recommendation": "Add an email link, or rely on the contact form.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.whatsapp",
+      "name": "WhatsApp link",
+      "category": "business",
+      "status": "unknown",
+      "evidence": "WhatsApp link not found in the HTML the server sent. It may still exist if scripts add it.",
+      "explanation": "A WhatsApp click-to-chat link.",
+      "recommendation": "Only add WhatsApp if the practice will answer messages there.",
+      "service": "AI chatbot or voice agent",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.social",
+      "name": "Social profile links",
+      "category": "business",
+      "status": "pass",
+      "evidence": "Social profile links found: facebook.",
+      "explanation": "Links to the practice's social profiles.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.reviews",
+      "name": "Reviews indicator",
+      "category": "business",
+      "status": "unknown",
+      "evidence": "Reviews indicator not found in the HTML the server sent. It may still exist if scripts add it.",
+      "explanation": "Review ratings in structured data or links to review sites.",
+      "recommendation": "Link to the Google reviews page and consider review markup only for genuine, visible reviews.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Presence of markup says nothing about the quality or truth of reviews.",
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.hours",
+      "name": "Opening hours in structured data",
+      "category": "business",
+      "status": "pass",
+      "evidence": "Opening hours in JSON-LD found: openingHours in JSON-LD.",
+      "explanation": "Opening hours declared as schema.org data. Hours written only as visible text are not counted.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.location",
+      "name": "Location indicator",
+      "category": "business",
+      "status": "pass",
+      "evidence": "Location indicator found: address in JSON-LD, map embed (google.com/maps).",
+      "explanation": "A postal address in structured data or an embedded map.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "SEO",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.policy_links",
+      "name": "Privacy and terms links",
+      "category": "business",
+      "status": "pass",
+      "evidence": "Policy link found: privacy.",
+      "explanation": "Links to a privacy policy and terms page. Their content is not read.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "A link does not show the policy is adequate or that the practice complies with any law.",
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.live_chat",
+      "name": "Live chat widget indicator",
+      "category": "business",
+      "status": "unknown",
+      "evidence": "Live chat widget script not found in the HTML the server sent. It may still exist if scripts add it.",
+      "explanation": "A script from a known live chat vendor. The legacy contact check already covers whether any chat widget exists; this only names the vendor.",
+      "recommendation": "Check who answers the chat and when.",
+      "service": "AI chatbot or voice agent",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.ai_chatbot",
+      "name": "AI chatbot indicator",
+      "category": "business",
+      "status": "unknown",
+      "evidence": "AI chatbot script not found in the HTML the server sent. It may still exist if scripts add it.",
+      "explanation": "A script from a known AI chatbot vendor. Absence is not proof there is no chatbot.",
+      "recommendation": "Consider an assistant that answers common questions and hands bookings to the front desk.",
+      "service": "AI chatbot or voice agent",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "business.consent_banner",
+      "name": "Cookie or consent banner indicator",
+      "category": "business",
+      "status": "unknown",
+      "evidence": "Consent tool script not found in the HTML the server sent. It may still exist if scripts add it.",
+      "explanation": "A script from a known consent tool. Informational only.",
+      "recommendation": "Ask a lawyer whether the practice needs consent handling.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "A banner does not prove compliance with any privacy law. Absence does not prove non-compliance.",
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed."
+      ]
+    },
+    {
+      "id": "tech.cms",
+      "name": "Website platform indicator",
+      "category": "technology",
+      "status": "pass",
+      "evidence": "Platform indicator found: WordPress.",
+      "explanation": "Which website platform the page footprint points to.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.",
+        "Indicators only. Not finding one does not mean the tool is absent, and finding one does not show it works."
+      ]
+    },
+    {
+      "id": "tech.analytics",
+      "name": "Analytics indicator",
+      "category": "technology",
+      "status": "pass",
+      "evidence": "Analytics indicator found: Google Analytics tag, Google Tag Manager.",
+      "explanation": "Whether a known analytics tool script is present.",
+      "recommendation": "No change needed. Check again after site changes.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.",
+        "Indicators only. Not finding one does not mean the tool is absent, and finding one does not show it works."
+      ]
+    },
+    {
+      "id": "tech.pixels",
+      "name": "Advertising pixel indicator",
+      "category": "technology",
+      "status": "unknown",
+      "evidence": "No advertising pixel indicator in the HTML the server sent.",
+      "explanation": "Whether a known advertising pixel script is present. Consent and purpose are not assessed.",
+      "recommendation": "Check the rendered page by hand.",
+      "service": "Web development",
+      "source": "html",
+      "measuredAt": "2026-12-30T12:37:10.447Z",
+      "limitations": [
+        "Our crawler reads the HTML the server sends and does not run JavaScript, so content added by scripts may be missed.",
+        "Indicators only. Not finding one does not mean the tool is absent, and finding one does not show it works."
+      ]
+    }
+  ]
+}

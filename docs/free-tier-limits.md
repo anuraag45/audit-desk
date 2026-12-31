@@ -1,4 +1,6 @@
-# Free-tier use (phase 1)
+# Free-tier use
+
+Sections were added per phase; later sections extend or replace earlier ones where they say so.
 
 | Resource | Free limit | What phase 1 does |
 |---|---|---|
@@ -22,3 +24,21 @@ Bundle cost: the report page ships little JavaScript; Lighthouse results are in 
 | Atlas storage | `reportviews` expire after 400 days; saved drafts are about 8 KB at most and never expire (1,000 drafts is at most about 8 MB); see [database.md](database.md). Imports read up to 50,000 existing records for duplicate checks and are size limited. |
 | Vercel functions | Report view writes run after the response with `after()`. No cron or background job was added in phase 2. Follow-up notifications are created lazily when the Follow-ups page or notification list is loaded. |
 | Polling | Unchanged: the bell polls once a minute; the follow-up badge does not poll. |
+
+## Phase 3 part C
+
+- Vercel Hobby: one cron job, once a day, within the scheduled UTC hour; 300 s maximum function duration. The daily job runs at most 3 schedules and stops starting new ones after 150 s.
+- PageSpeed: scheduled runs stop at 80 percent of `PSI_DAILY_BUDGET` (default 100) of the app's own 24 hour count.
+- `ScheduledAudit` keeps 20 history entries per schedule. Analytics reads existing collections with indexed filters and compares at most 50 re-audit pairs.
+- Real PDF generation is not offered by the server: it would need a headless browser inside a Hobby function. Use "Print or save as PDF", or `npm run report:pdf` on your own machine.
+
+## Phase 3 close: crawl, extended checks, Lighthouse
+
+- Extended checks: at most 2 requests per run, 30 runs per hour per user, results capped at 80 per audit.
+- Crawl: at most 10 pages, depth 2, 2 at a time, in 35 s steps inside the 60 s route limit; one `AuditPage` row per page, no screenshots stored per page.
+- Lighthouse mobile and desktop runs use the same PageSpeed quota as the speed test; scheduled runs respect `PSI_DAILY_BUDGET`.
+- Competitors: at most 3 per audit, enforced by a unique index.
+
+## Scheduled and partial runs
+
+Schedules repeat the source audit’s selected URLs using the bounded crawler. Other modes use the homepage. Only the homepage requests PageSpeed, subject to the existing quota guard. Review incomplete pages in the new audit and resume pending work there. [Vercel Hobby](https://vercel.com/docs/cron-jobs/usage-and-pricing) allows each cron job once daily with hour-level precision. Regenerating one section in Gemini mode consumes a full draft request.

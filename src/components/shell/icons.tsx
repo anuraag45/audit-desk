@@ -72,3 +72,14 @@ export const SettingsIcon = () => (
     <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" />
   </svg>
 );
+
+export const SchedulesIcon = () => (
+  <svg {...base}>
+    <path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3" />
+  </svg>
+);
+export const AnalyticsIcon = () => (
+  <svg {...base}>
+    <path d="M4 20h16M7 20v-7M12 20V6M17 20v-10" />
+  </svg>
+);

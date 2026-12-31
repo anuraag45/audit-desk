@@ -135,3 +135,55 @@ Setup: production build, `scripts/e2e-server.ts` with in-memory MongoDB and FIXT
 | Clinic 07 | 3 | 100 / 100 in all 3 | 100 / 100 in all 3 | 0 in all | 0.6 to 0.7 s |
 
 `npm run qa:lighthouse` on the History report (one run each): mobile 100 / 100, desktop 100 / 100. The visual look of a normal load is unchanged; I did not compare fallback-font screenshots. Localhost only, not Vercel.
+
+## Phase 3 part C: report additions and the before/after page, December 31, 2026
+
+Setup as before: production build, `scripts/e2e-server.ts` with in-memory MongoDB and FIXTURE data, Chrome headless shell attached with `CHROME_DEBUG_PORT=9222` (one Chrome for all runs of this table), Lighthouse 13.9.1, default mobile simulation and desktop preset, `npm run qa:lighthouse` (the script now also accepts `/r/compare/<slug>`). Agency details, branding and a before/after link were set first, so the report shows every new section (executive summary, categories, metrics, page findings, before/after link, contact, branded header and footer). Report: "FIXTURE History Dental" (X-ray, 4 fixture pages, extended results).
+
+| Page | Run | Mobile perf | Mobile a11y | Desktop perf | Desktop a11y |
+|---|---|---|---|---|---|
+| `/r/[slug]` full report | 1, 2, 3 | 100, 100, 100 | 100, 100, 100 | 100, 100, 100 | 100, 100, 100 |
+| `/r/compare/[slug]` | 1, 2, 3 | 100, 100, 100 | 100, 100, 100 | 100, 100, 100 | 100, 100, 100 |
+
+The new sections are server rendered and add no client JavaScript; the only addition to the client bundle of `/r/[slug]` is the existing small print button. Raw JSON of run 1: `docs/lighthouse/phase3c-*.json`. The summary variant was not run through Lighthouse separately (it is a subset of the same components). These are localhost numbers on fixture data, not Vercel numbers.
+
+## Phase 3 close: final run, December 30, 2026 (local production build)
+
+Same setup as the part C run above: production build of `feature/phase-3-advanced-auditing` (includes the history chart label fix), `scripts/e2e-server.ts` with in-memory MongoDB and FIXTURE data, Chrome headless shell 1260 attached with `CHROME_DEBUG_PORT=9222`, Lighthouse 13.9.1, default mobile simulation and the desktop preset, `npm run qa:lighthouse`. Agency details, branding and a before and after link were set first. One run per page and form factor.
+
+| Page | Form factor | Performance | Accessibility | FCP | LCP | CLS | TBT | Transfer |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `/r/[slug]` full report | Mobile | 100 | 100 | 0.8 s | 0.8 s | 0 | 10 ms | 280,287 B |
+| `/r/[slug]` full report | Desktop | 100 | 100 | 0.2 s | 0.2 s | 0 | 0 ms | 280,288 B |
+| `/r/compare/[slug]` before and after | Mobile | 100 | 100 | 0.6 s | 0.6 s | 0 | 10 ms | 241,733 B |
+| `/r/compare/[slug]` before and after | Desktop | 100 | 100 | 0.2 s | 0.2 s | 0 | 0 ms | 241,733 B |
+
+No run warnings. Summaries: `lighthouse/phase3-final-*-summary.json`. Compared with the phase 1 closing run (History report, branded, 271,069 B), the full report is about 9 KB heavier because of the phase 3 sections, with the same scores. All four values are above the 90 threshold and at the 100 baseline. These are localhost numbers on fixture data with a 1x1 fixture screenshot, not Vercel numbers on a real report.
+
+`QA_ENGINES=chromium npm run qa:report` on the same build and report:
+
+```
+chromium-360-nojs layout OK
+chromium-360 no divider to test
+chromium-360 layout OK
+chromium-1280-nojs layout OK
+chromium-1280 no divider to test
+chromium-1280 layout OK
+```
+
+"no divider to test" means the fixture report has no X-ray divider at that state; it is a skipped sub-check, not a failure. Firefox and WebKit could not launch (see `testing.md`).
+
+## Release gate
+
+Production measurements for the stacked changes are pending approval and deployment. Save the mobile and desktop JSON from the same public report and record the commit, URL and timestamp. Both performance and accessibility must reach 90 on each device.
+
+### Local fixture at 1cbd87e
+
+Windows, Next production build, isolated MongoDB, Chromium, public fixture report on 127.0.0.1 port 3178. Output from npm run qa:lighthouse follows.
+
+```text
+mobile performance 99
+mobile accessibility 100
+desktop performance 100
+desktop accessibility 100
+```

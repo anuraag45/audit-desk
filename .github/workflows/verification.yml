@@ -1,0 +1,32 @@
+name: Release verification
+on:
+  push:
+    branches: [feature/phase-3-advanced-auditing]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      E2E_BROWSERS: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: openssl pkcs12 -in tests/fetcher/fixtures/t.p12 -nokeys -clcerts -passin pass:testpass | openssl x509 -out tests/fetcher/fixtures/cert.pem
+      - run: npm test
+      - run: npm run build
+      - name: Install Linux browser dependencies
+        run: npx playwright install-deps chromium "${{ matrix.browser }}"
+      - run: npx playwright install chromium "${{ matrix.browser }}"
+      - run: npm run test:e2e

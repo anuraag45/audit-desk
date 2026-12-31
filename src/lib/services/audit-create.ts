@@ -4,10 +4,12 @@ import { logActivity } from "@/lib/activity";
 import { createNotification } from "@/lib/notifications";
 import { runAuditWithEvents, type AuditEvent } from "@/lib/audit-runner";
 import { rateLimit } from "@/lib/rate-limit";
+import { createCompetitorAudit, CompetitorCapError } from "@/lib/services/competitor-slots";
 import { Audit } from "@/models/Audit";
 
 type Input = { url: string; businessName: string; vertical: string };
-type Lineage = { previousAuditId?: unknown; rootAuditId?: unknown };
+// competitorOf marks an audit made for the competitor table of another audit (phase 3); it is stored as given.
+type Lineage = { previousAuditId?: unknown; rootAuditId?: unknown; competitorOf?: unknown };
 
 // Shared by create and re-run: rate limit, run the real checks, save, answer as JSON (201) or as an
 // NDJSON stream when the client asks for it. The stream's `done` event is unchanged.
@@ -18,7 +20,7 @@ export async function createAuditResponse(req: Request, userId: string, input: I
 
   const save = async (emit: (e: AuditEvent) => void) => {
     const result = await runAuditWithEvents(input.url, emit);
-    const created = await Audit.create({
+    const doc = {
       ...input,
       ...lineage,
       finalUrl: result.finalUrl,
@@ -26,7 +28,9 @@ export async function createAuditResponse(req: Request, userId: string, input: I
       aiCrawlers: result.aiCrawlers,
       speedState: "pending",
       status: "complete",
-    });
+    };
+    // A competitor takes one of the 3 slots atomically (unique index), so simultaneous adds cannot exceed the cap.
+    const created = lineage.competitorOf ? await createCompetitorAudit(doc, String(lineage.competitorOf)) : await Audit.create(doc);
     await logActivity({ action: "audit.created", targetType: "audit", targetId: String(created._id), summary: `Audit created for ${created.businessName}` });
     await createNotification({
       type: "audit_complete",
@@ -64,6 +68,11 @@ export async function createAuditResponse(req: Request, userId: string, input: I
           const audit = await save(send);
           send({ type: "done", id: String(audit._id), slug: audit.slug });
         } catch (err) {
+          if (err instanceof CompetitorCapError) {
+            send({ type: "error", message: err.message });
+            if (open) controller.close();
+            return;
+          }
           console.error("POST /api/audits (stream) failed", err);
           await notifyFailed();
           send({ type: "error", message: "Could not create the audit." });
@@ -78,6 +87,7 @@ export async function createAuditResponse(req: Request, userId: string, input: I
   try {
     audit = await save(() => {});
   } catch (err) {
+    if (err instanceof CompetitorCapError) return NextResponse.json({ error: err.message }, { status: 409 });
     await notifyFailed();
     throw err;
   }
