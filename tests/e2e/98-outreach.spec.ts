@@ -178,7 +178,11 @@ test("do-not-contact list: adding a domain blocks drafting, removing it allows d
   await expectNoAxeViolations(page);
   await page.getByLabel("Type").selectOption("domain");
   await page.getByLabel("Address or domain").fill("https://www.fixture-21.example.test/");
-  await page.getByRole("button", { name: "Add to list" }).click();
+  const [added] = await Promise.all([
+    page.waitForResponse((r) => new URL(r.url()).pathname === "/api/suppression" && r.request().method() === "POST"),
+    page.getByRole("button", { name: "Add to list" }).click(),
+  ]);
+  expect(added.ok()).toBe(true);
   await expect(page.getByText("Added to the do-not-contact list.").first()).toBeVisible();
   await expect(page.locator("li", { hasText: "fixture-21.example.test" })).toBeVisible();
 
@@ -192,8 +196,13 @@ test("do-not-contact list: adding a domain blocks drafting, removing it allows d
 
   await page.goto("/dashboard/settings/suppression");
   await page.getByRole("button", { name: /Remove fixture-21.example.test/ }).click();
-  await page.locator("dialog[open]").getByRole("button", { name: "Remove", exact: true }).click();
+  const [removed] = await Promise.all([
+    page.waitForResponse((r) => new URL(r.url()).pathname === "/api/suppression" && r.request().method() === "DELETE"),
+    page.locator("dialog[open]").getByRole("button", { name: "Remove", exact: true }).click(),
+  ]);
+  expect(removed.ok()).toBe(true);
   await expect(page.getByText("Removed from the list.").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Remove fixture-21.example.test/ })).toHaveCount(0);
   await page.goto(`/dashboard/outreach/new?auditId=${id}`);
   await expect(page.getByRole("button", { name: "Generate draft" })).toBeVisible();
 });

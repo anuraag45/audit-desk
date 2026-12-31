@@ -199,6 +199,7 @@ export default function ShellClient({ email, displayName, unread, followUps = nu
   const pathname = usePathname();
   const [collapsed, toggleCollapsed] = useCollapsed();
   const drawer = useRef<HTMLDialogElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const unreadCount = useUnreadCount(unread);
   const crumbs = breadcrumbs(pathname);
   const closeDrawer = useCallback(() => drawer.current?.close(), []);
@@ -247,6 +248,7 @@ export default function ShellClient({ email, displayName, unread, followUps = nu
       <dialog
         ref={drawer}
         aria-label="Navigation"
+        onClose={() => menuButton.current?.focus()}
         className="m-0 h-full max-h-none w-72 max-w-[85vw] border-r-2 border-ink bg-paper-2 p-0 text-ink backdrop:bg-black/50 lg:hidden"
         onClick={(e) => e.target === drawer.current && closeDrawer()}
       >
@@ -265,7 +267,7 @@ export default function ShellClient({ email, displayName, unread, followUps = nu
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-ink bg-paper px-3 py-2 sm:px-6">
-          <button type="button" onClick={() => drawer.current?.showModal()} className="flex min-h-11 min-w-11 items-center justify-center border-2 border-ink text-ink hover:bg-ink hover:text-paper lg:hidden" aria-label="Open menu">
+          <button ref={menuButton} type="button" onClick={() => drawer.current?.showModal()} className="flex min-h-11 min-w-11 items-center justify-center border-2 border-ink text-ink hover:bg-ink hover:text-paper lg:hidden" aria-label="Open menu">
             <MenuIcon />
           </button>
           <nav aria-label="Breadcrumb" className="min-w-0 flex-1 basis-40">

@@ -46,9 +46,17 @@ test("board: a lead moves with the keyboard-reachable Move to select, and it per
   await expect(page.locator("section[aria-labelledby=col-qualified]").getByText("FIXTURE History Dental").first()).toBeVisible();
 });
 
-test("detail: change status with a note, see the history, edit deal value", async ({ page, request }) => {
-  const leads = (await (await request.get("/api/leads?status=qualified")).json()).leads as { id: string }[];
-  await page.goto(`/dashboard/leads/${leads[0].id}`);
+test("detail: change status with a note, see the history, edit deal value", async ({ page, request, baseURL, context }, testInfo) => {
+  const dealValue = String(2500 + testInfo.repeatEachIndex);
+  const list = await (await request.get("/api/leads?status=qualified")).json();
+  let id: string | undefined = list.leads[0]?.id;
+  if (!id) {
+    const enquiries = await (await request.get("/api/leads?source=enquiry")).json();
+    id = enquiries.leads[0].id as string;
+    expect((await api(request, baseURL!, "PATCH", `/api/leads/${id}`, { status: "qualified" })).ok()).toBe(true);
+  }
+  const path = `/dashboard/leads/${id}`;
+  await page.goto(path);
   await page.getByLabel("Status", { exact: true }).selectOption("negotiation");
   await page.getByLabel(/Note for the history/).fill("Sent pricing");
   await page.getByRole("button", { name: "Update status" }).click();
@@ -56,15 +64,20 @@ test("detail: change status with a note, see the history, edit deal value", asyn
   const history = page.locator("section[aria-labelledby=hist-h]");
   await expect(history).toContainText("Negotiation");
   await expect(history).toContainText("Sent pricing");
-  await page.getByLabel("Deal value").fill("2500");
+  await page.getByLabel("Deal value").fill(dealValue);
   await page.getByLabel("Currency").fill("gbp");
-  await page.getByRole("button", { name: "Save changes" }).click();
+  const [saved] = await Promise.all([
+    page.waitForResponse((r) => new URL(r.url()).pathname === `/api/leads/${id}` && r.request().method() === "PATCH"),
+    page.getByRole("button", { name: "Save changes" }).click(),
+  ]);
+  expect(saved.ok()).toBe(true);
   await expect(page.getByText("Lead saved.").first()).toBeVisible();
-  await page.reload();
-  await expect(page.getByLabel("Deal value")).toHaveValue("2500");
-  await expect(page.getByLabel("Currency")).toHaveValue("GBP");
+  const reopened = await context.newPage();
+  await reopened.goto(path);
+  await expect(reopened.getByLabel("Deal value")).toHaveValue(dealValue);
+  await expect(reopened.getByLabel("Currency")).toHaveValue("GBP");
   // The enquiry's own name and email are read-only.
-  await expect(page.getByLabel("Email")).toHaveAttribute("readonly", "");
+  await expect(reopened.getByLabel("Email")).toHaveAttribute("readonly", "");
 });
 
 test("add a manual lead with validation, then merge it into another lead safely", async ({ page, request, baseURL }) => {

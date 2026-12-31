@@ -44,9 +44,25 @@ test("empty list, then add a prospect by hand", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "FIXTURE Bright Dental" })).toBeVisible();
 });
 
-test("a duplicate website is flagged with a link to the existing prospect and can be confirmed", async ({ page }) => {
-  await page.goto("/dashboard/prospects/new");
-  await page.getByLabel("Business name").fill("FIXTURE Bright Dental Second Branch");
+test("a duplicate website is flagged with a link to the existing prospect and can be confirmed", async ({ page, request, baseURL }) => {
+  const matches = await (await request.get("/api/prospects?q=FIXTURE%20Bright%20Dental")).json();
+  if (!matches.items.some((p: { businessName: string }) => p.businessName === "FIXTURE Bright Dental")) {
+    const seeded = await apiJson(request, baseURL!, "POST", "/api/prospects", {
+      businessName: "FIXTURE Bright Dental", website: "https://www.fixture-bright.example.test/",
+    });
+    expect(seeded.ok()).toBe(true);
+  }
+  // Hold the client scripts while the first field is edited.
+  let loadScripts!: () => void;
+  const scriptsReady = new Promise<void>((resolve) => { loadScripts = resolve; });
+  await page.route("**/_next/static/**/*.js", async (route) => { await scriptsReady; await route.continue(); });
+  await page.goto("/dashboard/prospects/new", { waitUntil: "commit" });
+  try {
+    await page.getByLabel("Business name").fill("FIXTURE Bright Dental Second Branch");
+  } finally {
+    loadScripts();
+  }
+  await expect(page.getByRole("button", { name: "Add prospect" })).toBeEnabled();
   await page.getByLabel("Website").fill("http://fixture-bright.example.test/contact?utm_source=x");
   await page.getByRole("button", { name: "Add prospect" }).click();
   const alert = page.getByRole("alert").filter({ hasText: "already exists" });
@@ -55,6 +71,7 @@ test("a duplicate website is flagged with a link to the existing prospect and ca
   await expect(alert).toContainText("the same website");
   await alert.getByRole("button", { name: "Create anyway" }).click();
   await page.waitForURL(/\/dashboard\/prospects\/[a-f0-9]{24}$/);
+  await page.unroute("**/_next/static/**/*.js");
 });
 
 test("list: search, filter, sort, reset and pagination controls", async ({ page }) => {

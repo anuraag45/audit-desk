@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { useUnsavedChanges } from "@/components/ui/use-unsaved-changes";
 import { apiFetch } from "@/lib/client/api-client";
@@ -9,20 +9,29 @@ import { BTN_PRIMARY, Field, FIELD, describedBy } from "./ui";
 
 type Values = { name: string; contactPerson: string; email: string; phone: string; whatsapp: string; website: string; address: string; signature: string; currency: string; timeZone: string };
 
+// Read the DOM so a value entered before React attached its handlers is included.
+function readValues(form: HTMLFormElement, fallback: Values): Values {
+  return { ...fallback, ...Object.fromEntries(new FormData(form)) };
+}
+
 export default function AgencyForm({ initial, zones, currencies }: { initial: Values; zones: string[]; currencies: string[] }) {
   const toast = useToast();
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
-  const [v, setV] = useState(initial);
+  const [current, setCurrent] = useState<Values | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
-  const dirty = JSON.stringify(v) !== JSON.stringify(saved);
+  const dirty = JSON.stringify(current ?? initial) !== JSON.stringify(saved);
   useUnsavedChanges(dirty);
-  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
+  const captureInitialEdits = useCallback((form: HTMLFormElement | null) => {
+    if (form) setCurrent(readValues(form, initial));
+  }, [initial]);
 
-  async function submit(e: React.FormEvent) {
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const v = readValues(e.currentTarget, saved);
     setBusy(true);
     setErrors({});
     setFormError("");
@@ -39,12 +48,12 @@ export default function AgencyForm({ initial, zones, currencies }: { initial: Va
 
   const text = (k: keyof Values, label: string, extra: { type?: string; help?: string; auto?: string; max?: number } = {}) => (
     <Field id={k} label={label} help={extra.help} error={errors[k]}>
-      <input id={k} name={k} type={extra.type ?? "text"} value={v[k]} onChange={set(k)} maxLength={extra.max} autoComplete={extra.auto} aria-invalid={!!errors[k]} aria-describedby={describedBy(k, !!extra.help, errors[k])} className={FIELD} />
+      <input id={k} name={k} type={extra.type ?? "text"} defaultValue={initial[k]} maxLength={extra.max} autoComplete={extra.auto} aria-invalid={!!errors[k]} aria-describedby={describedBy(k, !!extra.help, errors[k])} className={FIELD} />
     </Field>
   );
 
   return (
-    <form onSubmit={submit} className="max-w-2xl space-y-4" noValidate>
+    <form ref={captureInitialEdits} method="post" onChange={(e) => setCurrent(readValues(e.currentTarget, saved))} onSubmit={submit} className="max-w-2xl space-y-4" noValidate>
       <p className="text-sm text-ink-soft">Used for outreach signatures and the report footer later on. Plain text only.</p>
       {text("name", "Agency name", { max: 120, auto: "organization" })}
       {text("contactPerson", "Contact person", { max: 120, auto: "name" })}
@@ -55,21 +64,21 @@ export default function AgencyForm({ initial, zones, currencies }: { initial: Va
       </div>
       {text("website", "Website", { type: "url", max: 2048, help: "Starts with https://" })}
       <Field id="address" label="Address" error={errors.address}>
-        <textarea id="address" value={v.address} onChange={set("address")} maxLength={300} rows={3} autoComplete="street-address" aria-invalid={!!errors.address} className="mt-1 block w-full border-2 border-ink bg-paper p-2" />
+        <textarea id="address" name="address" defaultValue={initial.address} maxLength={300} rows={3} autoComplete="street-address" aria-invalid={!!errors.address} className="mt-1 block w-full border-2 border-ink bg-paper p-2" />
       </Field>
       <Field id="signature" label="Signature" help="Up to 500 characters. Used in drafts you review yourself." error={errors.signature}>
-        <textarea id="signature" value={v.signature} onChange={set("signature")} maxLength={500} rows={4} aria-describedby={describedBy("signature", true, errors.signature)} className="mt-1 block w-full border-2 border-ink bg-paper p-2" />
+        <textarea id="signature" name="signature" defaultValue={initial.signature} maxLength={500} rows={4} aria-describedby={describedBy("signature", true, errors.signature)} className="mt-1 block w-full border-2 border-ink bg-paper p-2" />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="currency" label="Currency" error={errors.currency}>
-          <select id="currency" value={v.currency} onChange={set("currency")} className={FIELD}>
+          <select id="currency" name="currency" defaultValue={initial.currency} className={FIELD}>
             {currencies.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
         </Field>
         <Field id="timeZone" label="Time zone" help="Decides what counts as this month." error={errors.timeZone}>
-          <select id="timeZone" value={v.timeZone} onChange={set("timeZone")} aria-describedby={describedBy("timeZone", true, errors.timeZone)} className={FIELD}>
+          <select id="timeZone" name="timeZone" defaultValue={initial.timeZone} aria-describedby={describedBy("timeZone", true, errors.timeZone)} className={FIELD}>
             {zones.map((z) => (
               <option key={z}>{z}</option>
             ))}
