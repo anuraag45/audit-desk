@@ -64,6 +64,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
   const handleRef = useRef<HTMLDivElement>(null);
   const intro = useRef<{ cancel: () => void }[]>([]);
   const dragging = useRef(false);
+  const interacted = useRef(false);
 
   const apply = useCallback((v: number) => {
     if (layerRef.current) layerRef.current.style.clipPath = `inset(0 0 0 ${v}%)`;
@@ -72,6 +73,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
 
   // Stops the intro sweep (if one is running) and keeps the divider where it is right now.
   const interrupt = useCallback((): number | null => {
+    interacted.current = true;
     if (intro.current.length === 0) return null;
     let v = REST;
     const stage = stageRef.current;
@@ -95,7 +97,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let started = false;
     const start = () => {
-      if (started || reduce.matches || !layerRef.current || !handleRef.current) return;
+      if (started || interacted.current || reduce.matches || !layerRef.current || !handleRef.current) return;
       started = true;
       const opts = { duration: 1.2, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
       const a = animate(layerRef.current, { clipPath: ["inset(0 0 0 100%)", `inset(0 0 0 ${REST}%)`] }, opts);
@@ -126,7 +128,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
     else {
       io = new IntersectionObserver(
         (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
+          if (entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.35)) {
             start();
             io?.disconnect();
           }
@@ -210,7 +212,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
           <div className="xray-window max-h-[75vh] overflow-y-auto overscroll-contain bg-dark-2" style={{ touchAction: "pan-y" }}>
             <div ref={stageRef} className="relative select-none" style={{ aspectRatio: `${width} / ${height}` }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route as stored; next/image would re-encode it */}
-              <img src={src} width={width} height={height} alt={alt} draggable={false} loading="eager" decoding="async" className="absolute inset-0 size-full" />
+              <img src={src} width={width} height={height} alt={alt} draggable={false} loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 size-full" />
               <div
                 ref={layerRef}
                 aria-hidden="true"
@@ -283,7 +285,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
         ) : (
           <div className="xray-window max-h-[75vh] overflow-y-auto bg-dark-2" style={{ touchAction: "pan-y" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt={alt} loading="eager" decoding="async" className="block h-auto w-full" />
+            <img src={src} alt={alt} loading="eager" fetchPriority="high" decoding="async" className="block h-auto w-full" />
           </div>
         )}
       </div>

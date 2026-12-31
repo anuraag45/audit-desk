@@ -16,7 +16,8 @@ import SpeedRefresh from "./speed-refresh";
 import { BrandFooter, BrandHeader } from "@/components/report/branding";
 import { readAgency } from "@/lib/settings-store";
 import { trackReportView } from "@/lib/analytics/track";
-import { getAgencyTimeZone } from "@/lib/agency";
+import { preload } from "react-dom";
+import { DEFAULT_TIME_ZONE, isValidTimeZone } from "@/lib/agency";
 import { buildReportModel } from "@/lib/report/view-model";
 import { loadBeforeAfter, loadReportPages } from "@/lib/services/report-data";
 import { ReportExtras, ReportCover, ExecutiveSummary, KeyFindings, NextSteps, Contacts } from "@/components/report/sections";
@@ -59,7 +60,6 @@ async function Report({ params, searchParams }: { params: Promise<{ slug: string
   if (!audit || !isPubliclyVisible(audit.share)) notFound(); // disabled, revoked and expired look like an unknown link
 
   await trackReportView(String(audit._id)); // best effort, after the response; never throws
-  const brand = await readAgency().catch(() => null); // branding must never break a report
   const checks = (audit.checks ?? []) as Check[];
   const ai = audit.aiCrawlers as AiInfo;
   // The clock is read after the database read, i.e. after request-time data (Cache Components rule).
@@ -76,11 +76,19 @@ async function Report({ params, searchParams }: { params: Promise<{ slug: string
   );
   const viewOf = (id: string) => views.find((v) => v.id === id)!;
   const listItem = (checkId: string): ListItem => ({ title: viewOf(checkId).title, state: viewOf(checkId).state, stopId: stopOfCheck(checkId) });
-  const tz = await getAgencyTimeZone().catch(() => "UTC");
-  const model = buildReportModel(
-    { audit, agency: brand, pages: variant === "public" ? await loadReportPages(String(audit._id)).catch(() => []) : [], beforeAfter: variant === "public" ? await loadBeforeAfter(String(audit._id)).catch(() => null) : null },
-    variant,
-  );
+  const screenshot = xray ? `/r/${slug.data}/screenshot${xray.imageKind === "final" ? "?kind=final" : ""}` : "";
+  // Start the protected image request before waiting for the rest of the report.
+  if (variant === "public" && checks.length && screenshot) preload(screenshot, { as: "image", fetchPriority: "high" });
+
+  const id = String(audit._id);
+  const [brand, pages, beforeAfter] = await Promise.all([
+    readAgency().catch(() => null),
+    variant === "public" ? loadReportPages(id).catch(() => []) : [],
+    variant === "public" ? loadBeforeAfter(id).catch(() => null) : null,
+  ]);
+  const zone = brand?.agency.timeZone;
+  const tz = zone && isValidTimeZone(zone) ? zone : DEFAULT_TIME_ZONE;
+  const model = buildReportModel({ audit, agency: brand, pages, beforeAfter }, variant);
   const isDemo = audit.businessName.startsWith("DEV DEMO");
   const findings = stops.flatMap((s) => s.checks.filter((c) => c.state !== "pass").map((c) => ({ ...c, stop: s.label })));
 
@@ -134,7 +142,7 @@ async function Report({ params, searchParams }: { params: Promise<{ slug: string
         )}
         <p className="no-print print-button mt-4 flex flex-wrap items-center gap-4">
           <PrintButton />
-          <Link href={`/r/${slug.data}?variant=summary`} className="font-semibold underline underline-offset-4">
+          <Link prefetch={false} href={`/r/${slug.data}?variant=summary`} className="font-semibold underline underline-offset-4">
             One-page summary
           </Link>
         </p>
@@ -149,7 +157,7 @@ async function Report({ params, searchParams }: { params: Promise<{ slug: string
           {xray && (
             <div className="mt-8 lg:mt-0">
               <XrayViewer
-                src={`/r/${slug.data}/screenshot${xray.imageKind === "final" ? "?kind=final" : ""}`}
+                src={screenshot}
                 kind={xray.imageKind}
                 width={xray.width}
                 height={xray.height}
