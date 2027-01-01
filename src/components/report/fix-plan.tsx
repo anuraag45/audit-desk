@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { StatusChip } from "@/components/report/status-chip";
-import { selectedSummary, toEnquiryPayload, toggleSelected, type FixOption } from "@/lib/report/fix-plan";
+import { enquiryErrorMessage, selectedSummary, toEnquiryPayload, toggleSelected, type FixOption } from "@/lib/report/fix-plan";
 
 const INPUT = "mt-1 block min-h-11 w-full border-2 border-ink bg-paper px-3 py-2 text-base outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -27,7 +27,7 @@ export default function FixPlan({ slug, options }: { slug: string; options: FixO
       body: JSON.stringify(toEnquiryPayload(String(form.get("contactName") ?? ""), String(form.get("email") ?? ""), selected, options)),
     }).catch(() => null);
     if (res?.ok) return setState("sent");
-    setMessage(res?.status === 429 ? "Too many requests. Please try again later." : "Could not send. Please check the fields and try again.");
+    setMessage(enquiryErrorMessage(res ? res.status : null));
     setState("error");
   }
 

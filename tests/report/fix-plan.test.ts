@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFixOptions, selectedSummary, toEnquiryPayload, toggleSelected, UNKNOWN_NOTE } from "@/lib/report/fix-plan";
+import { buildFixOptions, enquiryErrorMessage, selectedSummary, toEnquiryPayload, toggleSelected, UNKNOWN_NOTE } from "@/lib/report/fix-plan";
 import { checkView, type CheckLike } from "@/lib/report/journey";
 
 const c = (id: string, status: CheckLike["status"]): CheckLike => ({ id, status, evidence: "e", recommendation: `Fix ${id}.`, service: `Service ${id}` });
@@ -38,5 +38,15 @@ describe("selection and payload", () => {
   });
   it("sends an empty list when nothing is ticked", () => {
     expect(toEnquiryPayload("A", "a@b.co", [], offered).checkIds).toEqual([]);
+  });
+});
+
+describe("enquiryErrorMessage", () => {
+  it("names the real cause instead of blaming the fields", () => {
+    expect(enquiryErrorMessage(null)).toMatch(/Could not reach the server/);
+    expect(enquiryErrorMessage(429)).toMatch(/Too many requests/);
+    expect(enquiryErrorMessage(404)).toMatch(/no longer active/);
+    expect(enquiryErrorMessage(400)).toMatch(/name and a valid email/);
+    expect(enquiryErrorMessage(500)).toMatch(/our side/);
   });
 });
