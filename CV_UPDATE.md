@@ -43,7 +43,7 @@ Every claim has an evidence path (a file, or a command that reproduces it). Bran
 | Item | Link |
 |---|---|
 | Live app | https://audit-desk-ecru.vercel.app (linked from `README.md`) |
-| Case study page | `/case-studies/audit-desk/` in the portfolio repo (`src/CaseStudy.tsx`); not deployed until the branch is merged and published |
+| Case study page | https://anuraaag.xyz/case-studies/audit-desk/ (source: `src/CaseStudy.tsx` in the portfolio repo) |
 | Figma file | not yet published |
 | Clickable prototype | not yet published |
 | Usability results | pending |
@@ -60,3 +60,4 @@ Every claim has an evidence path (a file, or a command that reproduces it). Bran
 | Assumed personas | `docs/ux/research.md` |
 | Figma-ready frames, no Figma file | `docs/figma-import/` |
 | Usability kit | `docs/usability/` |
+| Public case study URL | https://anuraaag.xyz/case-studies/audit-desk/ (verified HTTP 200) |
