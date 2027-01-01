@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="1000" viewBox="0 0 360 1000" font-family="Arial, sans-serif">
+  <title>Dashboard overview, mobile 360, low-fi wireframe</title>
+  <g id="Frame/Dashboard/Mobile-360-lofi" fill="none" stroke="#666" stroke-width="2">
+  <rect width="360" height="1000" fill="#fff" stroke="none"/>
+  <rect width="360" height="56"/><text x="16" y="34" font-size="14" fill="#333" stroke="none">brand + menu</text>
+  <text x="16" y="96" font-size="20" fill="#333" stroke="none">H1 Overview</text>
+  <rect x="16" y="112" width="328" height="44" fill="#ccc"/><rect x="16" y="166" width="328" height="44"/><rect x="16" y="220" width="328" height="44"/>
+  <rect x="16" y="284" width="328" height="200"/><text x="28" y="312" font-size="14" fill="#333" stroke="none">Recent audits</text>
+  <rect x="16" y="500" width="328" height="200"/><text x="28" y="528" font-size="14" fill="#333" stroke="none">Leads</text>
+  <rect x="16" y="716" width="328" height="120"/><text x="28" y="744" font-size="14" fill="#333" stroke="none">Follow-ups</text>
+  <rect x="16" y="852" width="328" height="120"/><text x="28" y="880" font-size="14" fill="#333" stroke="none">Prospects</text>
+  </g>
+</svg>
