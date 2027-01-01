@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 2026-12-31 (review fixes after phase 3). Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
+Last updated: 2027-01-01 (production cron verification). Roadmap: [implementation-roadmap.md](implementation-roadmap.md).
 
 ## Baseline (before any change)
 
@@ -318,7 +318,7 @@ Results:
 
 Fixed while testing: the print-only cover was an `h1` and broke an existing "one h1" test (now a paragraph); the summary variant ran onto a second page once extended results existed (now compact, one page); the analytics table overflowed at 360 px (fixed layout).
 
-Gaps: the cron route has not run on Vercel; no real PageSpeed or Gemini call; real-site regression runs (3.22) not done; Firefox and WebKit not run; blank pages found by a size heuristic; no screenshots for the new pages added to `docs/screenshots`; analytics ranges are by record creation time.
+Gaps at the time of this review: the cron route had not run on Vercel; no real PageSpeed or Gemini call; real-site regression runs (3.22) not done; Firefox and WebKit not run; blank pages found by a size heuristic; no screenshots for the new pages added to `docs/screenshots`; analytics ranges are by record creation time.
 
 ## Phase 3 close (FEAT-013, December 30, 2026)
 
@@ -358,7 +358,7 @@ Merge order and retargeting: see [deployment.md](deployment.md). Nothing was pus
 1. Firefox and WebKit runs of the whole suite and of `qa:report` (tasks 1.20, 2.19, 3.23). Blocked by the sandbox: Firefox needs NSS 3.126 or newer (system 3.124), WebKit needs glibc with DT_RELR (system 2.34), and the system is read-only. Needs a Debian or Ubuntu machine with `npx playwright install --with-deps`.
 2. Real PageSpeed mobile and desktop runs on the three clinics, and therefore real values for Lighthouse accessibility, contrast, tap targets and `perf.*` (task 3.22). Needs a `PAGESPEED_API_KEY`.
 3. 3-page crawl of delandsmiles.com and battendental.com (only woodlanddentalcarefl.com was crawled), and comparison, competitors and the before and after page on real sites (fixtures only).
-4. The daily cron has not run on Vercel.
+4. The daily cron had yet to run on Vercel at the time of this check.
 5. Live Gemini call (no key); a fake Gemini server cannot be attached to the production build the e2e suite runs (task 2.19).
 6. Screen reader and real device testing.
 
@@ -377,3 +377,7 @@ Results on this branch: typecheck clean, lint clean, `vitest run` 94 files, 1085
 ## Follow-up on the stacked branches
 
 Phase 2 adds single-section replacement in structured drafts. Phase 3 protects contacted drafts and competitor dependencies, puts removal counts first in activity summaries, retries comparison revocation before the parent write and repeats selected pages. Revocation uses separate writes and may require an owner retry. See testing.md for evidence and pending gates.
+
+## Production cron verification (2027-01-01)
+
+The 06:00 UTC test schedule ran successfully at 06:25:53 UTC with trigger `cron`. The authenticated Schedules page returned HTTP 200. Audit history and the production database confirmed a completed audit with PageSpeed 84. Vercel Hobby runtime-log retention had expired, so the cron endpoint's HTTP status could not be verified. The test schedule was cancelled and its generated audit archived. See [scheduling](scheduling.md#production-verification-on-january-1-2027).
