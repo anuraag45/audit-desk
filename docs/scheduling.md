@@ -40,7 +40,15 @@ A schedule is **due on a calendar day** in its time zone (the start of that loca
 
 ## Limits and gaps
 
-- The cron job was not run on Vercel from this environment. Everything is tested locally: unit tests, route tests with a real database, and a browser test that calls the route with the right secret.
+- Local coverage includes unit tests, route tests with a real database, and a browser test that calls the route with the right secret. The production check below exercised the automatic invocation.
 - Schedules repeat the source audit’s selected URLs using the bounded crawler. Other modes use the homepage. Only the homepage requests PageSpeed, subject to the existing quota guard. Review incomplete pages in the new audit and resume pending work there.
 - Vercel is moving Cron Jobs to Schedules. The route does not depend on the mechanism, only on the bearer token.
 - Time zone applies to the due day only. There is no time-of-day setting because the platform cannot honour one.
+
+## Production verification on January 1, 2027
+
+The test schedule was due at 06:00 UTC. The authenticated Schedules page returned HTTP 200, and the audit history recorded a successful run with trigger `cron` at 06:25:53 UTC. The production database confirmed that the generated audit completed and PageSpeed returned 84.
+
+Vercel Hobby runtime-log retention had expired when the logs were requested, so the cron endpoint's HTTP status is unknown. The audit history and production database provide the evidence for this run.
+
+The test schedule was cancelled and the generated audit was archived. The original audit remained active.
