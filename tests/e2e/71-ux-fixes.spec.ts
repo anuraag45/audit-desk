@@ -44,3 +44,22 @@ test("enquiry errors name the cause (H-03)", async ({ page, request }) => {
   await send.click();
   await expect(page.locator("p[role=alert]")).toContainText("no longer active");
 });
+
+test("ticked fixes stay ticked after a failed enquiry (H-03)", async ({ page, request }) => {
+  const { slug } = await findAudit(request, "FIXTURE Clinic 08");
+  await page.goto(`/r/${slug}`);
+  await page.waitForLoadState("networkidle");
+  const boxes = page.getByRole("checkbox");
+  expect(await boxes.count()).toBeGreaterThan(1);
+  await boxes.nth(0).click();
+  await boxes.nth(1).click();
+  await expect(page.getByText("2 selected")).toBeVisible();
+  await page.locator("input[name=contactName]").fill("FIXTURE Visitor");
+  await page.locator("input[name=email]").fill("v@fixture.test");
+  await page.route("**/api/r/*/enquiry", (r) => r.abort());
+  await page.getByRole("button", { name: "Send my enquiry" }).click();
+  await expect(page.locator("p[role=alert]")).toContainText("Your ticked fixes are kept");
+  await expect(boxes.nth(0)).toBeChecked();
+  await expect(boxes.nth(1)).toBeChecked();
+  await expect(page.getByText("2 selected")).toBeVisible();
+});

@@ -2,7 +2,7 @@
 
 These are machine checks, run by an agent in a Linux sandbox against the production build and the in-memory FIXTURE server (`scripts/e2e-server.ts`). They are not usability results; those are in `results.md` and are **PENDING: no sessions run**.
 
-Run date: 2027-01-01 (UTC, as reported by the sandbox clock; the date comes from `date -u` in the same command as the run). Browser: Playwright Chromium (headless shell). Firefox and WebKit were not run.
+Run date: date not recorded (sandbox clock was unreliable). Browser: Playwright Chromium (headless shell). Firefox and WebKit were not run.
 
 ## What the new spec checks
 
