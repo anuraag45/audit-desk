@@ -4,9 +4,9 @@ Every claim has an evidence path (a file, or a command that reproduces it). Bran
 
 ## Suggested bullets
 
-1. Reviewed my own full-stack product against Nielsen's 10 heuristics, recording 11 findings with severity and evidence, and fixed 5 of them with a test each (sign-in labels and touch targets, a silent network failure on sign-in, misleading enquiry errors, an unstyled error button, a keyboard bug in the X-ray viewer).
+1. Reviewed my own full-stack product against Nielsen's 10 heuristics, recording 10 findings with severity and evidence (an 11th came from automated keyboard tests), and fixed 5 of the 11 with a test each (sign-in labels and touch targets, a silent network failure on sign-in, misleading enquiry errors, an unstyled error button, a keyboard bug in the X-ray viewer).
    Evidence: `docs/ux/heuristic-evaluation.md`; tests `tests/e2e/71-ux-fixes.spec.ts`, `tests/report/fix-plan.test.ts`, `tests/ux/report-error.test.ts`, `tests/e2e/99zzz-ux-a11y.spec.ts`; before/after images in `docs/ux/screenshots/`.
-2. Added 11 accessibility and keyboard end-to-end tests (axe-core WCAG 2.0 to 2.2 A/AA on 5 pages at 1280 and 360 px, skip link, focus order, slider keys, reflow at 200% and 400% zoom). axe found 0 violations, and the keyboard tests found one real bug, now fixed. The full Chromium suite passed 147, skipped 6, failed 0.
+2. Added 12 accessibility and keyboard end-to-end tests (axe-core WCAG 2.0 to 2.2 A/AA on 5 pages at 1280 and 360 px, skip link, focus order, slider keys, reflow at 200% and 400% zoom). axe found 0 violations, and the keyboard tests found one real bug, now fixed. The full Chromium suite passed 147, skipped 6, failed 0.
    Evidence: `docs/usability/automated-results.md`; run `E2E_BROWSERS=chromium npm run test:e2e` after `npm run build`.
 3. Wrote a usability test kit (plan, moderator script, consent form, note and result templates) and a design system tokens file that is checked against the stylesheet by 7 tests and a contrast script.
    Evidence: `docs/usability/`; `docs/design-system/tokens.json`; `tests/design-system/tokens.test.ts`; `node scripts/contrast-check.mjs` (exit 0).
@@ -52,11 +52,11 @@ Every claim has an evidence path (a file, or a command that reproduces it). Bran
 
 | Claim | Path or command |
 |---|---|
-| 11 heuristic findings, 5 fixed, 6 open | `docs/ux/heuristic-evaluation.md` |
+| 10 heuristic findings plus 1 from keyboard tests, 5 fixed, 6 open | `docs/ux/heuristic-evaluation.md` |
 | Before and after screenshots | `docs/ux/screenshots/` (made by `scripts/ux-screenshots.mjs`) |
-| 11 new e2e tests, 0 axe violations | `docs/usability/automated-results.md`; `tests/e2e/99zzz-ux-a11y.spec.ts` |
+| 12 new e2e tests, 0 axe violations | `docs/usability/automated-results.md`; `tests/e2e/99zzz-ux-a11y.spec.ts` |
 | Chromium e2e 147 passed, 6 skipped, 0 failed | `docs/usability/automated-results.md` (recorded run) |
-| Vitest result and the one suite that cannot load (no openssl for `tests/fetcher/fetch.test.ts`) | `npm test`; final numbers recorded in the last commit message of this branch |
+| Vitest result and the one suite that cannot load (no openssl for `tests/fetcher/fetch.test.ts`) | `npm test`; final numbers recorded in `docs/usability/automated-results.md` |
 | Assumed personas | `docs/ux/research.md` |
 | Figma-ready frames, no Figma file | `docs/figma-import/` |
 | Usability kit | `docs/usability/` |

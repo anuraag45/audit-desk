@@ -6,7 +6,7 @@ Run date: 2027-01-01 (UTC, as reported by the sandbox clock; the date comes from
 
 ## What the new spec checks
 
-Spec: `tests/e2e/99zzz-ux-a11y.spec.ts` (11 tests, plus the shared sign-in setup).
+Spec: `tests/e2e/99zzz-ux-a11y.spec.ts` (12 tests, plus the shared sign-in setup).
 
 | Test | What it checks |
 |---|---|
@@ -30,12 +30,12 @@ All commands run from the repository root on branch `feature/ux-case-study`.
 | `npm run typecheck` | exit 0, clean |
 | `npm test` | 95 of 96 files passed, 1058 tests passed, 1 skipped. 1 file fails to load: `tests/fetcher/fetch.test.ts` needs `tests/fetcher/fixtures/cert.pem`, generated with openssl (README), and openssl is not installed in the sandbox. Same as the baseline before this work. |
 | `npm run build` | exit 0 |
-| `E2E_BROWSERS=chromium npx playwright test -c tests/e2e/playwright.config.ts 99zzz` (after the fix) | 12 passed (11 spec tests plus setup), 0 failed |
+| `E2E_BROWSERS=chromium npx playwright test -c tests/e2e/playwright.config.ts 99zzz` (after the fix) | 13 passed (12 spec tests plus setup), 0 failed |
 | `E2E_BROWSERS=chromium npm run test:e2e` (full suite, after the fix) | **147 passed, 6 skipped, 0 failed**, 6.6 min. The 6 skipped are the screenshot specs gated by `E2E_SCREENSHOTS`. Baseline before the UX work was 132 passed, 6 skipped. |
 
 ### Run history (what failed on the way)
 
-1. First run of the new spec alone: 11 passed, 1 failed. The X-ray divider test timed out because the FIXTURE Clinic 08 report has no stored screenshot, so no X-ray is shown. The test now uses the FIXTURE History Dental report, and `scripts/e2e-seed.ts` gives that audit a 1 x 1 PNG `fullPageScreenshot` (the same placeholder image already used for `finalScreenshot`), so its report renders the X-ray.
+1. First run of the new spec alone: 11 passed, 1 failed (counts as reported then, before the last spec test was added). The X-ray divider test timed out because the FIXTURE Clinic 08 report has no stored screenshot, so no X-ray is shown. The test now uses the FIXTURE History Dental report, and `scripts/e2e-seed.ts` gives that audit a 1 x 1 PNG `fullPageScreenshot` (the same placeholder image already used for `finalScreenshot`), so its report renders the X-ray.
 2. Spec alone after that: 12 passed.
 3. First full suite run: 145 passed, 6 skipped, 1 failed. The X-ray divider test got 100 after Home then ArrowRight, expected 5. Cause below (a real bug).
 4. The regression test "a key press before the X-ray scrolls into view is not undone by the intro sweep" was run against the **unfixed** component: failed with "Expected: 5, Received: 60" (the sweep had reset the divider to its rest position, 55, before the key press).
