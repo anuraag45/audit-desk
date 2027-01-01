@@ -71,7 +71,7 @@ export async function seedFixtures(): Promise<Manifest> {
     previousAuditId: first._id,
     rootAuditId: first._id,
     privateNotes: "PRIVATE-NOTE-QA-123 do not share",
-    psi: { finalScreenshot: PNG },
+    psi: { finalScreenshot: PNG, fullPageScreenshot: { screenshot: { data: PNG, width: 360, height: 1200 }, nodes: {} } }, // a stored full-page shot makes the public report show the X-ray divider
     speedScore: 71,
     speedState: "done",
     psiMetrics: fixtureMetrics("mobile", 71, 93, 2600, 0.04),

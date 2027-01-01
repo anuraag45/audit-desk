@@ -64,6 +64,8 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
   const handleRef = useRef<HTMLDivElement>(null);
   const intro = useRef<{ cancel: () => void }[]>([]);
   const dragging = useRef(false);
+  // Set by the first key press or drag. The intro sweep never starts after that, so it cannot undo the user's choice.
+  const touched = useRef(false);
 
   const apply = useCallback((v: number) => {
     if (layerRef.current) layerRef.current.style.clipPath = `inset(0 0 0 ${v}%)`;
@@ -72,6 +74,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
 
   // Stops the intro sweep (if one is running) and keeps the divider where it is right now.
   const interrupt = useCallback((): number | null => {
+    touched.current = true;
     if (intro.current.length === 0) return null;
     let v = REST;
     const stage = stageRef.current;
@@ -95,7 +98,7 @@ export default function XrayViewer({ src, kind, width, height, outlines, pins, n
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let started = false;
     const start = () => {
-      if (started || reduce.matches || !layerRef.current || !handleRef.current) return;
+      if (started || touched.current || reduce.matches || !layerRef.current || !handleRef.current) return;
       started = true;
       const opts = { duration: 1.2, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
       const a = animate(layerRef.current, { clipPath: ["inset(0 0 0 100%)", `inset(0 0 0 ${REST}%)`] }, opts);
