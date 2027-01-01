@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1500" viewBox="0 0 1280 1500" font-family="'IBM Plex Sans', Arial, sans-serif">
+  <title>Report page, desktop 1280, hi-fi (illustrative content)</title>
+  <g id="Frame/Report/Desktop-1280">
+  <rect id="bg-paper" width="1280" height="1500" fill="#eeece6"/>
+  <g id="header">
+    <text x="64" y="56" font-size="14" font-weight="600" fill="#454c52">EXAMPLE AGENCY  /  WEBSITE AUDIT</text>
+    <text x="64" y="120" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="56" font-weight="800" fill="#14171a">Example Dental Clinic: 4 things</text>
+    <text x="64" y="184" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="56" font-weight="800" fill="#14171a">are costing you enquiries</text>
+    <text x="64" y="228" font-size="18" fill="#454c52">Placeholder summary text. Checked 12 items, 4 need attention.</text>
+  </g>
+  <g id="summary-chips">
+    <g id="chip/pass"><rect x="64" y="256" width="160" height="32" fill="none" stroke="#17663e" stroke-width="2"/><path d="M76 272l4 4 8-9" fill="none" stroke="#17663e" stroke-width="3"/><text x="98" y="278" font-size="14" font-weight="600" fill="#17663e">Looks fine</text></g>
+    <g id="chip/fail"><rect x="240" y="256" width="176" height="32" fill="#a8281c" stroke="#a8281c" stroke-width="2"/><path d="M252 266l10 10M262 266l-10 10" stroke="#fff" stroke-width="3"/><text x="274" y="278" font-size="14" font-weight="600" fill="#fff">Needs attention</text></g>
+    <g id="chip/unknown"><rect x="432" y="256" width="176" height="32" fill="none" stroke="#4d5560" stroke-width="2" stroke-dasharray="6 3"/><text x="448" y="278" font-size="14" font-weight="600" fill="#4d5560">? Could not verify</text></g>
+    <g id="chip/pending"><rect x="624" y="256" width="136" height="32" fill="none" stroke="#7a4f00" stroke-width="2" stroke-dasharray="2 3"/><text x="640" y="278" font-size="14" font-weight="600" fill="#7a4f00">Checking</text></g>
+  </g>
+  <g id="xray">
+    <rect id="xray-surface" x="0" y="336" width="1280" height="520" fill="#0a0c0d"/>
+    <text x="64" y="380" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="24" font-weight="800" fill="#cfd6d9">X-ray of your home page</text>
+    <rect id="screenshot-placeholder" x="64" y="400" width="700" height="420" fill="#14181a" stroke="#2d3438" stroke-width="2"/>
+    <text x="414" y="616" font-size="14" text-anchor="middle" fill="#a7b2ba">Screenshot placeholder</text>
+    <rect id="xray-layer-dim" x="414" y="402" width="348" height="416" fill="#2d3438" opacity="0.6"/>
+    <g id="xray-divider"><rect x="413" y="400" width="2" height="420" fill="#4fd0ea"/><circle cx="414" cy="530" r="22" fill="#4fd0ea" stroke="#0a0c0d" stroke-width="2"/><path d="M405 530h18M408 525l-5 5 5 5M420 525l5 5-5 5" fill="none" stroke="#0a0c0d" stroke-width="2.6"/></g>
+    <g id="pin/1"><circle cx="200" cy="470" r="12" fill="#4fd0ea" stroke="#0a0c0d" stroke-width="2"/><text x="200" y="475" font-size="12" font-weight="800" text-anchor="middle" fill="#0a0c0d">1</text></g>
+    <g id="pin/2"><circle cx="560" cy="700" r="12" fill="#4fd0ea" stroke="#0a0c0d" stroke-width="2"/><text x="560" y="705" font-size="12" font-weight="800" text-anchor="middle" fill="#0a0c0d">2</text></g>
+    <g id="pin-list">
+      <circle cx="812" cy="424" r="12" fill="#4fd0ea"/><text x="812" y="429" font-size="12" font-weight="800" text-anchor="middle" fill="#0a0c0d">1</text>
+      <text x="836" y="430" font-size="16" font-weight="600" fill="#ffffff">No phone number above the fold</text>
+      <g id="chip-dark/fail"><rect x="836" y="442" width="176" height="28" fill="#ff9183" stroke="#ff9183" stroke-width="2"/><text x="850" y="462" font-size="14" font-weight="600" fill="#0a0c0d">X Needs attention</text></g>
+      <circle cx="812" cy="520" r="12" fill="#4fd0ea"/><text x="812" y="525" font-size="12" font-weight="800" text-anchor="middle" fill="#0a0c0d">2</text>
+      <text x="836" y="526" font-size="16" font-weight="600" fill="#ffffff">Booking button found</text>
+      <g id="chip-dark/pass"><rect x="836" y="538" width="152" height="28" fill="none" stroke="#74d6a0" stroke-width="2"/><text x="850" y="558" font-size="14" font-weight="600" fill="#74d6a0">Looks fine</text></g>
+    </g>
+  </g>
+  <g id="findings">
+    <text x="64" y="916" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="24" font-weight="800" fill="#14171a">Findings</text>
+    <g id="finding-row/1"><rect x="64" y="940" width="1152" height="88" fill="#dedbd2"/><text x="84" y="976" font-size="16" font-weight="600" fill="#14171a">No phone number above the fold</text><text x="84" y="1004" font-size="14" fill="#454c52">Placeholder explanation of why this matters.</text><rect x="1020" y="958" width="176" height="32" fill="#a8281c" stroke="#a8281c" stroke-width="2"/><text x="1036" y="980" font-size="14" font-weight="600" fill="#fff">X Needs attention</text></g>
+    <g id="finding-row/2"><rect x="64" y="1044" width="1152" height="88" fill="#dedbd2"/><text x="84" y="1080" font-size="16" font-weight="600" fill="#14171a">Booking button found</text><text x="84" y="1108" font-size="14" fill="#454c52">Placeholder explanation.</text><rect x="1020" y="1062" width="160" height="32" fill="none" stroke="#17663e" stroke-width="2"/><text x="1036" y="1084" font-size="14" font-weight="600" fill="#17663e">Looks fine</text></g>
+  </g>
+  <g id="fix-plan">
+    <text x="64" y="1196" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="24" font-weight="800" fill="#14171a">Fix plan: pick what you want help with</text>
+    <g id="checkbox/checked"><rect x="64" y="1220" width="28" height="28" fill="#14171a" stroke="#14171a" stroke-width="2"/><path d="M70 1235l5 5 9-10" fill="none" stroke="#fff" stroke-width="2.5"/><text x="108" y="1240" font-size="16" fill="#14171a">Add a phone number above the fold</text></g>
+    <g id="checkbox/unchecked"><rect x="64" y="1268" width="28" height="28" fill="#eeece6" stroke="#14171a" stroke-width="2"/><text x="108" y="1288" font-size="16" fill="#14171a">Add structured data</text></g>
+    <g id="checkbox/focused"><rect x="61" y="1313" width="34" height="34" fill="none" stroke="#006f86" stroke-width="3"/><rect x="64" y="1316" width="28" height="28" fill="#eeece6" stroke="#14171a" stroke-width="2"/><text x="108" y="1336" font-size="16" fill="#14171a">Focused state: 3px accent outline, 2px offset</text></g>
+    <g id="button/default"><rect x="64" y="1376" width="220" height="44" fill="#006f86"/><text x="174" y="1404" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">Send enquiry</text></g>
+    <g id="button/outline"><rect x="300" y="1377" width="200" height="42" fill="none" stroke="#14171a" stroke-width="2"/><text x="400" y="1404" font-size="16" font-weight="600" text-anchor="middle" fill="#14171a">Print report</text></g>
+  </g>
+  </g>
+</svg>

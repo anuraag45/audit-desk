@@ -350,6 +350,7 @@ The detector accepts contact paths. The phrase “booking link” does not estab
 - `docs/real-site-runs.md`: raw real-site audit output and curl cross-check.
 - `docs/lighthouse.md`: Lighthouse scores and screenshot notes. Screenshots in `docs/screenshots/`.
 - `docs/design/critique.md` (the two mockups), `docs/design/final-critique.md` (review of the built report, with before/after), `docs/design/outside-code.md` (outside code candidates and the decision).
+- **UX case study** (branch `feature/ux-case-study`): [research (assumed personas)](docs/ux/research.md), [heuristic evaluation](docs/ux/heuristic-evaluation.md) with before/after screenshots in `docs/ux/screenshots/`, [design system tokens and contrast](docs/design-system/README.md), [Figma-ready frames and manual steps](docs/figma-import/MANUAL_STEPS.md), [usability test kit](docs/usability/test-plan.md) and [automated accessibility results](docs/usability/automated-results.md). No Figma file is published and no usability sessions have run: [results.md](docs/usability/results.md) is PENDING. Claims and evidence paths for a CV are in [CV_UPDATE.md](CV_UPDATE.md).
 
 ## Manual release checks for the stacked changes
 

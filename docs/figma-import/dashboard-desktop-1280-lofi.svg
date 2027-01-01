@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" font-family="Arial, sans-serif">
+  <title>Dashboard overview, desktop 1280, low-fi wireframe</title>
+  <g id="Frame/Dashboard/Desktop-1280-lofi" fill="none" stroke="#666" stroke-width="2">
+  <rect width="1280" height="900" fill="#fff" stroke="none"/>
+  <rect x="0" y="0" width="1280" height="56"/><text x="24" y="34" font-size="14" fill="#333" stroke="none">top nav: brand, Audits, Leads, Prospects, Settings</text>
+  <text x="48" y="110" font-size="24" fill="#333" stroke="none">H1 Overview</text>
+  <rect x="48" y="130" width="1184" height="64"/><text x="64" y="168" font-size="14" fill="#666" stroke="none">quick actions: New audit, Leads, New prospect, Follow-ups</text>
+  <rect x="48" y="214" width="580" height="300"/><text x="64" y="244" font-size="16" fill="#333" stroke="none">H2 Recent audits (table rows)</text>
+  <rect x="652" y="214" width="580" height="300"/><text x="668" y="244" font-size="16" fill="#333" stroke="none">H2 Leads (list)</text>
+  <rect x="48" y="534" width="580" height="300"/><text x="64" y="564" font-size="16" fill="#333" stroke="none">H2 Follow-ups</text>
+  <rect x="652" y="534" width="580" height="300"/><text x="668" y="564" font-size="16" fill="#333" stroke="none">H2 Prospects</text>
+  </g>
+</svg>

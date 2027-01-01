@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1500" viewBox="0 0 1280 1500" font-family="Arial, sans-serif">
+  <title>Report page, desktop 1280, low-fi wireframe</title>
+  <g id="Frame/Report/Desktop-1280-lofi" fill="none" stroke="#666" stroke-width="2">
+  <rect width="1280" height="1500" fill="#fff" stroke="none"/>
+  <rect x="64" y="32" width="300" height="24" stroke-dasharray="4 4"/><text x="72" y="50" font-size="13" fill="#666" stroke="none">agency brand</text>
+  <rect x="64" y="84" width="760" height="130"/><text x="80" y="156" font-size="22" fill="#333" stroke="none">H1 headline (2 lines)</text>
+  <rect x="64" y="236" width="520" height="24" stroke-dasharray="4 4"/><text x="72" y="254" font-size="13" fill="#666" stroke="none">summary line</text>
+  <rect x="64" y="272" width="160" height="32"/><rect x="240" y="272" width="176" height="32"/><rect x="432" y="272" width="176" height="32"/><rect x="624" y="272" width="136" height="32"/>
+  <text x="100" y="293" font-size="13" fill="#333" stroke="none">chip x4</text>
+  <rect x="0" y="336" width="1280" height="520" fill="#ddd" stroke="none"/>
+  <rect x="64" y="380" width="700" height="440" fill="#fff"/><text x="330" y="606" font-size="20" fill="#333" stroke="none">X-ray: screenshot + divider</text>
+  <line x1="414" y1="380" x2="414" y2="820" stroke-width="4"/><circle cx="414" cy="530" r="22" fill="#fff"/>
+  <circle cx="200" cy="470" r="12"/><circle cx="560" cy="700" r="12"/>
+  <rect x="800" y="380" width="416" height="440"/><text x="816" y="410" font-size="16" fill="#333" stroke="none">pin list (number, label, chip)</text>
+  <text x="64" y="910" font-size="20" fill="#333" stroke="none">H2 Findings</text>
+  <rect x="64" y="930" width="1152" height="88"/><rect x="64" y="1034" width="1152" height="88"/><text x="80" y="980" font-size="14" fill="#666" stroke="none">finding row: title, text, chip</text>
+  <text x="64" y="1186" font-size="20" fill="#333" stroke="none">H2 Fix plan</text>
+  <rect x="64" y="1210" width="28" height="28"/><rect x="64" y="1258" width="28" height="28"/><rect x="64" y="1306" width="28" height="28"/>
+  <rect x="64" y="1366" width="220" height="44" fill="#ccc"/><text x="120" y="1394" font-size="14" fill="#333" stroke="none">Send enquiry</text>
+  <rect x="300" y="1366" width="200" height="44"/><text x="352" y="1394" font-size="14" fill="#333" stroke="none">Print</text>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" font-family="'IBM Plex Sans', Arial, sans-serif">
+  <title>Dashboard overview, desktop 1280, hi-fi (illustrative content)</title>
+  <g id="Frame/Dashboard/Desktop-1280">
+  <rect width="1280" height="900" fill="#eeece6"/>
+  <rect width="1280" height="56" fill="#eeece6" stroke="#14171a" stroke-width="2"/>
+  <text x="24" y="35" font-size="16" font-weight="600" fill="#14171a">Audit Desk</text>
+  <text x="200" y="35" font-size="14" fill="#14171a">Audits</text><text x="270" y="35" font-size="14" fill="#14171a">Leads</text><text x="330" y="35" font-size="14" fill="#14171a">Prospects</text><text x="420" y="35" font-size="14" fill="#14171a">Settings</text>
+  <text x="48" y="112" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="24" font-weight="800" fill="#14171a">Overview</text>
+  <g id="quick-actions">
+    <g id="button/default"><rect x="48" y="136" width="140" height="44" fill="#006f86"/><text x="118" y="164" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">New audit</text></g>
+    <g id="button/outline"><rect x="204" y="137" width="100" height="42" fill="none" stroke="#14171a" stroke-width="2"/><text x="254" y="164" font-size="16" font-weight="600" text-anchor="middle" fill="#14171a">Leads</text></g>
+    <g id="button/outline-2"><rect x="320" y="137" width="150" height="42" fill="none" stroke="#14171a" stroke-width="2"/><text x="395" y="164" font-size="16" font-weight="600" text-anchor="middle" fill="#14171a">New prospect</text></g>
+  </g>
+  <g id="panel/audits"><rect x="48" y="214" width="580" height="300" fill="#dedbd2"/><text x="64" y="248" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="18" font-weight="800" fill="#14171a">Recent audits</text>
+    <text x="64" y="290" font-size="16" fill="#14171a">example-clinic-one.test</text><rect x="476" y="270" width="136" height="28" fill="none" stroke="#17663e" stroke-width="2"/><text x="488" y="290" font-size="14" font-weight="600" fill="#17663e">Looks fine</text>
+    <text x="64" y="340" font-size="16" fill="#14171a">example-clinic-two.test</text><rect x="444" y="320" width="168" height="28" fill="#a8281c" stroke="#a8281c" stroke-width="2"/><text x="456" y="340" font-size="14" font-weight="600" fill="#fff">X Needs attention</text>
+    <text x="64" y="390" font-size="16" fill="#14171a">example-clinic-three.test</text><rect x="468" y="370" width="144" height="28" fill="none" stroke="#7a4f00" stroke-width="2" stroke-dasharray="2 3"/><text x="480" y="390" font-size="14" font-weight="600" fill="#7a4f00">Checking</text></g>
+  <g id="panel/leads"><rect x="652" y="214" width="580" height="300" fill="#dedbd2"/><text x="668" y="248" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="18" font-weight="800" fill="#14171a">Leads</text><text x="668" y="290" font-size="16" fill="#454c52">Placeholder lead rows</text></g>
+  <g id="panel/followups"><rect x="48" y="534" width="580" height="300" fill="#dedbd2"/><text x="64" y="568" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="18" font-weight="800" fill="#14171a">Follow-ups</text><text x="64" y="610" font-size="16" fill="#454c52">Placeholder follow-up rows</text></g>
+  <g id="panel/prospects"><rect x="652" y="534" width="580" height="300" fill="#dedbd2"/><text x="668" y="568" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="18" font-weight="800" fill="#14171a">Prospects</text><text x="668" y="610" font-size="16" fill="#454c52">Placeholder prospect rows</text></g>
+  </g>
+</svg>

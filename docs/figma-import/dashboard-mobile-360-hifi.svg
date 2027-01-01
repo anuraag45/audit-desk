@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="1000" viewBox="0 0 360 1000" font-family="'IBM Plex Sans', Arial, sans-serif">
+  <title>Dashboard overview, mobile 360, hi-fi (illustrative content)</title>
+  <g id="Frame/Dashboard/Mobile-360">
+  <rect width="360" height="1000" fill="#eeece6"/>
+  <rect width="360" height="56" fill="#eeece6" stroke="#14171a" stroke-width="2"/><text x="16" y="35" font-size="16" font-weight="600" fill="#14171a">Audit Desk</text>
+  <rect x="296" y="6" width="44" height="44" fill="none" stroke="#14171a" stroke-width="2"/><path d="M308 22h20M308 28h20M308 34h20" stroke="#14171a" stroke-width="2"/>
+  <text x="16" y="98" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="24" font-weight="800" fill="#14171a">Overview</text>
+  <g id="button/default"><rect x="16" y="112" width="328" height="44" fill="#006f86"/><text x="180" y="140" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">New audit</text></g>
+  <g id="button/outline"><rect x="17" y="167" width="326" height="42" fill="none" stroke="#14171a" stroke-width="2"/><text x="180" y="194" font-size="16" font-weight="600" text-anchor="middle" fill="#14171a">Leads</text></g>
+  <g id="button/outline-2"><rect x="17" y="221" width="326" height="42" fill="none" stroke="#14171a" stroke-width="2"/><text x="180" y="248" font-size="16" font-weight="600" text-anchor="middle" fill="#14171a">New prospect</text></g>
+  <g id="panel/audits"><rect x="16" y="284" width="328" height="200" fill="#dedbd2"/><text x="28" y="314" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="18" font-weight="800" fill="#14171a">Recent audits</text>
+    <text x="28" y="352" font-size="15" fill="#14171a">example-clinic-one.test</text><rect x="28" y="362" width="136" height="28" fill="none" stroke="#17663e" stroke-width="2"/><text x="40" y="382" font-size="14" font-weight="600" fill="#17663e">Looks fine</text>
+    <text x="28" y="422" font-size="15" fill="#14171a">example-clinic-two.test</text><rect x="28" y="432" width="168" height="28" fill="#a8281c" stroke="#a8281c" stroke-width="2"/><text x="40" y="452" font-size="14" font-weight="600" fill="#fff">X Needs attention</text></g>
+  <g id="panel/leads"><rect x="16" y="500" width="328" height="200" fill="#dedbd2"/><text x="28" y="530" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="18" font-weight="800" fill="#14171a">Leads</text><text x="28" y="566" font-size="15" fill="#454c52">Placeholder lead rows</text></g>
+  <g id="panel/followups"><rect x="16" y="716" width="328" height="120" fill="#dedbd2"/><text x="28" y="746" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="18" font-weight="800" fill="#14171a">Follow-ups</text></g>
+  <g id="panel/prospects"><rect x="16" y="852" width="328" height="120" fill="#dedbd2"/><text x="28" y="882" font-family="'Bricolage Grotesque', 'Arial Narrow', sans-serif" font-size="18" font-weight="800" fill="#14171a">Prospects</text></g>
+  </g>
+</svg>

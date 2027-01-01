@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="1240" viewBox="0 0 360 1240" font-family="Arial, sans-serif">
+  <title>Report page, mobile 360, low-fi wireframe</title>
+  <g id="Frame/Report/Mobile-360-lofi" fill="none" stroke="#666" stroke-width="2">
+  <rect width="360" height="1240" fill="#fff" stroke="none"/>
+  <rect x="16" y="20" width="200" height="20" stroke-dasharray="4 4"/>
+  <rect x="16" y="56" width="328" height="130"/><text x="28" y="126" font-size="18" fill="#333" stroke="none">H1 headline (3 lines)</text>
+  <rect x="16" y="200" width="250" height="20" stroke-dasharray="4 4"/>
+  <rect x="16" y="232" width="144" height="32"/><rect x="172" y="232" width="172" height="32"/>
+  <rect x="0" y="280" width="360" height="430" fill="#ddd" stroke="none"/>
+  <rect x="16" y="320" width="328" height="300" fill="#fff"/><text x="60" y="476" font-size="16" fill="#333" stroke="none">X-ray screenshot + divider</text>
+  <line x1="180" y1="320" x2="180" y2="620" stroke-width="4"/><circle cx="181" cy="420" r="22" fill="#fff"/>
+  <rect x="16" y="636" width="328" height="60" fill="#fff"/><text x="28" y="670" font-size="13" fill="#666" stroke="none">pin list stacked below</text>
+  <text x="16" y="746" font-size="18" fill="#333" stroke="none">H2 Findings</text>
+  <rect x="16" y="762" width="328" height="110"/>
+  <text x="16" y="920" font-size="18" fill="#333" stroke="none">H2 Fix plan</text>
+  <rect x="16" y="944" width="28" height="28"/><rect x="16" y="992" width="28" height="28"/>
+  <rect x="16" y="1060" width="328" height="44" fill="#ccc"/><rect x="16" y="1120" width="328" height="44"/>
+  </g>
+</svg>

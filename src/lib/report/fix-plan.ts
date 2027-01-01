@@ -52,3 +52,12 @@ export function toEnquiryPayload(contactName: string, email: string, selectedIds
   const checkIds = [...new Set(selectedIds)].filter((id) => allowed.has(id) && valid.has(id));
   return { contactName: contactName.trim(), email: email.trim(), checkIds };
 }
+
+/** What to tell the visitor when the enquiry did not go through. `status` is null when no response arrived (offline, dropped). */
+export function enquiryErrorMessage(status: number | null): string {
+  if (status === null) return "Could not reach the server. Check your connection and try again. Your ticked fixes are kept.";
+  if (status === 429) return "Too many requests. Please try again later.";
+  if (status === 404) return "This report link is no longer active. Ask the sender for a new link.";
+  if (status === 400) return "Could not send. Check that your name and a valid email are filled in, then try again.";
+  return "Something went wrong on our side. Please try again in a moment.";
+}
